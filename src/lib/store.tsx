@@ -1,0 +1,477 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  createSeed,
+  USERS,
+  type AppDetail,
+  type AppRow,
+  type Builder,
+  type DraftItem,
+  type Role,
+  type SeedState,
+  type Version,
+} from "./data";
+
+const STORAGE_KEY = "eventsafe-v2";
+
+export type ToastVariant = "info" | "success" | "warning" | "error";
+
+type Toast = { message: string; variant: ToastVariant } | null;
+
+interface StoreValue extends SeedState {
+  user: (typeof USERS)[Role] | null;
+  toast: Toast;
+  login: (email: string) => Role;
+  logout: () => void;
+  notify: (message: string, variant?: ToastVariant) => void;
+  updateBuilder: (patch: Partial<Builder>) => void;
+  selectItem: (id: string | null) => void;
+  updateItem: (id: string, patch: Partial<DraftItem>) => void;
+  addField: (type: string, sectionId?: string, index?: number) => void;
+  moveItem: (id: string, toSectionId: string, index: number) => void;
+  addSection: (name: string) => void;
+  renameSection: (id: string, name: string) => void;
+  moveSection: (id: string, toIndex: number) => void;
+  removeSection: (id: string) => void;
+  removeItem: (id: string) => void;
+  saveDraft: () => void;
+  submitBuilder: () => { ok: boolean; missing: number };
+  assignApp: (id: string) => void;
+  setChoice: (choice: string) => void;
+  clearNotifications: () => void;
+  allItems: () => DraftItem[];
+  missingWeights: () => DraftItem[];
+  versionsFor: (name: string) => Version[];
+  checklists: () => {
+    name: string;
+    type: string;
+    jur: string;
+    ver: string;
+    status: string;
+    versionCount: number;
+  }[];
+}
+
+const StoreContext = createContext<StoreValue | null>(null);
+
+function loadState(): SeedState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as SeedState;
+      if (parsed && parsed.builder && parsed.versions) {
+        const seed = createSeed();
+        const known = new Set(parsed.versions.map((version) => version.id));
+        const missing = seed.versions.filter((version) => !known.has(version.id));
+        if (missing.length) parsed.versions = [...parsed.versions, ...missing];
+        return parsed;
+      }
+    }
+  } catch {
+    /* ignore corrupt state */
+  }
+  return createSeed();
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<SeedState>(loadState);
+  const [toast, setToast] = useState<Toast>(null);
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }, [state]);
+
+  const notify = useCallback(
+    (message: string, variant: ToastVariant = "info") => {
+      setToast({ message, variant });
+      if (timer.current) window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setToast(null), 3200);
+    },
+    [],
+  );
+
+  const login = useCallback((email: string) => {
+    const normalised = email.trim().toLowerCase();
+    const role: Role =
+      normalised === USERS.org.email
+        ? "org"
+        : normalised === USERS.co.email
+          ? "co"
+          : "cs";
+    setState((prev) => ({ ...prev, role }));
+    return role;
+  }, []);
+
+  const logout = useCallback(() => {
+    setState((prev) => ({ ...prev, role: null }));
+  }, []);
+
+  const updateBuilder = useCallback((patch: Partial<Builder>) => {
+    setState((prev) => ({ ...prev, builder: { ...prev.builder, ...patch } }));
+  }, []);
+
+  const selectItem = useCallback((id: string | null) => {
+    setState((prev) => ({ ...prev, builder: { ...prev.builder, selected: id } }));
+  }, []);
+
+  const updateItem = useCallback((id: string, patch: Partial<DraftItem>) => {
+    setState((prev) => ({
+      ...prev,
+      builder: {
+        ...prev.builder,
+        sections: prev.builder.sections.map((section) => ({
+          ...section,
+          items: section.items.map((item) =>
+            item.id === id ? { ...item, ...patch } : item,
+          ),
+        })),
+      },
+    }));
+  }, []);
+
+  const addField = useCallback((type: string, sectionId?: string, index?: number) => {
+    setState((prev) => {
+      if (prev.builder.status !== "DRAFT") return prev;
+      const id = `i${Date.now()}`;
+      const next: DraftItem = {
+        id,
+        type,
+        text: "",
+        help: "",
+        req: true,
+        weight: null,
+        rule: "No",
+        effect: "add full weight to risk score",
+        cond: null,
+      };
+      const sections = prev.builder.sections.map((section) => ({
+        ...section,
+        items: [...section.items],
+      }));
+      const target = sectionId
+        ? sections.find((section) => section.id === sectionId)
+        : sections.find((section) =>
+            section.items.some((item) => item.id === prev.builder.selected),
+          ) ?? sections[sections.length - 1];
+      if (!target) return prev;
+      const selectedIndex = target.items.findIndex(
+        (item) => item.id === prev.builder.selected,
+      );
+      const insertAt =
+        typeof index === "number"
+          ? Math.max(0, Math.min(index, target.items.length))
+          : selectedIndex >= 0
+            ? selectedIndex + 1
+            : target.items.length;
+      target.items.splice(insertAt, 0, next);
+      return {
+        ...prev,
+        builder: { ...prev.builder, sections, selected: id },
+      };
+    });
+  }, []);
+
+  const moveItem = useCallback((id: string, toSectionId: string, index: number) => {
+    setState((prev) => {
+      if (prev.builder.status !== "DRAFT") return prev;
+      let moving: DraftItem | null = null;
+      let fromSectionId: string | null = null;
+      let fromIndex = -1;
+      for (const section of prev.builder.sections) {
+        const found = section.items.findIndex((item) => item.id === id);
+        if (found >= 0) {
+          moving = section.items[found];
+          fromSectionId = section.id;
+          fromIndex = found;
+          break;
+        }
+      }
+      if (!moving) return prev;
+      const sections = prev.builder.sections.map((section) => ({
+        ...section,
+        items: section.items.filter((item) => item.id !== id),
+      }));
+      const target = sections.find((section) => section.id === toSectionId);
+      if (!target) return prev;
+      let insertAt = Math.max(0, Math.min(index, target.items.length));
+      if (fromSectionId === toSectionId && fromIndex >= 0 && fromIndex < index) {
+        insertAt = Math.max(0, Math.min(index - 1, target.items.length));
+      }
+      target.items.splice(insertAt, 0, moving);
+      return {
+        ...prev,
+        builder: { ...prev.builder, sections, selected: id },
+      };
+    });
+  }, []);
+
+  const addSection = useCallback((name: string) => {
+    setState((prev) => {
+      if (prev.builder.status !== "DRAFT") return prev;
+      const id = `s${Date.now()}`;
+      return {
+        ...prev,
+        builder: {
+          ...prev.builder,
+          sections: [
+            ...prev.builder.sections,
+            { id, name: name.trim() || "New section", items: [] },
+          ],
+        },
+      };
+    });
+  }, []);
+
+  const renameSection = useCallback((id: string, name: string) => {
+    setState((prev) => ({
+      ...prev,
+      builder: {
+        ...prev.builder,
+        sections: prev.builder.sections.map((section) =>
+          section.id === id ? { ...section, name } : section,
+        ),
+      },
+    }));
+  }, []);
+
+  const moveSection = useCallback((id: string, toIndex: number) => {
+    setState((prev) => {
+      if (prev.builder.status !== "DRAFT") return prev;
+      const from = prev.builder.sections.findIndex((section) => section.id === id);
+      if (from < 0) return prev;
+      const sections = [...prev.builder.sections];
+      const [moving] = sections.splice(from, 1);
+      const insertAt = from < toIndex ? toIndex - 1 : toIndex;
+      sections.splice(Math.max(0, Math.min(insertAt, sections.length)), 0, moving);
+      return { ...prev, builder: { ...prev.builder, sections } };
+    });
+  }, []);
+
+  const removeSection = useCallback((id: string) => {
+    setState((prev) => {
+      if (prev.builder.status !== "DRAFT") return prev;
+      const section = prev.builder.sections.find((item) => item.id === id);
+      const clearsSelection = Boolean(
+        section?.items.some((item) => item.id === prev.builder.selected),
+      );
+      return {
+        ...prev,
+        builder: {
+          ...prev.builder,
+          selected: clearsSelection ? null : prev.builder.selected,
+          sections: prev.builder.sections.filter((item) => item.id !== id),
+        },
+      };
+    });
+  }, []);
+
+  const removeItem = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      builder: {
+        ...prev.builder,
+        selected: prev.builder.selected === id ? null : prev.builder.selected,
+        sections: prev.builder.sections.map((section) => ({
+          ...section,
+          items: section.items.filter((item) => item.id !== id),
+        })),
+      },
+    }));
+  }, []);
+
+  const allItems = useCallback(
+    () => state.builder.sections.flatMap((section) => section.items),
+    [state.builder.sections],
+  );
+
+  const missingWeights = useCallback(
+    () =>
+      allItems().filter(
+        (item) =>
+          item.req &&
+          (item.weight === null || Number.isNaN(Number(item.weight))),
+      ),
+    [allItems],
+  );
+
+  const saveDraft = useCallback(() => {
+    notify(`Draft ${state.builder.version} saved`, "success");
+  }, [notify, state.builder.version]);
+
+  const submitBuilder = useCallback(() => {
+    const missing = missingWeights();
+    if (missing.length) {
+      notify(
+        `Submission blocked: ${missing.length} item${missing.length > 1 ? "s are" : " is"} missing a weight`,
+        "error",
+      );
+      return { ok: false, missing: missing.length };
+    }
+    setState((prev) => ({
+      ...prev,
+      builder: { ...prev.builder, status: "PENDING" },
+      versions: prev.versions.map((version) =>
+        version.name === prev.builder.name && version.ver === prev.builder.version
+          ? {
+              ...version,
+              status: "Pending approval",
+              decision: "Submitted 6 Nov 2026, 10:30 MYT",
+            }
+          : version,
+      ),
+    }));
+    notify(
+      `${state.builder.version} submitted for compliance approval`,
+      "success",
+    );
+    return { ok: true, missing: 0 };
+  }, [missingWeights, notify, state.builder.name, state.builder.version]);
+
+  const assignApp = useCallback(
+    (id: string) => {
+      setState((prev) => ({
+        ...prev,
+        apps: prev.apps.map((app) =>
+          app.id === id
+            ? { ...app, stage: "awaiting", assignee: "AR" }
+            : app,
+        ),
+      }));
+      notify(`${id} sent to the Compliance Officer for approval`, "success");
+    },
+    [notify],
+  );
+
+  const setChoice = useCallback((choice: string) => {
+    setState((prev) => ({
+      ...prev,
+      appDetail: { ...prev.appDetail, choice },
+    }));
+  }, []);
+
+  const clearNotifications = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      notifications: { ...prev.notifications, cs: [] },
+    }));
+  }, []);
+
+  const versionsFor = useCallback(
+    (name: string) => state.versions.filter((version) => version.name === name),
+    [state.versions],
+  );
+
+  const checklists = useCallback(() => {
+    const grouped = new Map<
+      string,
+      {
+        name: string;
+        type: string;
+        jur: string;
+        ver: string;
+        status: string;
+        versionCount: number;
+      }
+    >();
+    for (const version of state.versions) {
+      const existing = grouped.get(version.name);
+      if (!existing) {
+        grouped.set(version.name, {
+          name: version.name,
+          type: version.type,
+          jur: version.jur,
+          ver: version.ver,
+          status: version.status,
+          versionCount: 1,
+        });
+        continue;
+      }
+      existing.versionCount += 1;
+      if (version.status === "Effective") {
+        existing.ver = version.ver;
+        existing.status = version.status;
+      }
+    }
+    return [...grouped.values()];
+  }, [state.versions]);
+
+  const user = state.role ? USERS[state.role] : null;
+
+  const value = useMemo<StoreValue>(
+    () => ({
+      ...state,
+      user,
+      toast,
+      login,
+      logout,
+      notify,
+      updateBuilder,
+      selectItem,
+      updateItem,
+      addField,
+      moveItem,
+      addSection,
+      renameSection,
+      moveSection,
+      removeSection,
+      removeItem,
+      saveDraft,
+      submitBuilder,
+      assignApp,
+      setChoice,
+      clearNotifications,
+      allItems,
+      missingWeights,
+      versionsFor,
+      checklists,
+    }),
+    [
+      state,
+      user,
+      toast,
+      login,
+      logout,
+      notify,
+      updateBuilder,
+      selectItem,
+      updateItem,
+      addField,
+      moveItem,
+      addSection,
+      renameSection,
+      moveSection,
+      removeSection,
+      removeItem,
+      saveDraft,
+      submitBuilder,
+      assignApp,
+      setChoice,
+      clearNotifications,
+      allItems,
+      missingWeights,
+      versionsFor,
+      checklists,
+    ],
+  );
+
+  return (
+    <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+  );
+}
+
+export function useStore() {
+  const context = useContext(StoreContext);
+  if (!context) throw new Error("useStore must be used inside StoreProvider");
+  return context;
+}
+
+export type { AppDetail, AppRow, Builder, DraftItem, Role, Version };
