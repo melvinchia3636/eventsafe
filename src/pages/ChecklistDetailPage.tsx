@@ -1,0 +1,710 @@
+import { useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useStore } from "../lib/store";
+import { ItemEditorModal } from "../components/ItemEditorModal";
+import {
+  Alert,
+  BackLink,
+  Button,
+  Chip,
+  Count,
+  Icon,
+  EmptyState,
+  Modal,
+  SelectField,
+  StatusPill,
+  Tabs,
+  TextInput,
+  Tooltip,
+} from "../components/ui";
+
+const typeIcon = (type: string) =>
+  FIELD_TYPES.find((field) => field.type === type)?.icon ?? "lucide:box";
+
+const opSymbol = (op: string) =>
+  op === "is more than" ? ">" : op === "is less than" ? "<" : op === "is not" ? "≠" : "=";
+
+const FIELD_TYPES: { label: string; type: string; icon: string }[] = [
+  { label: "Checkbox", type: "CHECKBOX", icon: "lucide:square-check" },
+  { label: "Yes / No", type: "YES/NO", icon: "lucide:toggle-left" },
+  { label: "Text", type: "TEXT", icon: "lucide:type" },
+  { label: "Number", type: "NUMBER", icon: "lucide:hash" },
+  { label: "Dropdown", type: "DROPDOWN", icon: "lucide:chevron-down" },
+  { label: "File upload", type: "FILE", icon: "lucide:upload" },
+  { label: "Map pin (custom)", type: "MAP PIN", icon: "lucide:map-pin" },
+];
+
+const HISTORY_TABS = ["All", "Effective", "Pending approval", "Rejected", "Drafts", "Superseded"];
+
+export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
+  const { name = "" } = useParams();
+  const navigate = useNavigate();
+  const { builder, versionsFor } = useStore();
+  const isMain = decodeURIComponent(name) === builder.name;
+  const versions = versionsFor(decodeURIComponent(name));
+  const activeVersion = versions.find((version) => version.ver === builder.version) ?? versions[0];
+  const items = builder.sections.flatMap((section) => section.items);
+  const base = `/cs/checklists/${encodeURIComponent(decodeURIComponent(name))}`;
+
+  const tabs = [
+    { key: "builder", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:hammer" className="h-3.5 w-3.5" /> Builder</span> },
+    { key: "history", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:history" className="h-3.5 w-3.5" /> Version history</span> },
+  ];
+
+  return (
+    <div>
+      <BackLink to="/cs/checklists" className="mb-3">
+        Back to checklists
+      </BackLink>
+      <div className="flex flex-wrap items-start gap-3">
+        <h1 className="text-[30px] font-semibold leading-tight">
+          {decodeURIComponent(name)}
+        </h1>
+        <Chip dashed className="mt-1 px-2.5 py-1">
+          {isMain ? `${builder.version} · ${builder.status}` : activeVersion?.status ?? "—"}
+        </Chip>
+      </div>
+      <p className="mt-1 text-[12px] text-muted">
+        Checklist {isMain ? builder.version : activeVersion?.ver ?? "—"} ·{" "}
+        {isMain ? builder.jur : activeVersion?.jur ?? "—"} · {isMain ? items.length : 0} items
+      </p>
+
+      <div className="mt-4">
+        <Tabs
+          items={tabs}
+          active={tab}
+          onChange={(key) => navigate(key === "history" ? `${base}/history` : base)}
+        />
+      </div>
+
+      <div className="mt-5">
+        {!isMain ? (
+          <EmptyState
+            title={tab === "history" ? "No editor for this checklist" : "This checklist is read-only in this prototype"}
+            body={
+              tab === "history"
+                ? "Version history for this checklist is not wired in this build. Use the Street Marathon checklist to try the builder and version tabs."
+                : "The editable builder in this prototype is demonstrated with Street Marathon – Harbour City. Open it to try editing, validation and submission."
+            }
+            action={
+              <Button
+                variant="primary"
+                className="h-11"
+                onClick={() => navigate(`/cs/checklists/${encodeURIComponent(builder.name)}`)}
+              >
+                <Icon icon="lucide:arrow-right" className="h-4 w-4" />
+                Open Street Marathon – Harbour City
+              </Button>
+            }
+          />
+        ) : tab === "history" ? (
+          <HistoryView checklistName={builder.name} />
+        ) : (
+          <BuilderView />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function BuilderView() {
+  const {
+    builder,
+    missingWeights,
+    updateBuilder,
+    updateItem,
+    selectItem,
+    addField,
+    moveItem,
+    addSection,
+    renameSection,
+    moveSection,
+    removeSection,
+    removeItem,
+    saveDraft,
+    submitBuilder,
+    allItems,
+  } = useStore();
+  const navigate = useNavigate();
+  const [preview, setPreview] = useState(false);
+  const [dragOver, setDragOver] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [sectionModal, setSectionModal] = useState(false);
+  const [sectionName, setSectionName] = useState("");
+  const [sectionOver, setSectionOver] = useState<string | null>(null);
+  const [deletingSection, setDeletingSection] = useState<string | null>(null);
+  const suppressClick = useRef(false);
+  const items = allItems();
+  const editingItem = items.find((item) => item.id === editingId) ?? null;
+  const missing = missingWeights();
+  const locked = builder.status !== "DRAFT";
+
+  const submit = () => {
+    const result = submitBuilder();
+    if (result.ok) {
+      navigate(`/cs/checklists/${encodeURIComponent(builder.name)}/history`);
+    }
+  };
+
+  return (
+    <div>
+      <div className="grid grid-cols-1 gap-3 border border-ink p-4 lg:grid-cols-[minmax(0,1fr)_170px_220px] lg:items-end">
+        <TextInput
+          label="Checklist name"
+          value={builder.name}
+          onChange={(event) => updateBuilder({ name: event.target.value })}
+          disabled={locked}
+          className="h-10"
+        />
+        <SelectField
+          label="Event type (for matching)"
+          value={builder.eventType}
+          onChange={(event) => updateBuilder({ eventType: event.target.value })}
+          disabled={locked}
+          className="h-10"
+        >
+          {["Street marathon", "Festival", "Night market", "Parade", "Fun run"].map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </SelectField>
+        <SelectField
+          label="Target jurisdiction"
+          value={builder.jur}
+          onChange={(event) => updateBuilder({ jur: event.target.value })}
+          disabled={locked}
+          className="h-10"
+        >
+          {["Harbour City Council (MY)", "Northgate Council (AU)", "Riverside Shire (UK)", "All councils"].map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </SelectField>
+      </div>
+
+      <div className="mt-4">
+        {builder.status === "PENDING" ? (
+          <Alert variant="info" title="Locked.">
+            {builder.version} is with the Compliance Officer and can’t change while under review.
+          </Alert>
+        ) : missing.length ? (
+          <Alert
+            variant="error"
+            title="Submission blocked:"
+            action={
+              <button
+                type="button"
+                className="font-medium underline"
+                onClick={() => {
+                  selectItem(missing[0].id);
+                  setEditingId(missing[0].id);
+                }}
+              >
+                Go to first error
+              </button>
+            }
+          >
+            {missing.length} item{missing.length > 1 ? "s are" : " is"} missing a required field (weight).
+          </Alert>
+        ) : (
+          <Alert variant="success">
+            All required fields complete. Ready to submit for compliance approval.
+          </Alert>
+        )}
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[200px_minmax(0,1fr)]">
+        <aside className="border border-ink p-3">
+          <div className="text-[12px] font-semibold uppercase tracking-wide">Field types</div>
+          <p className="mt-1 text-[11px] text-muted">Drag onto the checklist (or click to add)</p>
+          <div className="mt-3 flex flex-col gap-2">
+            {FIELD_TYPES.map((field) => (
+              <button
+                key={field.type}
+                type="button"
+                disabled={locked}
+                draggable={!locked}
+                onDragStart={(event) => {
+                  setIsDragging(true);
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData(
+                    "text/plain",
+                    JSON.stringify({ kind: "new", type: field.type }),
+                  );
+                }}
+                onDragEnd={() => setIsDragging(false)}
+                onClick={() => addField(field.type)}
+                className="flex h-10 cursor-grab items-center gap-3 border border-ink px-3 text-left text-[12px] hover:bg-wash focus:outline-none focus-visible:outline-none active:cursor-grabbing disabled:opacity-40"
+              >
+                <Icon icon={field.icon} className="h-4 w-4 text-muted" />
+                {field.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 text-[10px] text-muted">
+            New types are saved as configuration. No database migration or developer release.
+          </p>
+        </aside>
+
+        <section>
+          <p className="mb-2 text-[11px] text-muted">
+            {builder.sections.length} sections · {items.length} items · drag the handle to reorder
+          </p>
+          <div className="flex flex-col gap-4">
+            {builder.sections.map((section, index) => (
+              <div
+                key={section.id}
+                className={`border border-ink ${sectionOver === section.id ? "ring-2 ring-ink/20" : ""}`}
+              >
+                <div
+                  draggable={!locked}
+                  onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData(
+                      "text/plain",
+                      JSON.stringify({ kind: "section", id: section.id }),
+                    );
+                    setSectionOver(section.id);
+                  }}
+                  onDragEnd={() => setSectionOver(null)}
+                  onDragOver={(event) => {
+                    if (locked) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    event.dataTransfer.dropEffect = "move";
+                    setSectionOver(section.id);
+                  }}
+                  onDragLeave={() =>
+                    setSectionOver((current) => (current === section.id ? null : current))
+                  }
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setSectionOver(null);
+                    try {
+                      const payload = JSON.parse(
+                        event.dataTransfer.getData("text/plain"),
+                      ) as { kind: "new" | "item" | "section"; type?: string; id?: string };
+                      if (payload.kind === "section" && payload.id) {
+                        moveSection(payload.id, index);
+                      }
+                    } catch {
+                      /* ignore malformed drag data */
+                    }
+                  }}
+                  className="flex cursor-grab items-center gap-2 border-b border-ink bg-wash px-3 py-2 active:cursor-grabbing"
+                >
+                  <Icon icon="lucide:grip-vertical" className="h-4 w-4 text-muted" />
+                  <input
+                    value={section.name}
+                    disabled={locked}
+                    onChange={(event) => renameSection(section.id, event.target.value)}
+                    aria-label="Section name"
+                    className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] font-medium focus:outline-none"
+                  />
+                  <span className="shrink-0 text-[11px] text-muted">Section · {section.items.length} items</span>
+                  <button
+                    type="button"
+                    draggable={false}
+                    disabled={locked}
+                    onClick={() => setDeletingSection(section.id)}
+                    aria-label={`Delete section ${section.name}`}
+                    className="grid h-7 w-7 place-items-center text-muted hover:bg-white hover:text-danger disabled:opacity-40"
+                  >
+                    <Icon icon="lucide:trash-2" className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="flex flex-col">
+                  {section.items.map((item, index) => {
+                    const bad = item.req && item.weight === null;
+                    const active = item.id === builder.selected;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        draggable={!locked}
+                        onDragStart={(event) => {
+                          suppressClick.current = true;
+                          setIsDragging(true);
+                          event.dataTransfer.effectAllowed = "move";
+                          event.dataTransfer.setData(
+                            "text/plain",
+                            JSON.stringify({ kind: "item", id: item.id }),
+                          );
+                        }}
+                        onDragEnd={() => {
+                          setDragOver(null);
+                          setIsDragging(false);
+                          window.setTimeout(() => {
+                            suppressClick.current = false;
+                          }, 250);
+                        }}
+                        onDragOver={(event) => {
+                          if (locked) return;
+                          event.preventDefault();
+                          event.stopPropagation();
+                          event.dataTransfer.dropEffect = "move";
+                          setDragOver(item.id);
+                        }}
+                        onDragLeave={() =>
+                          setDragOver((current) => (current === item.id ? null : current))
+                        }
+                        onDrop={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          setDragOver(null);
+                          setIsDragging(false);
+                          try {
+                            const payload = JSON.parse(
+                              event.dataTransfer.getData("text/plain"),
+                            ) as { kind: "new" | "item"; type?: string; id?: string };
+                            if (payload.kind === "item" && payload.id) {
+                              moveItem(payload.id, section.id, index);
+                            } else if (payload.kind === "new" && payload.type) {
+                              addField(payload.type, section.id, index);
+                            }
+                          } catch {
+                            /* ignore malformed drag data */
+                          }
+                        }}
+                        onClick={() => {
+                          if (suppressClick.current) {
+                            suppressClick.current = false;
+                            return;
+                          }
+                          selectItem(item.id);
+                          setEditingId(item.id);
+                        }}
+                        className={`flex min-h-11 cursor-grab items-center gap-3 border-b border-ink/10 px-3 py-2 text-left focus:outline-none focus-visible:outline-none active:cursor-grabbing last:border-b-0 ${
+                          active ? "border-2 border-ink bg-white" : ""
+                        } ${dragOver === item.id ? "border-t-2 border-t-ink bg-wash" : ""}`}
+                      >
+                        <Icon icon="lucide:grip-vertical" className="h-4 w-4 cursor-grab text-muted" />
+                        <Chip>
+                          <Icon icon={typeIcon(item.type)} className="h-3 w-3" />
+                          {item.type}
+                        </Chip>
+                        <span className="min-w-0 flex-1 text-sm">
+                          {item.text || <span className="text-faint">Untitled item</span>}
+                          {item.req && <span className="text-danger" aria-hidden="true"> *</span>}
+                        </span>
+                        {item.cond && (
+                          <Chip dashed tone="muted" className="hidden md:inline-flex">
+                            IF {item.cond.field.replace("Expected ", "").toLowerCase()} {opSymbol(item.cond.op)} {item.cond.val}
+                          </Chip>
+                        )}
+                        {bad ? (
+                          <span className="flex items-center gap-1 text-[11px] font-medium text-danger"><Icon icon="lucide:triangle-alert" className="h-3.5 w-3.5" /> Weight required</span>
+                        ) : (
+                          <Chip>W {item.weight ?? "–"}/10</Chip>
+                        )}
+                      </button>
+                    );
+                  })}
+                  {isDragging && (
+                  <div
+                    onDragOver={(event) => {
+                      if (locked) return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      event.dataTransfer.dropEffect = "move";
+                      setDragOver(`${section.id}-drop`);
+                    }}
+                    onDragLeave={() =>
+                      setDragOver((current) =>
+                        current === `${section.id}-drop` ? null : current,
+                      )
+                    }
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setDragOver(null);
+                      setIsDragging(false);
+                      try {
+                        const payload = JSON.parse(
+                          event.dataTransfer.getData("text/plain"),
+                        ) as { kind: "new" | "item"; type?: string; id?: string };
+                        if (payload.kind === "item" && payload.id) {
+                          moveItem(payload.id, section.id, section.items.length);
+                        } else if (payload.kind === "new" && payload.type) {
+                          addField(payload.type, section.id, section.items.length);
+                        }
+                      } catch {
+                        /* ignore malformed drag data */
+                      }
+                    }}
+                    className={`px-3 py-3 text-center text-[11px] transition-colors ${
+                      dragOver === `${section.id}-drop`
+                        ? "border-2 border-dashed border-ink bg-wash text-ink"
+                        : "text-muted"
+                    }`}
+                  >
+                    Drop a field here
+                  </div>
+                  )}
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              disabled={locked}
+              className="flex h-11 cursor-pointer items-center justify-center gap-2 border border-dashed border-ink text-sm hover:bg-wash disabled:opacity-40"
+              onClick={() => {
+                setSectionName("");
+                setSectionModal(true);
+              }}
+            >
+              <Icon icon="lucide:plus" className="h-4 w-4" /> Add section
+            </button>
+          </div>
+        </section>
+
+      {editingItem && (
+        <ItemEditorModal
+          key={editingItem.id}
+          item={editingItem}
+          locked={locked}
+          onClose={() => {
+            selectItem(null);
+            setEditingId(null);
+          }}
+          onSave={(next) => updateItem(next.id, next)}
+          onRemove={() => {
+            removeItem(editingItem.id);
+            selectItem(null);
+            setEditingId(null);
+          }}
+        />
+      )}
+      </div>
+
+      <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-ink pt-4">
+        <Button className="h-11" onClick={() => setPreview(true)}>
+          <Icon icon="lucide:eye" className="h-4 w-4" /> Preview as organizer
+        </Button>
+        <Button className="h-11" disabled={locked} onClick={saveDraft}>
+          <Icon icon="lucide:save" className="h-4 w-4" /> Save draft
+        </Button>
+        {missing.length > 0 ? (
+          <Tooltip
+            content="Fix the items marked “Weight required” before submitting"
+            className="cursor-not-allowed"
+          >
+            <Button
+              variant="primary"
+              className="pointer-events-none h-11"
+              disabled
+              onClick={submit}
+            >
+              <Icon icon="lucide:send" className="h-4 w-4" />
+              Submit for compliance approval
+            </Button>
+          </Tooltip>
+        ) : (
+          <Button
+            variant="primary"
+            className="h-11"
+            disabled={locked}
+            onClick={submit}
+          >
+            <Icon icon="lucide:send" className="h-4 w-4" />
+            {builder.status === "PENDING" ? "Submitted · pending approval" : "Submit for compliance approval"}
+          </Button>
+        )}
+      </div>
+
+      <Modal
+        open={Boolean(deletingSection)}
+        onClose={() => setDeletingSection(null)}
+        title="Delete section?"
+        footer={
+          <div className="flex gap-2">
+            <Button className="h-10" onClick={() => setDeletingSection(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              className="h-10"
+              onClick={() => {
+                if (deletingSection) removeSection(deletingSection);
+                setDeletingSection(null);
+              }}
+            >
+              <Icon icon="lucide:trash-2" className="h-4 w-4" /> Delete section
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-sm">
+          {(() => {
+            const section = builder.sections.find((item) => item.id === deletingSection);
+            if (!section) return "This section will be deleted.";
+            return `Delete “${section.name}” and its ${section.items.length} item${section.items.length === 1 ? "" : "s"}? This cannot be undone.`;
+          })()}
+        </p>
+      </Modal>
+
+      <Modal
+        open={sectionModal}
+        onClose={() => setSectionModal(false)}
+        title="Add section"
+        footer={
+          <div className="flex gap-2">
+            <Button className="h-10" onClick={() => setSectionModal(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              className="h-10"
+              disabled={!sectionName.trim()}
+              onClick={() => {
+                addSection(sectionName);
+                setSectionModal(false);
+              }}
+            >
+              <Icon icon="lucide:plus" className="h-4 w-4" /> Add section
+            </Button>
+          </div>
+        }
+      >
+        <TextInput
+          label="Section name"
+          value={sectionName}
+          onChange={(event) => setSectionName(event.target.value)}
+          placeholder="e.g. Medical & first aid"
+          autoFocus
+        />
+      </Modal>
+
+      {preview && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-6" role="dialog" aria-modal="true">
+          <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto border border-ink bg-white p-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold">Preview as organizer</h3>
+              <button type="button" onClick={() => setPreview(false)} aria-label="Close"><Icon icon="lucide:x" className="h-5 w-5" /></button>
+            </div>
+            <Alert variant="info" className="mt-3">
+              Read-only. This is what the organizer sees once the version is approved.
+            </Alert>
+            <div className="mt-4 flex flex-col gap-3">
+              {builder.sections.map((section) => (
+                <div key={section.id} className="border border-ink">
+                  <div className="border-b border-ink bg-wash px-3 py-2 text-sm font-semibold">{section.name}</div>
+                  {section.items.map((item) => (
+                    <div key={item.id} className="flex items-center gap-3 border-b border-ink/10 px-3 py-2 text-sm last:border-b-0">
+                      <span className="flex-1">{item.text || "Untitled item"}{item.req && <span className="text-danger"> *</span>}</span>
+                      <span className="text-[10px] text-muted">W {item.weight ?? "–"}/10</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HistoryView({ checklistName }: { checklistName: string }) {
+  const { versionsFor, builder } = useStore();
+  const [tab, setTab] = useState("All");
+  const [query, setQuery] = useState("");
+
+  const versions = versionsFor(checklistName);
+  const counts = useMemo(() => {
+    const result: Record<string, number> = { All: versions.length };
+    for (const version of versions) {
+      const key = version.status === "Draft" ? "Drafts" : version.status;
+      result[key] = (result[key] ?? 0) + 1;
+    }
+    return result;
+  }, [versions]);
+
+  const statusMap: Record<string, string | null> = {
+    All: null,
+    Effective: "Effective",
+    "Pending approval": "Pending approval",
+    Rejected: "Rejected",
+    Drafts: "Draft",
+    Superseded: "Superseded",
+  };
+
+  const rows = versions.filter((version) => {
+    const status = statusMap[tab];
+    if (status && version.status !== status) return false;
+    if (query && !`${version.ver} ${version.decision}`.toLowerCase().includes(query.toLowerCase())) return false;
+    return true;
+  });
+
+  return (
+    <div>
+      <Tabs
+        items={HISTORY_TABS.map((key) => ({
+          key,
+          label: (
+            <>
+              {key} <Count value={counts[key] ?? 0} />
+            </>
+          ),
+        }))}
+        active={tab}
+        onChange={setTab}
+      />
+
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <TextInput
+          label="Search versions"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Version or decision…"
+          fieldClassName="min-w-[260px] flex-1"
+          className="h-10"
+        />
+        <div className="flex h-10 items-center gap-2 border border-ink px-3 text-[12px]">
+          <Icon icon="lucide:list-checks" className="h-4 w-4" /> {builder.name}
+        </div>
+      </div>
+
+      <div className="mt-4 border border-ink">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-ink bg-wash text-left">
+              {["Version", "Status", "Compliance decision", "Actions"].map((heading) => (
+                <th key={heading} className="px-3 py-2.5 text-[12px] font-semibold">{heading}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr><td colSpan={4} className="px-3 py-8 text-center text-muted">No versions match.</td></tr>
+            ) : (
+              rows.map((version) => (
+                <tr key={version.id} className="border-b border-ink/10 last:border-b-0">
+                  <td className="px-3 py-3 font-medium">{version.ver}</td>
+                  <td className="px-3 py-3"><StatusPill status={version.status} /></td>
+                  <td className="px-3 py-3 text-[12px] text-muted">{version.decision}</td>
+                  <td className="px-3 py-3">
+                    <div className="flex gap-1.5">
+                      <Button className="h-8 px-3 text-[12px]">
+                        <Icon icon="lucide:git-compare" className="h-3.5 w-3.5" /> Compare
+                      </Button>
+                      <Link to={`/cs/checklists/${encodeURIComponent(checklistName)}`} className="inline-flex h-8 items-center gap-1.5 border border-ink px-3 text-[12px] no-underline hover:bg-wash">
+                        <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                      </Link>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-4 border border-dashed border-ink/50 px-4 py-3 text-[12px] text-muted">
+        Publishing an approved version binds it to its jurisdiction and moves the previous
+        effective version to <b className="text-ink">Superseded</b>. Superseded versions stay
+        viewable for audits.
+      </p>
+    </div>
+  );
+}
