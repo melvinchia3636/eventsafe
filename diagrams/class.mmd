@@ -1,0 +1,194 @@
+classDiagram
+  class Company {
+    +String id
+    +String name
+    +createEvent(name)
+    +listEvents()
+  }
+  class User {
+    <<abstract>>
+    +String id
+    +String name
+    +String passwordHash
+    +authenticate(password)
+    +hasRole(role)
+    +changePassword(newHash)
+  }
+  class ContentSpecialist {
+    +String staffId
+    +createChecklist(typeId)
+    +configureSchema(schema)
+    +assignChecklist(id)
+    +submitVersion(versionId)
+  }
+  class ComplianceOfficer {
+    +String staffId
+    +String legalSpecialization
+    +reviewChecklist(id)
+    +verifyItem(itemId)
+    +rejectItem(itemId, reason)
+    +exportAudit(eventId)
+  }
+  class EventOrganizer {
+    +String companyId
+    +submit(eventId)
+    +acknowledgeItem(itemId)
+    +viewChecklist(eventId)
+  }
+  class Event {
+    +String id
+    +String name
+    +String companyId
+    +String jurisdictionId
+    +String eventTypeId
+    +Date eventDate
+    +getApplicableChecklist()
+    +isReadyForRelease()
+    +logAudit(action)
+  }
+  class Jurisdiction {
+    +String id
+    +String name
+    +String country
+    +getChecklist(eventTypeId)
+    +bindChecklist(id)
+  }
+  class Checklist {
+    +String id
+    +String title
+    +String status
+    +String version
+    +String eventTypeId
+    +addSection(section)
+    +validate()
+    +publish()
+    +getCurrentVersion()
+  }
+  class EventType {
+    +String id
+    +String name
+    +getChecklists()
+    +matchJurisdiction(id)
+  }
+  class Section {
+    +String id
+    +String title
+    +Int order
+    +addItem(item)
+    +reorder(order)
+    +getItems()
+  }
+  class ChecklistItem {
+    +String id
+    +String text
+    +validate()
+    +getScoringRule()
+    +createEventItem(eventId)
+  }
+  class ScoringRule {
+    +String id
+    +Int weight
+    +String condition
+    +calculateScore(item)
+    +isConditionValid()
+  }
+  class EventChecklistItem {
+    +String id
+    +String status
+    +DateTime confirmedAt
+    +DateTime verifiedAt
+    +confirm(organizerId)
+    +verify(officerId)
+    +isDualApproved()
+    +getMissingSignature()
+  }
+  class CustomRiskItem {
+    +String id
+    +String condition
+    +requiresContentApproval()
+    +getApprovalStatus()
+    +createEventItem(eventId)
+  }
+  class Approval {
+    +String id
+    +String actorId
+    +String role
+    +String decision
+    +DateTime timestamp
+    +String reason
+    +approve(actorId)
+    +reject(actorId, reason)
+    +isValid()
+  }
+  class AuditEvent {
+    +String id
+    +String actorId
+    +String action
+    +String beforeValue
+    +String afterValue
+    +DateTime timestamp
+    +append()
+    +verifyIntegrity()
+    +toExportRow()
+  }
+  class ContentVersion {
+    +String id
+    +String version
+    +String status
+    +DateTime publishedAt
+    +String checksum
+    +submitForApproval()
+    +publish()
+    +calculateChecksum()
+  }
+  class ContentApproval {
+    +String id
+    +String reviewerId
+    +String decision
+    +DateTime timestamp
+    +String reason
+    +approve(reviewerId)
+    +reject(reviewerId, reason)
+    +isApproved()
+  }
+  class EventApplication {
+    +String id
+    +String planDocumentUrl
+    +String supportingDocuments
+    +String status
+    +DateTime submittedAt
+    +submit()
+    +assignChecklist(id)
+    +process(specialistId)
+    +getStatus()
+  }
+  User <|-- ContentSpecialist
+  User <|-- ComplianceOfficer
+  User <|-- EventOrganizer
+  Company "1" --> "*" EventOrganizer : employs
+  Company "1" --> "*" Event
+  Jurisdiction "1" --> "*" Event : governs
+  EventType "1" --> "*" Event : classifies
+  EventType "1" --> "*" Checklist : classifies
+  Jurisdiction "1" --> "*" Checklist
+  ContentVersion "1" --> "*" ContentApproval : requires
+  ContentVersion "1" --> "*" Section : contains
+  Section "1" --> "*" ChecklistItem
+  Event "1" --> "*" EventApplication : submits
+  EventOrganizer "1" --> "*" EventApplication : requests
+  ContentSpecialist "1" --> "*" EventApplication : processes
+  EventApplication "1" --> "0..1" Checklist : assigns
+  EventApplication "1" --> "*" CustomRiskItem : assigns
+  Event "1" --> "*" EventChecklistItem : contains
+  EventChecklistItem "*" --> "1" ChecklistItem : instantiates
+  EventChecklistItem "1" --> "*" Approval : requires
+  Checklist "1" --> "*" ContentVersion : has
+  Checklist "1" --> "0..1" ContentVersion : current
+  User "1" --> "*" Approval : records
+  User "1" --> "*" ContentApproval : reviews
+  User "1" --> "*" AuditEvent : performs
+  Event "1" --> "*" AuditEvent : logs
+  ChecklistItem <|-- CustomRiskItem
+  ChecklistItem "1" --> "0..1" ScoringRule : scored by
+  note for CustomRiskItem "Requires ContentApproval before publication; event-level approval is recorded through EventChecklistItem."
+  note for EventChecklistItem "Every event checklist item requires organizer confirmation and compliance review."

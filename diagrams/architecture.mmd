@@ -1,0 +1,87 @@
+flowchart LR
+  subgraph CLIENT["Client Devices"]
+    USERS["<b>EventSafe User Roles</b><br/><span style='font-size:12px;color:#4B5563'>Organizer · Content Specialist · Compliance Officer</span>"]
+  end
+
+  EDGE@{ shape: cloud, label: "<b>Cloudflare Global Network</b><br/><span style='font-size:12px;color:#4B5563'>DNS · CDN · WAF · DDoS · TLS</span>" }
+
+  subgraph FRONT["Cloudflare Pages (Presentation)"]
+    WEB["<b>Web Frontend</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare Pages · role-based interface</span>"]
+  end
+
+  subgraph WORKERS["Cloudflare Workers (Application)"]
+    AUTH["<b>Identity and Access Control</b><br/><span style='font-size:12px;color:#4B5563'>RBAC · tenant isolation · sessions</span>"]
+    AUTHOR["<b>Content Authoring and Versioning</b><br/><span style='font-size:12px;color:#4B5563'>Drafting · schema validation · versions</span>"]
+    CONTENTAPPROVE["<b>Content Approval</b><br/><span style='font-size:12px;color:#4B5563'>Review queue · approval status</span>"]
+    APPROVE["<b>Dual Approval Engine</b><br/><span style='font-size:12px;color:#4B5563'>Organizer + compliance signatures</span>"]
+    AUDIT["<b>Audit Service</b><br/><span style='font-size:12px;color:#4B5563'>Append-only event capture</span>"]
+    EXPORT["<b>Audit Export and Integrity</b><br/><span style='font-size:12px;color:#4B5563'>PDF/CSV export · tamper checks</span>"]
+  end
+
+  subgraph MANAGED["Cache and Queue Services"]
+    KV[("<b>Session and Config Cache</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare KV</span>")]
+    QUEUE["<b>Async Audit Events</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare Queues</span>"]
+  end
+
+  subgraph D1["Cloudflare D1 Databases"]
+    CONTENT[("<b>Content and Version Repository</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare D1 · SQLite</span>")]
+    AUDITDB[("<b>Append-only Audit Store</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare D1 · SQLite</span>")]
+  end
+
+  subgraph OBJECT["Cloudflare R2 Object Storage"]
+    R2@{ shape: bucket, label: "<b>Documents and Reports</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare R2 bucket</span>" }
+  end
+
+  subgraph BACKUP["Cloudflare R2 Backup Storage"]
+    R2IA@{ shape: bucket, label: "<b>Encrypted Backups</b><br/><span style='font-size:12px;color:#4B5563'>R2 Infrequent Access</span>" }
+  end
+
+  USERS --> EDGE
+  EDGE --> WEB
+  WEB --> AUTH
+  AUTH --> AUTHOR
+  AUTH --> CONTENTAPPROVE
+  AUTH --> APPROVE
+  AUTHOR --> CONTENT
+  CONTENTAPPROVE --> CONTENT
+  APPROVE --> CONTENT
+  AUTHOR --> AUDIT
+  CONTENTAPPROVE --> AUDIT
+  APPROVE --> AUDIT
+  AUDIT --> AUDITDB
+  AUDIT --> QUEUE
+  WEB --> KV
+  AUTH --> KV
+  AUTHOR --> R2
+  EXPORT --> R2
+  WEB --> EXPORT
+  CONTENT -.-> R2IA
+  AUDITDB -.-> R2IA
+  R2 -.-> R2IA
+
+  classDef hardware fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1
+  classDef edge fill:#FFF3E0,stroke:#F48120,stroke-width:2px,color:#7A3E00
+  classDef presentation fill:#E0F2F1,stroke:#00897B,stroke-width:2px,color:#004D40
+  classDef application fill:#FFF8E1,stroke:#F48120,stroke-width:2px,color:#6D4C00
+  classDef cache fill:#FCE4EC,stroke:#C2185B,stroke-width:2px,color:#880E4F
+  classDef database fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+  classDef objectStore fill:#E0F7FA,stroke:#00838F,stroke-width:2px,color:#006064
+  classDef backupStore fill:#ECEFF1,stroke:#455A64,stroke-width:2px,color:#263238
+
+  class USERS hardware
+  class EDGE edge
+  class WEB presentation
+  class AUTH,AUTHOR,CONTENTAPPROVE,APPROVE,AUDIT,EXPORT application
+  class KV,QUEUE cache
+  class CONTENT,AUDITDB database
+  class R2 objectStore
+  class R2IA backupStore
+
+  style CLIENT fill:#F5F9FF,stroke:#1565C0,stroke-width:1.5px
+  style FRONT fill:#F1FAF8,stroke:#00897B,stroke-width:1.5px
+  style WORKERS fill:#FFF9EC,stroke:#F48120,stroke-width:1.5px
+  style MANAGED fill:#FFF7FA,stroke:#C2185B,stroke-width:1.5px
+  style D1 fill:#F7FCF4,stroke:#2E7D32,stroke-width:1.5px
+  style OBJECT fill:#F2FCFD,stroke:#00838F,stroke-width:1.5px
+  style BACKUP fill:#F7F9FA,stroke:#455A64,stroke-width:1.5px
+  linkStyle default stroke:#607D8B,stroke-width:1.5px
