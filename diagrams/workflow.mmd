@@ -1,0 +1,38 @@
+swimlane-beta TB
+  subgraph EO ["Event Organizer"]
+    A([Submit application, plan and documents])
+    D[Confirm all checklist and risk items]
+  end
+
+  subgraph CS ["Content Specialist"]
+    B[Review application and assign checklist/risk items]
+    R[Revise checklist and risk items]
+  end
+
+  subgraph CO ["Compliance Officer"]
+    E[Review every item]
+    F{Compliant?}
+    G[Reject and record reasons]
+    H[Record compliance signature]
+  end
+
+  subgraph SYS ["EventSafe System"]
+    I{Both signatures complete?}
+    J[Block clearance; flag missing signature]
+    K[Clear event for release]
+    L([Append audit record])
+  end
+
+  A --> B
+  B --> D
+  D --> E
+  E --> F
+  F -- No --> G
+  G --> R
+  R --> D
+  F -- Yes --> H
+  H --> I
+  I -- No --> J
+  J --> D
+  I -- Yes --> K
+  K --> L
