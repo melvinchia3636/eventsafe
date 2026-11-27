@@ -3,6 +3,35 @@
 All notable changes to this prototype are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-01
+
+Sprint 3 — Queue and checklist workflows.
+
+### Added
+
+- Event application queue with board and list views, search and filters.
+- Application detail page with editable and read-only states by pipeline stage.
+- Manual checklist selector for applications with no suggested match.
+- Checklist list with status tabs and deduplicated checklist counts.
+- Checklist builder with sections, drag-and-drop, conditional items and a properties modal.
+- Checklist version history with per-version status and decisions.
+- Organizer and Compliance Officer empty-state screens.
+- Project README and design diagrams.
+
+### Changed
+
+- Merged the “New application” and “Assigning checklist” queue lanes.
+- Unified chip, tab count, back-link and footer styling across screens.
+- Awaiting-approval and published applications are read-only.
+- Custom risk item IDs are scoped by application ID.
+
+### Fixed
+
+- Dropdown values truncate with an ellipsis instead of overflowing.
+- Required-item asterisks, error states and over-target indicators render in red.
+- Sidebar keeps the Event Application item active on application detail pages.
+- Checklist tab counts match the rows they show.
+
 ## [0.4.0] - 2026-12-01
 
 Sprint 2 — Platform foundation.
