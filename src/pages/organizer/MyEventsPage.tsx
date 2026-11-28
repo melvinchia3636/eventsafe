@@ -45,7 +45,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
     if (jur !== "all" && event.jur !== jur) return false;
     if (
       query &&
-      !`${event.name} ${event.appId} ${event.submittedBy} ${event.jur}`
+      !`${event.name} ${event.reference} ${event.submittedBy} ${event.jur}`
         .toLowerCase()
         .includes(query.toLowerCase())
     ) {
@@ -172,7 +172,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                     </td>
                     <td className="px-3 py-3">
                       <Chip tone="muted" className="font-mono tracking-tight">
-                        {event.appId}
+                        {event.reference}
                       </Chip>
                     </td>
                     <td className="px-3 py-3">{event.date}</td>

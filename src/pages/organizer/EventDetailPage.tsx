@@ -69,7 +69,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
           <h1 className="text-[30px] font-semibold leading-tight">{event.name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
             <Chip tone="muted" className="font-mono tracking-tight">
-              {event.appId}
+              {event.reference}
             </Chip>
             <span>· {event.date} · {event.jur}</span>
           </p>
@@ -99,7 +99,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
                 <dt className="text-muted">Event ID</dt>
                 <dd>
                   <Chip tone="muted" className="font-mono tracking-tight">
-                    {event.appId}
+                    {event.reference}
                   </Chip>
                 </dd>
                 <dt className="text-muted">Event date</dt>

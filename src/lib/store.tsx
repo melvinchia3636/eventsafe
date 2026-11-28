@@ -89,9 +89,18 @@ function loadState(): SeedState {
         } else {
           parsed.orgEvents = parsed.orgEvents.map((event) => {
             const seeded = seed.orgEvents.find((row) => row.id === event.id);
-            return seeded?.documents && !event.documents
-              ? { ...event, documents: seeded.documents }
-              : event;
+            const digits = String((event as { appId?: string }).appId ?? "").replace(/\D/g, "");
+            const reference =
+              event.reference ??
+              seeded?.reference ??
+              (digits ? `EVT-2026-${digits.slice(-4).padStart(4, "0")}` : "EVT-2026-0000");
+            return {
+              ...event,
+              reference,
+              ...(seeded?.documents && !event.documents
+                ? { documents: seeded.documents }
+                : {}),
+            };
           });
         }
         if (!parsed.orgChecklist) parsed.orgChecklist = seed.orgChecklist;
@@ -426,9 +435,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       documents: DocRow[];
     }) => {
       setState((prev) => {
+        const sequence = prev.orgEvents.reduce((max, row) => {
+          const value = Number(row.reference?.split("-").pop());
+          return Number.isFinite(value) ? Math.max(max, value) : max;
+        }, 0);
         const event: OrgEvent = {
           id: `org-${Date.now()}`,
-          appId: `APP-${2050 + prev.orgEvents.length}`,
+          reference: `EVT-2026-${String(sequence + 1).padStart(4, "0")}`,
           name: input.name,
           type: input.type,
           date: input.date,

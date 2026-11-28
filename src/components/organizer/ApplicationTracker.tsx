@@ -41,7 +41,7 @@ export function ApplicationTracker({ event }: { event: OrgEvent }) {
       <div className="mt-3 border-b border-ink/10 pb-3">
         <div className="text-sm font-medium">{event.name}</div>
         <div className="text-[11px] text-muted">
-          {event.appId} · sent Tue 3 Nov 2026, 09:12 MYT
+          {event.reference} · sent Tue 3 Nov 2026, 09:12 MYT
         </div>
       </div>
 

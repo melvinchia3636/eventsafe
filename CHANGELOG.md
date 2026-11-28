@@ -15,6 +15,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Organizer My Events list now uses the same status tabs, filter row, action buttons and info alert as the checklist list.
+- Organizer events use their own `EVT-YYYY-####` reference instead of the Content Specialist application ID.
 - Introduced a central role registry (`src/lib/roles.ts`) for role metadata, navigation, home paths and planned capabilities.
 - App shell, sidebar, redirects and document titles are now role-aware.
 - Content Specialist screens moved under `src/pages/content/`; Organizer and Compliance Officer workspaces are scaffolded inside the shared shell.

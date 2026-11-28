@@ -112,7 +112,7 @@ export type OrgEventStatus = "submitted" | "confirm-items" | "awaiting-complianc
 
 export interface OrgEvent {
   id: string;
-  appId: string;
+  reference: string;
   name: string;
   type?: string;
   date: string;
@@ -286,7 +286,7 @@ const VERSIONS: Version[] = [
 const ORG_EVENTS: OrgEvent[] = [
   {
     id: "org-1",
-    appId: "APP-2041",
+    reference: "EVT-2026-0041",
     name: "Harbour City Night Run",
     date: "Sat 14 Nov 2026",
     jur: "Harbour City Council (MY)",
@@ -301,7 +301,7 @@ const ORG_EVENTS: OrgEvent[] = [
   },
   {
     id: "org-2",
-    appId: "APP-2044",
+    reference: "EVT-2026-0044",
     name: "Harbour Lights Market",
     date: "Fri 20 Nov 2026",
     jur: "Harbour City Council (MY)",
@@ -314,7 +314,7 @@ const ORG_EVENTS: OrgEvent[] = [
   },
   {
     id: "org-3",
-    appId: "APP-2045",
+    reference: "EVT-2026-0045",
     name: "Waterfront 5K",
     date: "Sun 22 Nov 2026",
     jur: "Harbour City Council (MY)",
@@ -326,7 +326,7 @@ const ORG_EVENTS: OrgEvent[] = [
   },
   {
     id: "org-4",
-    appId: "APP-2046",
+    reference: "EVT-2026-0046",
     name: "Kids Fun Run",
     date: "Sun 8 Nov 2026",
     jur: "Northgate Council (AU)",
