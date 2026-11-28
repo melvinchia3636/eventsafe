@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useStore } from "../lib/store";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { USERS } from "../lib/data";
 import { Alert, Button, CodeInput, Icon, Logo, TextInput } from "../components/ui";
 import { Toast } from "../components/ui/Toast";
@@ -16,6 +17,7 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  useDocumentTitle("Sign in");
 
   if (role) return <Navigate to={HOME[role]} replace />;
 
