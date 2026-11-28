@@ -1,13 +1,17 @@
+import { useState } from "react";
+import { OrgItemField } from "./OrgItemField";
 import { Button, Count, Icon } from "../ui";
 import type { OrgChecklistItem } from "../../lib/data";
-import { orgProgress, sectionProgress } from "../../lib/org";
+import { FIELD_TYPE_LABEL, orgProgress, sectionProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
 
 function ItemStatus({
   item,
+  ready,
   onConfirm,
 }: {
   item: OrgChecklistItem;
+  ready: boolean;
   onConfirm: () => void;
 }) {
   if (item.state === "not-confirmed") {
@@ -19,7 +23,12 @@ function ItemStatus({
           </div>
           <div className="text-[11px] text-muted">Waiting for you</div>
         </div>
-        <Button variant="primary" className="h-10" onClick={onConfirm}>
+        <Button
+          variant="primary"
+          className="h-10"
+          disabled={!ready}
+          onClick={onConfirm}
+        >
           Confirm
         </Button>
       </div>
@@ -66,19 +75,42 @@ function ItemRow({
   onConfirm,
 }: {
   item: OrgChecklistItem;
-  onConfirm: () => void;
+  onConfirm: (response: string) => void;
 }) {
+  const [response, setResponse] = useState(item.response ?? "");
+  const ready = response.trim().length > 0;
+
   return (
     <div className="flex items-start justify-between gap-4 border-b border-ink/10 px-4 py-3 last:border-b-0">
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="text-[13px] font-medium">{item.text}</div>
         <div className="text-[11px] text-muted">
           {item.help}
           {item.help && item.weight ? " · " : ""}
           {item.weight ? `weight ${item.weight}/10` : ""}
         </div>
+
+        {item.state === "not-confirmed" && (
+          <div className="mt-2 max-w-sm">
+            <div className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted">
+              {FIELD_TYPE_LABEL[item.type] ?? item.type}
+            </div>
+            <OrgItemField item={item} value={response} onChange={setResponse} />
+          </div>
+        )}
+
+        {item.response &&
+          (item.state === "confirmed" || item.state === "verified") && (
+            <div className="mt-1 text-[11px]">
+              Response: <span className="text-muted">{item.response}</span>
+            </div>
+          )}
       </div>
-      <ItemStatus item={item} onConfirm={onConfirm} />
+      <ItemStatus
+        item={item}
+        ready={ready}
+        onConfirm={() => onConfirm(response.trim())}
+      />
     </div>
   );
 }
@@ -135,7 +167,7 @@ export function OrgChecklistView() {
                 <ItemRow
                   key={item.id}
                   item={item}
-                  onConfirm={() => confirmOrgItem(item.id)}
+                  onConfirm={(response) => confirmOrgItem(item.id, response)}
                 />
               ))}
             </section>
@@ -158,7 +190,7 @@ export function OrgChecklistView() {
             <ItemRow
               key={item.id}
               item={item}
-              onConfirm={() => confirmOrgItem(item.id)}
+              onConfirm={(response) => confirmOrgItem(item.id, response)}
             />
           ))}
         </section>

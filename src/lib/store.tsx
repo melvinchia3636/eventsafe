@@ -49,7 +49,7 @@ interface StoreValue extends SeedState {
   submitBuilder: () => { ok: boolean; missing: number };
   assignApp: (id: string) => void;
   setChoice: (choice: string) => void;
-  confirmOrgItem: (id: string) => void;
+  confirmOrgItem: (id: string, response: string) => void;
   submitOrgApplication: (input: {
     name: string;
     type: string;
@@ -114,7 +114,33 @@ function loadState(): SeedState {
             };
           });
         }
-        if (!parsed.orgChecklist) parsed.orgChecklist = seed.orgChecklist;
+        if (!parsed.orgChecklist) {
+          parsed.orgChecklist = seed.orgChecklist;
+        } else {
+          const seedItems = new Map(
+            [
+              ...seed.orgChecklist.sections.flatMap((section) => section.items),
+              ...seed.orgChecklist.customRiskItems,
+            ].map((item) => [item.id, item]),
+          );
+          const mergeItem = (item: (typeof seed.orgChecklist.sections)[number]["items"][number]) => {
+            const base = seedItems.get(item.id);
+            return {
+              ...(base ?? {}),
+              ...item,
+              type: item.type ?? base?.type ?? "CHECKBOX",
+              options: item.options ?? base?.options,
+            };
+          };
+          parsed.orgChecklist = {
+            ...parsed.orgChecklist,
+            sections: parsed.orgChecklist.sections.map((section) => ({
+              ...section,
+              items: section.items.map(mergeItem),
+            })),
+            customRiskItems: parsed.orgChecklist.customRiskItems.map(mergeItem),
+          };
+        }
         return parsed;
       }
     }
@@ -402,7 +428,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const confirmOrgItem = useCallback(
-    (id: string) => {
+    (id: string, response: string) => {
       const stamp = orgNowStamp();
       setState((prev) => ({
         ...prev,
@@ -415,6 +441,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 ? {
                     ...item,
                     state: "confirmed",
+                    response,
                     confirmedBy: `D. Ong · ${stamp}`,
                   }
                 : item,
@@ -425,6 +452,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               ? {
                   ...item,
                   state: "confirmed",
+                  response,
                   confirmedBy: `D. Ong · ${stamp}`,
                 }
               : item,

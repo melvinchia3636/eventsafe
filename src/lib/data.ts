@@ -129,6 +129,9 @@ export interface OrgChecklistItem {
   text: string;
   help?: string;
   weight?: number;
+  type: string;
+  options?: string[];
+  response?: string;
   state: OrgItemState;
   confirmedBy?: string;
   verifiedBy?: string;
@@ -350,7 +353,7 @@ const ORG_CHECKLIST: OrgChecklist = {
       name: "Crowd Density",
       items: [
         {
-          id: "o-c1",
+          id: "o-c1", type: "NUMBER", response: "6,500",
           text: "Expected peak crowd declared (6,500)",
           help: "From your application",
           weight: 6,
@@ -359,7 +362,7 @@ const ORG_CHECKLIST: OrgChecklist = {
           verifiedBy: "A. Rahman · 5 Nov 15:40",
         },
         {
-          id: "o-c2",
+          id: "o-c2", type: "YES/NO", response: "Yes",
           text: "Crowd barriers placed at all choke points",
           help: "Includes km 4 bridge and finish chute",
           weight: 8,
@@ -367,7 +370,7 @@ const ORG_CHECKLIST: OrgChecklist = {
           confirmedBy: "D. Ong · 6 Nov 10:14",
         },
         {
-          id: "o-c3",
+          id: "o-c3", type: "FILE", response: "crowd-management-plan-v2.pdf",
           text: "Crowd management plan on file",
           help: "crowd-management-plan-v2.pdf",
           weight: 7,
@@ -376,7 +379,7 @@ const ORG_CHECKLIST: OrgChecklist = {
           verifiedBy: "A. Rahman · 5 Nov 15:42",
         },
         {
-          id: "o-c4",
+          id: "o-c4", type: "CHECKBOX",
           text: "Marshal briefing held before gates open",
           help: "At least 30 minutes before start",
           weight: 5,
@@ -389,7 +392,7 @@ const ORG_CHECKLIST: OrgChecklist = {
       name: "Traffic Control",
       items: [
         {
-          id: "o-t1",
+          id: "o-t1", type: "FILE", response: "road-closure-permit.pdf",
           text: "Road closure permit attached",
           help: "Permit covers 18:00–22:00 only",
           weight: 9,
@@ -398,7 +401,7 @@ const ORG_CHECKLIST: OrgChecklist = {
           reason: "Permit covers 18:00–22:00 only",
         },
         {
-          id: "o-t2",
+          id: "o-t2", type: "YES/NO", response: "Yes",
           text: "Traffic management plan agreed with police",
           help: "Signed plan uploaded",
           weight: 8,
@@ -406,7 +409,7 @@ const ORG_CHECKLIST: OrgChecklist = {
           confirmedBy: "Mei Tan · 6 Nov 09:58",
         },
         {
-          id: "o-t3",
+          id: "o-t3", type: "DROPDOWN", options: ["All detour points signed", "Some signs missing", "Not in place"],
           text: "Detour signage in place",
           help: "See route map",
           weight: 2,
@@ -417,18 +420,18 @@ const ORG_CHECKLIST: OrgChecklist = {
   ],
   customRiskItems: [
     {
-      id: "o-r1",
+      id: "o-r1", type: "NUMBER", response: "12",
       text: "CRC-1 At least 12 extra crowd marshals between km 3 and km 5.",
       state: "confirmed",
       confirmedBy: "D. Ong · 6 Nov 10:20",
     },
     {
-      id: "o-r2",
+      id: "o-r2", type: "YES/NO",
       text: "CRC-2 The event must end and the route reopen by 23:00.",
       state: "not-confirmed",
     },
     {
-      id: "o-r3",
+      id: "o-r3", type: "CHECKBOX", response: "Yes",
       text: "CRC-3 A paramedic team at the finish line for the whole event.",
       state: "verified",
       confirmedBy: "D. Ong · 5 Nov 10:30",
