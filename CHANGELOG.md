@@ -19,6 +19,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Removed role prefixes from URLs; the route table is resolved from the signed-in role, and legacy `/cs`, `/org`, `/co` links redirect to root routes.
+- Organizer custom risk items show the scoped event CRC reference above the description, matching the Content Specialist view.
 - Organizer My Events list now uses the same status tabs, filter row, action buttons and info alert as the checklist list.
 - Applications and organizer events share one `EVT-YYYY-####` event reference; the separate `APP-` application ID was removed.
 - Introduced a central role registry (`src/lib/roles.ts`) for role metadata, navigation, home paths and planned capabilities.
