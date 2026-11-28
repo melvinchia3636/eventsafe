@@ -132,12 +132,21 @@ function loadState(): SeedState {
               options: item.options ?? base?.options,
             };
           };
+          const knownSections = new Set(
+            parsed.orgChecklist.sections.map((section) => section.id),
+          );
+          const missingSections = seed.orgChecklist.sections.filter(
+            (section) => !knownSections.has(section.id),
+          );
           parsed.orgChecklist = {
             ...parsed.orgChecklist,
-            sections: parsed.orgChecklist.sections.map((section) => ({
-              ...section,
-              items: section.items.map(mergeItem),
-            })),
+            sections: [
+              ...parsed.orgChecklist.sections.map((section) => ({
+                ...section,
+                items: section.items.map(mergeItem),
+              })),
+              ...missingSections,
+            ],
             customRiskItems: parsed.orgChecklist.customRiskItems.map(mergeItem),
           };
         }

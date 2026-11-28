@@ -417,6 +417,44 @@ const ORG_CHECKLIST: OrgChecklist = {
         },
       ],
     },
+    {
+      id: "oc3",
+      name: "Site & Emergency",
+      items: [
+        {
+          id: "o-s1",
+          type: "NUMBER",
+          text: "Number of first-aid staff on site",
+          help: "Include the event-day number",
+          weight: 6,
+          state: "not-confirmed",
+        },
+        {
+          id: "o-s2",
+          type: "TEXT",
+          text: "Emergency contact for the event day",
+          help: "Name and mobile number",
+          weight: 4,
+          state: "not-confirmed",
+        },
+        {
+          id: "o-s3",
+          type: "MAP PIN",
+          text: "Assembly point location",
+          help: "Pin the nearest safe assembly area",
+          weight: 3,
+          state: "not-confirmed",
+        },
+        {
+          id: "o-s4",
+          type: "FILE",
+          text: "Latest site inspection photo",
+          help: "Attach the most recent inspection image",
+          weight: 5,
+          state: "not-confirmed",
+        },
+      ],
+    },
   ],
   customRiskItems: [
     {
