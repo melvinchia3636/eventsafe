@@ -6,8 +6,6 @@ import { USERS } from "../lib/data";
 import { Alert, Button, CodeInput, Icon, Logo, TextInput } from "../components/ui";
 import { Toast } from "../components/ui/Toast";
 
-const HOME = { cs: "/cs", org: "/org", co: "/co" } as const;
-
 const DEMO_ACCOUNTS = [USERS.cs, USERS.org, USERS.co];
 
 export function LoginPage() {
@@ -19,7 +17,7 @@ export function LoginPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   useDocumentTitle("Sign in");
 
-  if (role) return <Navigate to={HOME[role]} replace />;
+  if (role) return <Navigate to="/" replace />;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -33,8 +31,8 @@ export function LoginPage() {
     }
     setErrors(next);
     if (Object.keys(next).length) return;
-    const nextRole = login(email);
-    navigate(HOME[nextRole], { replace: true });
+    login(email);
+    navigate("/", { replace: true });
   };
 
   return (

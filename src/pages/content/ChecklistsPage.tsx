@@ -66,7 +66,7 @@ export function ChecklistsPage() {
           className="h-11"
           onClick={() => {
             notify("New checklist isn’t implemented in this prototype — opening the demo checklist instead.", "warning");
-            navigate(`/cs/checklists/${encodeURIComponent(builder.name)}`);
+            navigate(`/checklists/${encodeURIComponent(builder.name)}`);
           }}
         >
           <Icon icon="lucide:plus" className="h-4 w-4" /> New checklist
@@ -128,7 +128,7 @@ export function ChecklistsPage() {
               </tr>
             ) : (
               rows.map((list) => {
-                const href = `/cs/checklists/${encodeURIComponent(list.name)}`;
+                const href = `/checklists/${encodeURIComponent(list.name)}`;
                 return (
                   <tr key={list.name} className="border-b border-ink/10 last:border-b-0">
                     <td className="w-[240px] px-3 py-3">

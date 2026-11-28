@@ -46,7 +46,7 @@ export function RoleWorkspacePage({ role }: { role: Role }) {
           className="h-11"
           onClick={() => {
             login(USERS.cs.email);
-            navigate("/cs");
+            navigate("/");
           }}
         >
           <Icon icon="lucide:arrow-right" className="h-4 w-4" /> Open Content Specialist

@@ -83,7 +83,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
         <Button
           variant="primary"
           className="h-11"
-          onClick={() => navigate("/org/submit")}
+          onClick={() => navigate("/submit")}
         >
           <Icon icon="lucide:plus" className="h-4 w-4" /> Submit event application
         </Button>
@@ -165,7 +165,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                   >
                     <td className="px-3 py-3">
                       <Link
-                        to={`/org/events/${event.id}`}
+                        to={`/events/${event.id}`}
                         className="font-medium underline decoration-ink/30 underline-offset-2"
                       >
                         {event.name}
@@ -194,14 +194,14 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                       <div className="flex gap-1.5">
                         <Button
                           className="h-8 px-3 text-[12px]"
-                          onClick={() => navigate(`/org/events/${event.id}`)}
+                          onClick={() => navigate(`/events/${event.id}`)}
                         >
                           <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
                         </Button>
                         {event.id === orgChecklist.eventId && (
                           <Button
                             className="h-8 px-3 text-[12px]"
-                            onClick={() => navigate(`/org/events/${event.id}/checklist`)}
+                            onClick={() => navigate(`/events/${event.id}/checklist`)}
                           >
                             <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" />
                             Checklist
@@ -227,11 +227,11 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
 
       <Modal
         open={submitOpen}
-        onClose={() => navigate("/org")}
+        onClose={() => navigate("/")}
         title="Submit an event application"
         className="max-w-3xl"
       >
-        <EventApplicationForm onSubmitted={() => navigate("/org")} />
+        <EventApplicationForm onSubmitted={() => navigate("/")} />
       </Modal>
     </div>
   );

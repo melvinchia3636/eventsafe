@@ -49,7 +49,7 @@ export function AppDetailPage() {
 
   return (
     <div>
-      <BackLink to="/cs" className="mb-3">
+      <BackLink to="/" className="mb-3">
         Back to applications
       </BackLink>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -227,7 +227,7 @@ export function AppDetailPage() {
             className="h-11"
             onClick={() => {
               assignApp(app.id);
-              navigate("/cs");
+              navigate("/");
             }}
           >
             <Icon icon="lucide:send" className="h-4 w-4" /> Submit for compliance approval
