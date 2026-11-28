@@ -84,6 +84,17 @@ function loadState(): SeedState {
         const known = new Set(parsed.versions.map((version) => version.id));
         const missing = seed.versions.filter((version) => !known.has(version.id));
         if (missing.length) parsed.versions = [...parsed.versions, ...missing];
+        if (parsed.apps) {
+          parsed.apps = parsed.apps.map((app) => {
+            if (app.id.startsWith("EVT-")) return app;
+            const digits = app.id.replace(/\D/g, "");
+            const suffix = digits.slice(-2);
+            const next = { ...app } as typeof app & { eventId?: string };
+            delete next.eventId;
+            next.id = `EVT-2026-${String(Number(suffix)).padStart(4, "0")}`;
+            return next;
+          });
+        }
         if (!parsed.orgEvents) {
           parsed.orgEvents = seed.orgEvents;
         } else {
