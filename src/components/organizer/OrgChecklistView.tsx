@@ -59,13 +59,23 @@ function ItemStatus({
   }
 
   return (
-    <div className="shrink-0 text-right text-danger">
-      <div className="flex items-center justify-end gap-1.5 text-[12px] font-medium">
-        <Icon icon="lucide:circle-x" className="h-3 w-3" /> Rejected by compliance ·
-        being revised
+    <div className="flex shrink-0 items-start gap-4">
+      <div className="text-right text-danger">
+        <div className="flex items-center justify-end gap-1.5 text-[12px] font-medium">
+          <Icon icon="lucide:circle-x" className="h-3 w-3" /> Rejected by compliance ·
+          update and confirm again
+        </div>
+        {item.reason && <div className="text-[11px]">{item.reason}</div>}
+        <div className="text-[11px]">{item.rejectedBy}</div>
       </div>
-      {item.reason && <div className="text-[11px]">{item.reason}</div>}
-      <div className="text-[11px]">{item.rejectedBy}</div>
+      <Button
+        variant="primary"
+        className="h-10"
+        disabled={!ready}
+        onClick={onConfirm}
+      >
+        Confirm revision
+      </Button>
     </div>
   );
 }
@@ -93,7 +103,7 @@ function ItemRow({
           {item.weight ? `weight ${item.weight}/10` : ""}
         </div>
 
-        {item.state === "not-confirmed" && (
+        {(item.state === "not-confirmed" || item.state === "rejected") && (
           <div className="mt-2">
             <div className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted">
               {FIELD_TYPE_LABEL[item.type] ?? item.type}

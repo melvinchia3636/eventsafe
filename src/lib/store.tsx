@@ -507,6 +507,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                     state: "confirmed",
                     response,
                     confirmedBy: `D. Ong · ${stamp}`,
+                    rejectedBy: undefined,
+                    reason: undefined,
                   }
                 : item,
             ),
@@ -518,6 +520,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   state: "confirmed",
                   response,
                   confirmedBy: `D. Ong · ${stamp}`,
+                  rejectedBy: undefined,
+                  reason: undefined,
                 }
               : item,
           ),
