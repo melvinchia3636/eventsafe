@@ -119,6 +119,7 @@ export interface OrgEvent {
   jur: string;
   submittedBy: string;
   status: OrgEventStatus;
+  documents?: DocRow[];
 }
 
 export type OrgItemState = "not-confirmed" | "confirmed" | "verified" | "rejected";
@@ -291,6 +292,12 @@ const ORG_EVENTS: OrgEvent[] = [
     jur: "Harbour City Council (MY)",
     submittedBy: "Daniel Ong",
     status: "confirm-items",
+    documents: [
+      { name: "event-plan-harbour-night-run.pdf", meta: "Event plan · required · 3.1 MB" },
+      { name: "route-map-10km.pdf", meta: "Site map / route · 1.8 MB" },
+      { name: "crowd-management-plan-v2.pdf", meta: "Supporting document · 2.4 MB" },
+      { name: "public-liability-insurance.pdf", meta: "Supporting document · 0.6 MB" },
+    ],
   },
   {
     id: "org-2",
@@ -300,6 +307,10 @@ const ORG_EVENTS: OrgEvent[] = [
     jur: "Harbour City Council (MY)",
     submittedBy: "Mei Tan",
     status: "submitted",
+    documents: [
+      { name: "harbour-lights-market-plan.pdf", meta: "Event plan · required · 2.2 MB" },
+      { name: "fire-safety-plan.pdf", meta: "Supporting document · 1.1 MB" },
+    ],
   },
   {
     id: "org-3",
@@ -309,6 +320,9 @@ const ORG_EVENTS: OrgEvent[] = [
     jur: "Harbour City Council (MY)",
     submittedBy: "Daniel Ong",
     status: "awaiting-compliance",
+    documents: [
+      { name: "waterfront-5k-route.pdf", meta: "Event plan · required · 2.8 MB" },
+    ],
   },
   {
     id: "org-4",
@@ -318,6 +332,9 @@ const ORG_EVENTS: OrgEvent[] = [
     jur: "Northgate Council (AU)",
     submittedBy: "Daniel Ong",
     status: "cleared",
+    documents: [
+      { name: "kids-fun-run-plan.pdf", meta: "Event plan · required · 1.4 MB" },
+    ],
   },
 ];
 

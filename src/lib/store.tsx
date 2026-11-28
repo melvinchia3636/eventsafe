@@ -15,6 +15,7 @@ import {
   type AppDetail,
   type AppRow,
   type Builder,
+  type DocRow,
   type DraftItem,
   type OrgEvent,
   type Role,
@@ -55,6 +56,7 @@ interface StoreValue extends SeedState {
     date: string;
     jur: string;
     submittedBy: string;
+    documents: DocRow[];
   }) => void;
   clearNotifications: () => void;
   allItems: () => DraftItem[];
@@ -82,7 +84,16 @@ function loadState(): SeedState {
         const known = new Set(parsed.versions.map((version) => version.id));
         const missing = seed.versions.filter((version) => !known.has(version.id));
         if (missing.length) parsed.versions = [...parsed.versions, ...missing];
-        if (!parsed.orgEvents) parsed.orgEvents = seed.orgEvents;
+        if (!parsed.orgEvents) {
+          parsed.orgEvents = seed.orgEvents;
+        } else {
+          parsed.orgEvents = parsed.orgEvents.map((event) => {
+            const seeded = seed.orgEvents.find((row) => row.id === event.id);
+            return seeded?.documents && !event.documents
+              ? { ...event, documents: seeded.documents }
+              : event;
+          });
+        }
         if (!parsed.orgChecklist) parsed.orgChecklist = seed.orgChecklist;
         return parsed;
       }
@@ -412,6 +423,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       date: string;
       jur: string;
       submittedBy: string;
+      documents: DocRow[];
     }) => {
       setState((prev) => {
         const event: OrgEvent = {
@@ -423,6 +435,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           jur: input.jur,
           submittedBy: input.submittedBy,
           status: "submitted",
+          documents: input.documents,
         };
         return { ...prev, orgEvents: [event, ...prev.orgEvents] };
       });

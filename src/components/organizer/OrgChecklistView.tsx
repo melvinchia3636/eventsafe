@@ -1,11 +1,4 @@
-import { Link, useParams } from "react-router-dom";
-import {
-  BackLink,
-  Button,
-  Count,
-  EmptyState,
-  Icon,
-} from "../../components/ui";
+import { Button, Count, Icon } from "../ui";
 import type { OrgChecklistItem } from "../../lib/data";
 import { orgProgress, sectionProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
@@ -90,57 +83,13 @@ function ItemRow({
   );
 }
 
-export function EventChecklistPage() {
-  const { eventId } = useParams();
-  const { orgEvents, orgChecklist, confirmOrgItem } = useStore();
-  const event = orgEvents.find((row) => row.id === eventId);
+export function OrgChecklistView() {
+  const { orgChecklist, confirmOrgItem } = useStore();
   const progress = orgProgress(orgChecklist);
 
-  if (!event || event.id !== orgChecklist.eventId) {
-    return (
-      <div>
-        <BackLink to="/org" className="mb-3">
-          Back to my events
-        </BackLink>
-        <EmptyState
-          icon={<Icon icon="lucide:list-checks" className="h-8 w-8" />}
-          title="Checklist not available"
-          body="This event has no assigned checklist yet."
-        />
-      </div>
-    );
-  }
-
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
-        <BackLink to="/org">My Events</BackLink>
-        <span>/</span>
-        <Link
-          to={`/org/checklists/${event.id}`}
-          className="no-underline hover:text-ink"
-        >
-          {event.name}
-        </Link>
-        <span>/</span>
-        <span>Safety checklist</span>
-      </div>
-
-      <h1 className="mt-3 text-[30px] font-semibold leading-tight">
-        Safety checklist: {event.name}
-      </h1>
-      <p className="mt-1 text-[12px] text-muted">
-        “{orgChecklist.checklistName}” {orgChecklist.version} (effective) ·{" "}
-        {orgChecklist.jur} · Event {orgChecklist.eventDate}
-      </p>
-
-      <div className="mt-4 flex items-start gap-2 border border-dashed border-ink px-3 py-2 text-[12px] leading-5">
-        <Icon icon="lucide:lock" className="mt-0.5 h-4 w-4 shrink-0" />
-        Read-only content. You can’t change these items. Confirm each one once your team has
-        it in place.
-      </div>
-
-      <section className="mt-5 border border-ink p-4">
+    <>
+      <section className="border border-ink p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[13px] font-medium">
             {progress.confirmed} of {progress.total} items confirmed by you
@@ -150,10 +99,7 @@ export function EventChecklistPage() {
           </span>
         </div>
         <div className="mt-3 h-3 w-full border border-ink bg-white">
-          <div
-            className="h-full bg-ink"
-            style={{ width: `${progress.percent}%` }}
-          />
+          <div className="h-full bg-ink" style={{ width: `${progress.percent}%` }} />
         </div>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1">
@@ -241,6 +187,6 @@ export function EventChecklistPage() {
           </span>
         </div>
       </section>
-    </div>
+    </>
   );
 }
