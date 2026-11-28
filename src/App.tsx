@@ -1,32 +1,19 @@
-import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/AppLayout";
+import { RoleGuard } from "./components/RoleGuard";
+import { roleHome } from "./lib/roles";
 import { useStore } from "./lib/store";
-import { AppDetailPage } from "./pages/AppDetailPage";
-import { ChecklistDetailPage } from "./pages/ChecklistDetailPage";
-import { ChecklistsPage } from "./pages/ChecklistsPage";
-import { EmptyRolePage } from "./pages/EmptyRolePage";
+import { AppDetailPage } from "./pages/content/AppDetailPage";
+import { ChecklistDetailPage } from "./pages/content/ChecklistDetailPage";
+import { ChecklistsPage } from "./pages/content/ChecklistsPage";
+import { QueuePage } from "./pages/content/QueuePage";
 import { LoginPage } from "./pages/LoginPage";
-import { QueuePage } from "./pages/QueuePage";
-
-function RequireCs({ children }: { children: ReactNode }) {
-  const { role } = useStore();
-  if (!role) return <Navigate to="/login" replace />;
-  if (role !== "cs") return <Navigate to={`/${role}`} replace />;
-  return <>{children}</>;
-}
-
-function RequireRole({ role, children }: { role: "org" | "co"; children: ReactNode }) {
-  const { role: current } = useStore();
-  if (!current) return <Navigate to="/login" replace />;
-  if (current !== role) return <Navigate to={current === "cs" ? "/cs" : `/${current}`} replace />;
-  return <>{children}</>;
-}
+import { RoleWorkspacePage } from "./pages/RoleWorkspacePage";
 
 function Fallback() {
   const { role } = useStore();
   if (!role) return <Navigate to="/login" replace />;
-  return <Navigate to={role === "cs" ? "/cs" : `/${role}`} replace />;
+  return <Navigate to={roleHome(role)} replace />;
 }
 
 export default function App() {
@@ -37,9 +24,9 @@ export default function App() {
       <Route
         path="/cs"
         element={
-          <RequireCs>
+          <RoleGuard role="cs">
             <AppLayout />
-          </RequireCs>
+          </RoleGuard>
         }
       >
         <Route index element={<QueuePage />} />
@@ -52,19 +39,26 @@ export default function App() {
       <Route
         path="/org"
         element={
-          <RequireRole role="org">
-            <EmptyRolePage />
-          </RequireRole>
+          <RoleGuard role="org">
+            <AppLayout />
+          </RoleGuard>
         }
-      />
+      >
+        <Route index element={<RoleWorkspacePage role="org" />} />
+        <Route path="*" element={<RoleWorkspacePage role="org" />} />
+      </Route>
+
       <Route
         path="/co"
         element={
-          <RequireRole role="co">
-            <EmptyRolePage />
-          </RequireRole>
+          <RoleGuard role="co">
+            <AppLayout />
+          </RoleGuard>
         }
-      />
+      >
+        <Route index element={<RoleWorkspacePage role="co" />} />
+        <Route path="*" element={<RoleWorkspacePage role="co" />} />
+      </Route>
 
       <Route path="*" element={<Fallback />} />
     </Routes>

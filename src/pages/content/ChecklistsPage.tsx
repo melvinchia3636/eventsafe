@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useStore } from "../lib/store";
-import { Alert, Button, Count, Icon, SelectField, StatusPill, Tabs, TextInput } from "../components/ui";
+import { useStore } from "../../lib/store";
+import { Alert, Button, Count, Icon, SelectField, StatusPill, Tabs, TextInput } from "../../components/ui";
 
 const TAB_STATUS: Record<string, string | null> = {
   All: null,

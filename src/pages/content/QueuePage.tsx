@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useStore } from "../lib/store";
-import { Chip, Count, EmptyState, Icon, SelectField, TextInput } from "../components/ui";
-import type { AppRow, AppStage } from "../lib/data";
+import { useStore } from "../../lib/store";
+import { Chip, Count, EmptyState, Icon, SelectField, TextInput } from "../../components/ui";
+import type { AppRow, AppStage } from "../../lib/data";
 
 const LANES: { key: string; stages: AppStage[]; title: string; blurb: string }[] = [
   {
