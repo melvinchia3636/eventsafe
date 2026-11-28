@@ -128,6 +128,7 @@ function loadState(): SeedState {
               ...(seeded?.description && !event.description
                 ? { description: seeded.description }
                 : {}),
+              ...(seeded?.type && !event.type ? { type: seeded.type } : {}),
               ...(seeded?.approvedAt && !event.approvedAt
                 ? {
                     approvedAt: seeded.approvedAt,

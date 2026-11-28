@@ -297,6 +297,7 @@ const ORG_EVENTS: OrgEvent[] = [
   {
     id: "org-1",
     reference: "EVT-2026-0041",
+    type: "Street marathon",
     description: "10 km night run along the waterfront loop.",
     name: "Harbour City Night Run",
     date: "Sat 14 Nov 2026",
@@ -313,6 +314,7 @@ const ORG_EVENTS: OrgEvent[] = [
   {
     id: "org-2",
     reference: "EVT-2026-0044",
+    type: "Night market",
     description: "Evening street-food market in the harbour district.",
     name: "Harbour Lights Market",
     date: "Fri 20 Nov 2026",
@@ -327,6 +329,7 @@ const ORG_EVENTS: OrgEvent[] = [
   {
     id: "org-3",
     reference: "EVT-2026-0045",
+    type: "Fun run",
     description: "5 km fun run along the promenade.",
     name: "Waterfront 5K",
     date: "Sun 22 Nov 2026",
@@ -340,6 +343,7 @@ const ORG_EVENTS: OrgEvent[] = [
   {
     id: "org-4",
     reference: "EVT-2026-0046",
+    type: "Fun run",
     description: "2 km family run for school and community groups.",
     name: "Kids Fun Run",
     date: "Sun 8 Nov 2026",
