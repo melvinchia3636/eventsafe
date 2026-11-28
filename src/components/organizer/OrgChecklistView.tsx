@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { OrgItemField } from "./OrgItemField";
-
-import { Button, ChecklistProgressBar, Count, Icon } from "../ui";
-import type { OrgChecklistItem } from "../../lib/data";
+import { OrgProgressBar } from "./OrgProgressBar";
+import { Button, Count, Icon } from "../ui";
+import type { OrgChecklist, OrgChecklistItem } from "../../lib/data";
 import { FIELD_TYPE_LABEL, orgProgress, sectionProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
 
@@ -119,10 +119,10 @@ function ItemRow({
   );
 }
 
-export function OrgChecklistView() {
-  const { orgChecklist, orgEvents, confirmOrgItem } = useStore();
-  const progress = orgProgress(orgChecklist);
-  const event = orgEvents.find((row) => row.id === orgChecklist.eventId);
+export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
+  const { orgEvents, confirmOrgItem } = useStore();
+  const progress = orgProgress(checklist);
+  const event = orgEvents.find((row) => row.id === checklist.eventId);
 
   return (
     <>
@@ -135,7 +135,7 @@ export function OrgChecklistView() {
             {progress.verified} of {progress.total} verified by compliance
           </span>
         </div>
-        <ChecklistProgressBar progress={progress} className="mt-3 h-3" />
+        <OrgProgressBar progress={progress} className="mt-3 h-3" />
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1">
             <span className="h-2 w-2 border border-ink/20 bg-ink/10" /> Not confirmed
@@ -153,7 +153,7 @@ export function OrgChecklistView() {
       </section>
 
       <div className="mt-4 flex flex-col gap-4">
-        {orgChecklist.sections.map((section) => {
+        {checklist.sections.map((section) => {
           const counts = sectionProgress(section);
           return (
             <section key={section.id} className="border border-ink">
@@ -182,14 +182,14 @@ export function OrgChecklistView() {
             <Icon icon="lucide:shield-check" className="h-4 w-4" />
             <h2 className="text-[15px] font-semibold">
               Custom risk items for this event{" "}
-              <Count value={orgChecklist.customRiskItems.length} />
+              <Count value={checklist.customRiskItems.length} />
             </h2>
           </header>
           <p className="border-b border-ink/10 px-4 py-2 text-[11px] text-muted">
             Added by the content team for your site and approved by compliance. Confirm each
             one the same way.
           </p>
-          {orgChecklist.customRiskItems.map((item) => (
+          {checklist.customRiskItems.map((item) => (
             <ItemRow
               key={item.id}
               item={item}
@@ -208,11 +208,13 @@ export function OrgChecklistView() {
         <h2 className="text-[16px] font-semibold">What happens next</h2>
         <ol className="mt-3 flex list-decimal flex-col gap-1 pl-5 text-[13px] leading-6">
           <li>
-            You confirm every item ({progress.notConfirmed} left
-            {progress.rejected > 0
-              ? ", plus the revised permit item when it returns"
-              : ""}
-            ).
+            {progress.notConfirmed > 0
+              ? `You confirm every item (${progress.notConfirmed} left${
+                  progress.rejected > 0
+                    ? ", plus the revised permit item when it returns"
+                    : ""
+                }).`
+              : "You have confirmed every item."}
           </li>
           <li>The Compliance Officer verifies each confirmed item.</li>
           <li>

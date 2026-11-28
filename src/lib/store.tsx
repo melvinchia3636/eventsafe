@@ -17,6 +17,8 @@ import {
   type Builder,
   type DocRow,
   type DraftItem,
+  type OrgChecklist,
+  type OrgChecklistItem,
   type OrgEvent,
   type Role,
   type SeedState,
@@ -122,24 +124,22 @@ function loadState(): SeedState {
             };
           });
         }
-        if (!parsed.submittedChecklists) {
-          parsed.submittedChecklists = seed.submittedChecklists;
-        } else {
-          parsed.submittedChecklists = {
-            ...seed.submittedChecklists,
-            ...parsed.submittedChecklists,
-          };
-        }
-        if (!parsed.orgChecklist) {
-          parsed.orgChecklist = seed.orgChecklist;
-        } else {
+        const legacyChecklist = (parsed as { orgChecklist?: OrgChecklist })
+          .orgChecklist;
+        const existingChecklists =
+          parsed.orgChecklists ?? (legacyChecklist ? [legacyChecklist] : []);
+        const mergeChecklist = (seedChecklist: OrgChecklist) => {
+          const current = existingChecklists.find(
+            (checklist) => checklist.eventId === seedChecklist.eventId,
+          );
+          if (!current) return seedChecklist;
           const seedItems = new Map(
             [
-              ...seed.orgChecklist.sections.flatMap((section) => section.items),
-              ...seed.orgChecklist.customRiskItems,
+              ...seedChecklist.sections.flatMap((section) => section.items),
+              ...seedChecklist.customRiskItems,
             ].map((item) => [item.id, item]),
           );
-          const mergeItem = (item: (typeof seed.orgChecklist.sections)[number]["items"][number]) => {
+          const mergeItem = (item: OrgChecklistItem) => {
             const base = seedItems.get(item.id);
             const text =
               base?.code && item.text.startsWith(`${base.code} `)
@@ -155,23 +155,34 @@ function loadState(): SeedState {
             };
           };
           const knownSections = new Set(
-            parsed.orgChecklist.sections.map((section) => section.id),
+            current.sections.map((section) => section.id),
           );
-          const missingSections = seed.orgChecklist.sections.filter(
+          const missingSections = seedChecklist.sections.filter(
             (section) => !knownSections.has(section.id),
           );
-          parsed.orgChecklist = {
-            ...parsed.orgChecklist,
+          return {
+            ...current,
             sections: [
-              ...parsed.orgChecklist.sections.map((section) => ({
+              ...current.sections.map((section) => ({
                 ...section,
                 items: section.items.map(mergeItem),
               })),
               ...missingSections,
             ],
-            customRiskItems: parsed.orgChecklist.customRiskItems.map(mergeItem),
+            customRiskItems: current.customRiskItems.map(mergeItem),
           };
-        }
+        };
+        const seedChecklists = seed.orgChecklists;
+        parsed.orgChecklists = [
+          ...seedChecklists.map(mergeChecklist),
+          ...existingChecklists.filter(
+            (checklist) =>
+              !seedChecklists.some(
+                (seeded) => seeded.eventId === checklist.eventId,
+              ),
+          ),
+        ];
+        delete (parsed as { orgChecklist?: OrgChecklist }).orgChecklist;
         return parsed;
       }
     }
@@ -463,9 +474,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const stamp = orgNowStamp();
       setState((prev) => ({
         ...prev,
-        orgChecklist: {
-          ...prev.orgChecklist,
-          sections: prev.orgChecklist.sections.map((section) => ({
+        orgChecklists: prev.orgChecklists.map((checklist) => ({
+          ...checklist,
+          sections: checklist.sections.map((section) => ({
             ...section,
             items: section.items.map((item) =>
               item.id === id
@@ -478,7 +489,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 : item,
             ),
           })),
-          customRiskItems: prev.orgChecklist.customRiskItems.map((item) =>
+          customRiskItems: checklist.customRiskItems.map((item) =>
             item.id === id
               ? {
                   ...item,
@@ -488,7 +499,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 }
               : item,
           ),
-        },
+        })),
       }));
       notify("Checklist item confirmed", "success");
     },

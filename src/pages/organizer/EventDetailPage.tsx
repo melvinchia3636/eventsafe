@@ -1,11 +1,11 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { ApplicationTracker } from "../../components/organizer/ApplicationTracker";
 import { OrgChecklistView } from "../../components/organizer/OrgChecklistView";
+import { OrgProgressBar } from "../../components/organizer/OrgProgressBar";
 import {
   BackLink,
   Button,
   Chip,
-  ChecklistProgressBar,
   Count,
   EmptyState,
   EventIdBadge,
@@ -17,7 +17,7 @@ import { useStore } from "../../lib/store";
 
 export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "checklist" }) {
   const { eventId } = useParams();
-  const { orgEvents, orgChecklist, notify } = useStore();
+  const { orgEvents, orgChecklists, notify } = useStore();
   const navigate = useNavigate();
   const event = orgEvents.find((row) => row.id === eventId);
 
@@ -37,8 +37,8 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
   }
 
   const meta = ORG_STATUS_META[event.status];
-  const hasChecklist = event.id === orgChecklist.eventId;
-  const progress = hasChecklist ? orgProgress(orgChecklist) : null;
+  const checklist = orgChecklists.find((row) => row.eventId === event.id) ?? null;
+  const progress = checklist ? orgProgress(checklist) : null;
   const base = `/events/${event.id}`;
 
   const tabs = [
@@ -139,7 +139,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
               )}
             </section>
 
-            {hasChecklist && progress && (
+            {checklist && progress && (
               <section className="border-2 border-ink p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -148,7 +148,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
                       Safety checklist
                     </h2>
                     <p className="mt-1 text-[12px] text-muted">
-                      {orgChecklist.checklistName} · {orgChecklist.version} (effective)
+                      {checklist.checklistName} · {checklist.version} (effective)
                     </p>
                   </div>
                   <Chip tone={progress.notConfirmed > 0 ? "solid" : "default"}>
@@ -167,7 +167,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
                       {progress.verified} verified by compliance
                     </span>
                   </div>
-                  <ChecklistProgressBar progress={progress} className="mt-2 h-2" />
+                  <OrgProgressBar progress={progress} className="mt-2 h-2" />
                 </div>
 
                 <Button
@@ -184,17 +184,17 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
 
           <ApplicationTracker event={event} />
         </div>
-      ) : hasChecklist ? (
+      ) : checklist ? (
         <div className="mt-5">
           <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
             <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" />
             <span>
-              “{orgChecklist.checklistName}” {orgChecklist.version} (effective)
+              “{checklist.checklistName}” {checklist.version} (effective)
             </span>
           </div>
 
           <div className="mt-4">
-            <OrgChecklistView />
+            <OrgChecklistView checklist={checklist} />
           </div>
         </div>
       ) : (
