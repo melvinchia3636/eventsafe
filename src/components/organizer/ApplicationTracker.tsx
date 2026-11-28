@@ -1,5 +1,5 @@
 import type { OrgEvent } from "../../lib/data";
-import { Icon, cn } from "../ui";
+import { Alert, Icon, cn } from "../ui";
 
 const STEPS = [
   {
@@ -81,11 +81,11 @@ export function ApplicationTracker({ event }: { event: OrgEvent }) {
         })}
       </ol>
 
-      <p className="border-t border-ink/10 pt-3 text-[11px] leading-4 text-muted">
+      <Alert variant="info" className="mt-3">
         {complete
           ? "All steps complete · cleared for release."
           : `Step ${current + 1} of 5 · we notify you in-app and by email at each step.`}
-      </p>
+      </Alert>
     </section>
   );
 }
