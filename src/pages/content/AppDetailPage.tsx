@@ -54,13 +54,8 @@ export function AppDetailPage() {
       </BackLink>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[30px] font-semibold leading-tight">{app.name}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
-            <EventIdBadge id={app.id} />
-            <span>
-              · {app.company} · submitted by {detail.by} · {detail.when}
-            </span>
-          </p>
+          <EventIdBadge id={app.id} />
+          <h1 className="mt-2 text-[30px] font-semibold leading-tight">{app.name}</h1>
         </div>
         <Chip className="px-3 py-1.5">
           <Icon icon="lucide:clock" className="h-3.5 w-3.5" />
@@ -86,6 +81,18 @@ export function AppDetailPage() {
 
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_460px]">
         <div className="flex flex-col gap-5">
+          <section className="border border-ink p-5">
+            <h2 className="text-[18px] font-semibold">Application details</h2>
+            <dl className="mt-3 grid grid-cols-[150px_1fr] gap-y-2 text-sm">
+              <dt className="text-muted">Company</dt>
+              <dd>{app.company}</dd>
+              <dt className="text-muted">Submitted by</dt>
+              <dd>{detail.by}</dd>
+              <dt className="text-muted">Submitted at</dt>
+              <dd>{detail.when}</dd>
+            </dl>
+          </section>
+
           <section className="border border-ink p-5">
             <h2 className="text-[18px] font-semibold">Event details (from organizer)</h2>
             <dl className="mt-3 grid grid-cols-[150px_1fr] gap-y-2 text-sm">
