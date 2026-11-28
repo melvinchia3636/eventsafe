@@ -31,6 +31,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("all");
   const [query, setQuery] = useState("");
   const [jur, setJur] = useState("all");
+  const [tipOpen, setTipOpen] = useState(true);
   const checklistFor = (eventId: string) =>
     orgChecklists.find((checklist) => checklist.eventId === eventId);
   const remainingFor = (eventId: string) => {
@@ -93,11 +94,17 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
         </Button>
       </div>
 
-      <Alert variant="info" className="mt-4">
-        Applications are reviewed by the content team, usually within 24 hours. When your
-        checklist is assigned, confirm each item once your team has it in place; the
-        Compliance Officer verifies them.
-      </Alert>
+      {tipOpen && (
+        <Alert
+          variant="info"
+          className="mt-4"
+          onDismiss={() => setTipOpen(false)}
+        >
+          Applications are reviewed by the content team, usually within 24 hours. When your
+          checklist is assigned, confirm each item once your team has it in place; the
+          Compliance Officer verifies them.
+        </Alert>
+      )}
 
       <Tabs
         items={TABS.map((item) => ({
