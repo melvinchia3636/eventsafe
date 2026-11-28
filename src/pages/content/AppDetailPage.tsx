@@ -1,16 +1,19 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { SubmittedChecklistView } from "../../components/checklist/SubmittedChecklistView";
 import { useStore } from "../../lib/store";
 import { Alert, BackLink, Button, Chip, Count, EventIdBadge, Icon, Modal, TextInput } from "../../components/ui";
 
 export function AppDetailPage() {
   const { id } = useParams();
-  const { apps, appDetail, setChoice, assignApp, checklists, notify } = useStore();
+  const { apps, appDetail, setChoice, assignApp, checklists, submittedChecklists, notify } =
+    useStore();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerQuery, setPickerQuery] = useState("");
   const navigate = useNavigate();
   const app = apps.find((row) => row.id === id) ?? apps[0];
   const detail = appDetail;
+  const submitted = submittedChecklists[app.id];
 
   const options = useMemo(
     () => checklists().filter((list) => list.status === "Effective"),
@@ -125,6 +128,7 @@ export function AppDetailPage() {
         </div>
 
         <div className="flex flex-col gap-5">
+          {!(readOnly && submitted) && (
           <section className="border-2 border-ink p-4">
             {readOnly ? (
               <>
@@ -192,6 +196,7 @@ export function AppDetailPage() {
               </>
             )}
           </section>
+          )}
 
           <section className="border-2 border-ink p-4">
             <h2 className="flex items-center gap-2 text-[16px] font-semibold">
@@ -223,6 +228,12 @@ export function AppDetailPage() {
 
         </div>
       </div>
+
+      {submitted && (
+        <div className="mt-5">
+          <SubmittedChecklistView checklist={submitted} />
+        </div>
+      )}
 
       {!readOnly && (
         <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-ink pt-4">

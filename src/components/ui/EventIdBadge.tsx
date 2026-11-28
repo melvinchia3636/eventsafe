@@ -11,7 +11,7 @@ export function EventIdBadge({
   return (
     <Chip
       tone="muted"
-      className={cn("font-mono text-[11px] tracking-tight", className)}
+      className={cn("whitespace-nowrap font-mono text-[11px] tracking-tight", className)}
     >
       {id}
     </Chip>

@@ -7,6 +7,9 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Content Specialist awaiting-compliance applications show the submitted checklist with progress and item sign-offs.
+- Event Organizer events can carry a brief description, shown in the events table and event details.
+- Shared `ChecklistProgressBar` used across organizer and content checklist views.
 - Shared `EventIdBadge` used for event references across organizer and content specialist screens.
 - Event Organizer "My Events" dashboard with status, next actions and an application tracker.
 - Submit-event-application modal with validation, required event plan and supporting documents.

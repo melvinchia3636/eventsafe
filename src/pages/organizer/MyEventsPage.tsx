@@ -139,6 +139,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
               {[
                 "Event",
                 "Event ID",
+                "Description",
                 "Date",
                 "Jurisdiction",
                 "Submitted by",
@@ -155,7 +156,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-3 py-10 text-center text-muted">
+                <td colSpan={9} className="px-3 py-10 text-center text-muted">
                   No events match the filters.
                 </td>
               </tr>
@@ -177,6 +178,9 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                     </td>
                     <td className="px-3 py-3">
                       <EventIdBadge id={event.reference} />
+                    </td>
+                    <td className="max-w-[220px] px-3 py-3 text-[12px] text-muted">
+                      <div className="line-clamp-2">{event.description ?? "—"}</div>
                     </td>
                     <td className="px-3 py-3">{event.date}</td>
                     <td className="px-3 py-3">{event.jur}</td>

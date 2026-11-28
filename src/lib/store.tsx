@@ -54,6 +54,7 @@ interface StoreValue extends SeedState {
   confirmOrgItem: (id: string, response: string) => void;
   submitOrgApplication: (input: {
     name: string;
+    description: string;
     type: string;
     date: string;
     jur: string;
@@ -118,11 +119,22 @@ function loadState(): SeedState {
             return {
               ...event,
               reference,
+              ...(seeded?.description && !event.description
+                ? { description: seeded.description }
+                : {}),
               ...(seeded?.documents && !event.documents
                 ? { documents: seeded.documents }
                 : {}),
             };
           });
+        }
+        if (!parsed.submittedChecklists) {
+          parsed.submittedChecklists = seed.submittedChecklists;
+        } else {
+          parsed.submittedChecklists = {
+            ...seed.submittedChecklists,
+            ...parsed.submittedChecklists,
+          };
         }
         const legacyChecklist = (parsed as { orgChecklist?: OrgChecklist })
           .orgChecklist;
@@ -509,6 +521,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const submitOrgApplication = useCallback(
     (input: {
       name: string;
+      description: string;
       type: string;
       date: string;
       jur: string;
@@ -524,6 +537,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           id: `org-${Date.now()}`,
           reference: `EVT-2026-${String(sequence + 1).padStart(4, "0")}`,
           name: input.name,
+          description: input.description,
           type: input.type,
           date: input.date,
           jur: input.jur,

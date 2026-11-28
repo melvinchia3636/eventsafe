@@ -37,6 +37,7 @@ function formatEventDate(value: string) {
 export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void }) {
   const { notify, submitOrgApplication } = useStore();
   const [eventName, setEventName] = useState("");
+  const [description, setDescription] = useState("");
   const [eventType, setEventType] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [venue, setVenue] = useState("");
@@ -69,6 +70,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
   const validate = () => {
     const next: Record<string, string> = {};
     if (!eventName.trim()) next.eventName = "Enter the event name";
+    if (!description.trim()) next.description = "Add a brief description of the event";
     if (!eventType) next.eventType = "Choose an event type";
     if (!startsAt) next.startsAt = "Choose the event date and start time";
     if (!venue.trim()) next.venue = "Enter the venue or route";
@@ -90,6 +92,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
     }
     submitOrgApplication({
       name: eventName.trim(),
+      description: description.trim(),
       type: eventType,
       date: formatEventDate(startsAt),
       jur: jurisdiction,
@@ -121,6 +124,15 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
           onChange={(event) => setEventName(event.target.value)}
           placeholder="e.g. Harbour City Night Run"
           error={errors.eventName}
+        />
+
+        <TextInput
+          label="Brief description"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder="One sentence about the event"
+          maxLength={140}
+          error={errors.description}
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

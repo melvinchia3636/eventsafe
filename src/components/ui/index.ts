@@ -10,6 +10,7 @@ export { TextInput } from "./TextInput";
 export { SelectField } from "./SelectField";
 export { TextareaField } from "./TextareaField";
 export { Chip } from "./Chip";
+export { ChecklistProgressBar } from "./ChecklistProgressBar";
 export { CodeInput } from "./CodeInput";
 export { Count } from "./Count";
 export { Tabs } from "./Tabs";

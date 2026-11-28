@@ -1,10 +1,10 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { ApplicationTracker } from "../../components/organizer/ApplicationTracker";
 import { OrgChecklistView } from "../../components/organizer/OrgChecklistView";
-import { OrgProgressBar } from "../../components/organizer/OrgProgressBar";
 import {
   BackLink,
   Button,
+  ChecklistProgressBar,
   Chip,
   Count,
   EmptyState,
@@ -98,6 +98,12 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
                     <dd>{event.type}</dd>
                   </>
                 )}
+                {event.description && (
+                  <>
+                    <dt className="text-muted">Description</dt>
+                    <dd>{event.description}</dd>
+                  </>
+                )}
                 <dt className="text-muted">Event date</dt>
                 <dd>{event.date}</dd>
                 <dt className="text-muted">Jurisdiction</dt>
@@ -167,7 +173,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
                       {progress.verified} verified by compliance
                     </span>
                   </div>
-                  <OrgProgressBar progress={progress} className="mt-2 h-2" />
+                  <ChecklistProgressBar progress={progress} className="mt-2 h-2" />
                 </div>
 
                 <Button
