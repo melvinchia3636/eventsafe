@@ -12,6 +12,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Submit-event-application modal with validation, required event plan and supporting documents.
 - Organizer event details page with Overview and Checklist tabs, application tracker, submitted documents and checklist progress.
 - Organizer checklist confirmation flow for checklist and custom risk items, including progress and rejection states.
+- Checklist items render field-type inputs (checkbox, yes/no, number, text, dropdown, file, map pin); a response is required before an organizer can confirm.
 
 ### Changed
 

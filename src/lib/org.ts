@@ -32,6 +32,16 @@ export const ORG_STATUS_META: Record<
   },
 };
 
+export const FIELD_TYPE_LABEL: Record<string, string> = {
+  CHECKBOX: "Checkbox",
+  "YES/NO": "Yes / No",
+  TEXT: "Text",
+  NUMBER: "Number",
+  DROPDOWN: "Dropdown",
+  FILE: "File upload",
+  "MAP PIN": "Map pin",
+};
+
 export const ORG_ITEM_LABEL: Record<OrgItemState, string> = {
   "not-confirmed": "Not confirmed",
   confirmed: "Confirmed by you",
