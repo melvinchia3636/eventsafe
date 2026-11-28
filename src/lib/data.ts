@@ -358,6 +358,85 @@ const ORG_EVENTS: OrgEvent[] = [
       { name: "kids-fun-run-event-plan.pdf", meta: "Event plan · required · 1.4 MB" },
     ],
   },
+  {
+    id: "org-5",
+    reference: "EVT-2026-0047",
+    type: "Parade",
+    description: "Lantern parade around the lake promenade.",
+    name: "Lakeside Lantern Parade",
+    date: "Sat 28 Nov 2026",
+    jur: "Harbour City Council (MY)",
+    submittedBy: "Mei Tan",
+    status: "submitted",
+    documents: [
+      { name: "lakeside-lantern-parade-event-plan.pdf", meta: "Event plan · required · 1.9 MB" },
+      { name: "lantern-route-map.pdf", meta: "Site map / route · 0.8 MB" },
+    ],
+  },
+  {
+    id: "org-6",
+    reference: "EVT-2026-0048",
+    type: "Festival",
+    description: "Weekend food festival in the old town square.",
+    name: "Old Town Food Fair",
+    date: "Sun 29 Nov 2026",
+    jur: "Riverside Shire (UK)",
+    submittedBy: "Daniel Ong",
+    status: "submitted",
+    documents: [
+      { name: "old-town-food-fair-event-plan.pdf", meta: "Event plan · required · 2.6 MB" },
+      { name: "fire-safety-plan.pdf", meta: "Supporting document · 1.1 MB" },
+    ],
+  },
+  {
+    id: "org-7",
+    reference: "EVT-2026-0049",
+    type: "Street marathon",
+    description: "10 km run through the botanic gardens.",
+    name: "Botanic Garden 10K",
+    date: "Sun 6 Dec 2026",
+    jur: "Northgate Council (AU)",
+    submittedBy: "Daniel Ong",
+    status: "confirm-items",
+    documents: [
+      { name: "botanic-garden-10k-event-plan.pdf", meta: "Event plan · required · 2.3 MB" },
+      { name: "botanic-route-map.pdf", meta: "Site map / route · 1.2 MB" },
+    ],
+  },
+  {
+    id: "org-8",
+    reference: "EVT-2026-0050",
+    type: "Night market",
+    description: "Night market along the riverbank.",
+    name: "Riverbank Night Market",
+    date: "Fri 4 Dec 2026",
+    jur: "Riverside Shire (UK)",
+    submittedBy: "Mei Tan",
+    status: "awaiting-compliance",
+    documents: [
+      { name: "riverbank-night-market-event-plan.pdf", meta: "Event plan · required · 2.0 MB" },
+      { name: "stall-layout.pdf", meta: "Site map / route · 1.5 MB" },
+    ],
+  },
+  {
+    id: "org-9",
+    reference: "EVT-2026-0051",
+    type: "Parade",
+    description: "Evening parade through the city centre.",
+    name: "City Lights Parade",
+    date: "Sat 21 Nov 2026",
+    jur: "Harbour City Council (MY)",
+    submittedBy: "Daniel Ong",
+    status: "cleared",
+    approvedAt: "Sat 21 Nov 2026, 18:40 MYT",
+    approvedBy: "A. Rahman",
+    organizerSignedAt: "Thu 19 Nov 2026, 09:15 MYT",
+    certificateId: "CERT-2026-0051",
+    documents: [
+      { name: "city-lights-parade-event-plan.pdf", meta: "Event plan · required · 3.4 MB" },
+      { name: "parade-route-map.pdf", meta: "Site map / route · 1.1 MB" },
+    ],
+  },
 ];
 
 const ORG_CHECKLIST: OrgChecklist = {
@@ -795,7 +874,239 @@ const KIDS_CHECKLIST: OrgChecklist = {
   ],
 };
 
-const ORG_CHECKLISTS: OrgChecklist[] = [ORG_CHECKLIST, WATERFRONT_CHECKLIST, KIDS_CHECKLIST];
+
+const BOTANIC_CHECKLIST: OrgChecklist = {
+  eventId: "org-7",
+  checklistName: "Standard Road Event",
+  version: "v2.1",
+  jur: "Northgate Council (AU)",
+  eventDate: "Sun 6 Dec 2026, 07:30 MYT",
+  sections: [
+    {
+      id: "bc1",
+      name: "Route & Traffic",
+      items: [
+        {
+          id: "b-t1",
+          type: "FILE",
+          response: "botanic-10k-permit.pdf",
+          text: "Road closure permit attached",
+          help: "Northgate Council permit",
+          weight: 9,
+          state: "confirmed",
+          confirmedBy: "D. Ong · 18 Nov 10:05",
+        },
+        {
+          id: "b-t2",
+          type: "YES/NO",
+          response: "Yes",
+          text: "Route marshals briefed before the start",
+          help: "14 marshals across the gardens",
+          weight: 7,
+          state: "verified",
+          confirmedBy: "D. Ong · 18 Nov 10:10",
+          verifiedBy: "A. Rahman · 19 Nov 09:20",
+        },
+        {
+          id: "b-t3",
+          type: "YES/NO",
+          text: "Detour signage in place",
+          help: "See route map",
+          weight: 4,
+          state: "not-confirmed",
+        },
+      ],
+    },
+    {
+      id: "bc2",
+      name: "Medical",
+      items: [
+        {
+          id: "b-m1",
+          type: "NUMBER",
+          response: "3",
+          text: "First-aid staff on site",
+          help: "Start, midpoint and finish",
+          weight: 6,
+          state: "confirmed",
+          confirmedBy: "D. Ong · 18 Nov 10:15",
+        },
+      ],
+    },
+  ],
+  customRiskItems: [
+    {
+      id: "b-r1",
+      type: "YES/NO",
+      code: "CRC-1",
+      text: "Event must finish before the gardens open to the public.",
+      state: "not-confirmed",
+    },
+  ],
+};
+
+const RIVERBANK_CHECKLIST: OrgChecklist = {
+  eventId: "org-8",
+  checklistName: "Night Market Safety",
+  version: "v1.3",
+  jur: "Riverside Shire (UK)",
+  eventDate: "Fri 4 Dec 2026, 17:00 MYT",
+  sections: [
+    {
+      id: "rc1",
+      name: "Fire Safety",
+      items: [
+        {
+          id: "r-f1",
+          type: "FILE",
+          response: "riverbank-fire-plan.pdf",
+          text: "Fire safety plan attached",
+          help: "Includes gas cylinder storage",
+          weight: 9,
+          state: "verified",
+          confirmedBy: "Mei Tan · 20 Nov 11:10",
+          verifiedBy: "A. Rahman · 21 Nov 10:05",
+        },
+        {
+          id: "r-f2",
+          type: "YES/NO",
+          response: "Yes",
+          text: "Extinguishers at every stall",
+          help: "Checked before opening",
+          weight: 8,
+          state: "verified",
+          confirmedBy: "Mei Tan · 20 Nov 11:15",
+          verifiedBy: "A. Rahman · 21 Nov 10:08",
+        },
+      ],
+    },
+    {
+      id: "rc2",
+      name: "Operations",
+      items: [
+        {
+          id: "r-o1",
+          type: "FILE",
+          response: "stall-layout.pdf",
+          text: "Stall layout approved",
+          help: "Aisles at least 3 m wide",
+          weight: 6,
+          state: "confirmed",
+          confirmedBy: "Mei Tan · 20 Nov 11:20",
+        },
+        {
+          id: "r-o2",
+          type: "NUMBER",
+          response: "2",
+          text: "Medical point staffed",
+          help: "Two first-aiders on site",
+          weight: 7,
+          state: "confirmed",
+          confirmedBy: "Mei Tan · 20 Nov 11:25",
+        },
+      ],
+    },
+  ],
+  customRiskItems: [
+    {
+      id: "r-r1",
+      type: "YES/NO",
+      response: "Yes",
+      code: "CRC-1",
+      text: "Market closes and stalls are cleared by 23:00.",
+      state: "confirmed",
+      confirmedBy: "Mei Tan · 20 Nov 11:30",
+    },
+  ],
+};
+
+const CITYLIGHTS_CHECKLIST: OrgChecklist = {
+  eventId: "org-9",
+  checklistName: "Parade Safety",
+  version: "v1.2",
+  jur: "Harbour City Council (MY)",
+  eventDate: "Sat 21 Nov 2026, 19:00 MYT",
+  sections: [
+    {
+      id: "cc1",
+      name: "Parade",
+      items: [
+        {
+          id: "c-p1",
+          type: "FILE",
+          response: "city-lights-permit.pdf",
+          text: "Route permit attached",
+          help: "Harbour City Council permit",
+          weight: 9,
+          state: "verified",
+          confirmedBy: "D. Ong · 19 Nov 09:15",
+          verifiedBy: "A. Rahman · 19 Nov 16:10",
+        },
+        {
+          id: "c-p2",
+          type: "YES/NO",
+          response: "Yes",
+          text: "Marshals briefed before the start",
+          help: "20 marshals along the route",
+          weight: 7,
+          state: "verified",
+          confirmedBy: "D. Ong · 19 Nov 09:20",
+          verifiedBy: "A. Rahman · 19 Nov 16:12",
+        },
+      ],
+    },
+    {
+      id: "cc2",
+      name: "Safety",
+      items: [
+        {
+          id: "c-s1",
+          type: "YES/NO",
+          response: "Yes",
+          text: "Crowd barriers at viewing points",
+          help: "Includes the town hall steps",
+          weight: 8,
+          state: "verified",
+          confirmedBy: "D. Ong · 19 Nov 09:25",
+          verifiedBy: "A. Rahman · 19 Nov 16:15",
+        },
+        {
+          id: "c-s2",
+          type: "TEXT",
+          response: "Daniel Ong · +60 12-345 6789",
+          text: "Emergency contact for the event day",
+          help: "Name and mobile number",
+          weight: 4,
+          state: "verified",
+          confirmedBy: "D. Ong · 19 Nov 09:28",
+          verifiedBy: "A. Rahman · 19 Nov 16:18",
+        },
+      ],
+    },
+  ],
+  customRiskItems: [
+    {
+      id: "c-r1",
+      type: "YES/NO",
+      response: "Yes",
+      code: "CRC-1",
+      text: "Float engines are switched off by 22:00.",
+      state: "verified",
+      confirmedBy: "D. Ong · 19 Nov 09:30",
+      verifiedBy: "A. Rahman · 19 Nov 16:20",
+    },
+  ],
+};
+
+const ORG_CHECKLISTS: OrgChecklist[] = [
+  ORG_CHECKLIST,
+  WATERFRONT_CHECKLIST,
+  KIDS_CHECKLIST,
+  BOTANIC_CHECKLIST,
+  RIVERBANK_CHECKLIST,
+  CITYLIGHTS_CHECKLIST,
+];
+
 
 
 export const createSeed = (): SeedState => ({
