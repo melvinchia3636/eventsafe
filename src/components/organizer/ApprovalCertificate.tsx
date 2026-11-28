@@ -1,7 +1,7 @@
 import type { OrgChecklist, OrgEvent } from "../../lib/data";
 import { orgProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
-import { Button, EventIdBadge, Icon } from "../ui";
+import { Button, EventIdBadge, Icon, Logo } from "../ui";
 
 export function ApprovalCertificate({
   event,
@@ -16,9 +16,13 @@ export function ApprovalCertificate({
   return (
     <div className="mx-auto max-w-3xl">
       <section className="relative overflow-hidden border-2 border-ink bg-white p-6 sm:p-8">
-        <span className="pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 -rotate-12 select-none text-[64px] font-bold uppercase tracking-[0.2em] text-ink/[0.04]">
-          Approved
-        </span>
+        <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <div className="-rotate-12 select-none opacity-[0.04]">
+            <div className="scale-[3.5]">
+              <Logo />
+            </div>
+          </div>
+        </div>
 
         <span className="absolute left-2 top-2 h-4 w-4 border-l border-t border-ink" />
         <span className="absolute right-2 top-2 h-4 w-4 border-r border-t border-ink" />
@@ -35,21 +39,16 @@ export function ApprovalCertificate({
             </h2>
           </div>
           <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full border-2 border-ink">
-            <Icon icon="lucide:badge-check" className="h-8 w-8" />
+            <Icon icon="lucide:shield-check" className="h-8 w-8" />
           </span>
         </div>
 
         <div className="relative mt-6 border-t border-ink pt-5">
-          <div className="text-[11px] uppercase tracking-[0.12em] text-muted">
-            Event
-          </div>
-          <div className="mt-1 text-[22px] font-semibold leading-tight">
+          <EventIdBadge id={event.reference} />
+          <div className="mt-2 text-[22px] font-semibold leading-tight">
             {event.name}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-muted">
-            <EventIdBadge id={event.reference} />
-            <span>{event.date}</span>
-          </div>
+          <div className="mt-1 text-[12px] text-muted">{event.date}</div>
         </div>
 
         <dl className="relative mt-5 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
