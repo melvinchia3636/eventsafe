@@ -266,13 +266,16 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
                 </button>
               </div>
             ))}
-            <button
+          </div>
+          <div className="mt-1">
+            <Button
               type="button"
+              variant="secondary"
+              className="h-10"
               onClick={() => docInput.current?.click()}
-              className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-[12px] hover:bg-wash"
             >
-              <Icon icon="lucide:plus" className="h-3.5 w-3.5" /> Add another document
-            </button>
+              <Icon icon="lucide:plus" className="h-4 w-4" /> Add another document
+            </Button>
             <input ref={docInput} type="file" multiple className="hidden" onChange={addDocs} />
           </div>
         </div>
