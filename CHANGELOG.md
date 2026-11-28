@@ -13,11 +13,12 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Organizer event details page with Overview and Checklist tabs, application tracker, submitted documents and checklist progress.
 - Organizer checklist confirmation flow for checklist and custom risk items, including progress and rejection states.
 - Composite checklist progress bar showing verified, confirmed, rejected and unconfirmed items.
-- Demo checklist includes every field type: checkbox, yes/no, text, number, dropdown, file upload and map pin.
+- Demo checklist includes every field type: yes/no, text, number, dropdown, file upload and map pin.
 - Checklist items render field-type inputs (checkbox, yes/no, number, text, dropdown, file, map pin); a response is required before an organizer can confirm.
 
 ### Changed
 
+- Removed the Checkbox field type; boolean checklist items now use Yes/No, with existing data migrated.
 - Removed role prefixes from URLs; the route table is resolved from the signed-in role, and legacy `/cs`, `/org`, `/co` links redirect to root routes.
 - Organizer custom risk items show the scoped event CRC reference above the description, matching the Content Specialist view.
 - Organizer My Events list now uses the same status tabs, filter row, action buttons and info alert as the checklist list.

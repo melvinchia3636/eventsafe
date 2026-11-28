@@ -33,7 +33,6 @@ export const ORG_STATUS_META: Record<
 };
 
 export const FIELD_TYPE_LABEL: Record<string, string> = {
-  CHECKBOX: "Checkbox",
   "YES/NO": "Yes / No",
   TEXT: "Text",
   NUMBER: "Number",

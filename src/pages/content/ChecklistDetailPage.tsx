@@ -25,7 +25,6 @@ const opSymbol = (op: string) =>
   op === "is more than" ? ">" : op === "is less than" ? "<" : op === "is not" ? "≠" : "=";
 
 const FIELD_TYPES: { label: string; type: string; icon: string }[] = [
-  { label: "Checkbox", type: "CHECKBOX", icon: "lucide:square-check" },
   { label: "Yes / No", type: "YES/NO", icon: "lucide:toggle-left" },
   { label: "Text", type: "TEXT", icon: "lucide:type" },
   { label: "Number", type: "NUMBER", icon: "lucide:hash" },
