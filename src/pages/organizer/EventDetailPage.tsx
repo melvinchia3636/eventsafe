@@ -3,7 +3,6 @@ import { ApplicationTracker } from "../../components/organizer/ApplicationTracke
 import { OrgChecklistView } from "../../components/organizer/OrgChecklistView";
 import { OrgProgressBar } from "../../components/organizer/OrgProgressBar";
 import {
-  Alert,
   BackLink,
   Button,
   Chip,
@@ -195,11 +194,6 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
               “{orgChecklist.checklistName}” {orgChecklist.version} (effective)
             </span>
           </div>
-
-          <Alert variant="info" className="mt-3">
-            <b>Read-only content.</b> You can’t change these items. Confirm each one once
-            your team has it in place.
-          </Alert>
 
           <div className="mt-4">
             <OrgChecklistView />
