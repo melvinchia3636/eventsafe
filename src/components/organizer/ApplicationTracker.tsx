@@ -70,9 +70,6 @@ export function ApplicationTracker({ event }: { event: OrgEvent }) {
                   )}
                 >
                   {step.title}
-                  {isCurrent && (
-                    <span className="ml-1 font-normal text-muted">(current)</span>
-                  )}
                   {done && !complete && index === 0 && (
                     <span className="ml-1 font-normal text-muted">(done)</span>
                   )}
