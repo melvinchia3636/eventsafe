@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../../lib/store";
-import { Chip, Count, EmptyState, Icon, SelectField, TextInput } from "../../components/ui";
+import { Chip, Count, EmptyState, EventIdBadge, Icon, SelectField, TextInput } from "../../components/ui";
 import type { AppRow, AppStage } from "../../lib/data";
 
 const LANES: { key: string; stages: AppStage[]; title: string; blurb: string }[] = [
@@ -300,7 +300,7 @@ function AppCard({ app }: { app: AppRow }) {
     >
       <div className="flex items-center gap-2">
         <Chip className="uppercase tracking-wide">{app.type}</Chip>
-        <span className="text-[11px] text-muted">{app.id}</span>
+        <EventIdBadge id={app.id} className="text-[10px]" />
       </div>
       <div className="mt-2 text-[15px] font-medium underline decoration-ink/30 underline-offset-2">
         {app.name}

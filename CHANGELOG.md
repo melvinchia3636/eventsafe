@@ -7,6 +7,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Shared `EventIdBadge` used for event references across organizer and content specialist screens.
 - Event Organizer "My Events" dashboard with status, next actions and an application tracker.
 - Submit-event-application modal with validation, required event plan and supporting documents.
 - Organizer event details page with Overview and Checklist tabs, application tracker, submitted documents and checklist progress.

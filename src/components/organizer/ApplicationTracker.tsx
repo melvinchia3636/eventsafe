@@ -1,5 +1,5 @@
 import type { OrgEvent } from "../../lib/data";
-import { Icon, cn } from "../ui";
+import { EventIdBadge, Icon, cn } from "../ui";
 
 const STEPS = [
   {
@@ -40,8 +40,9 @@ export function ApplicationTracker({ event }: { event: OrgEvent }) {
       <h2 className="text-[18px] font-semibold">Application tracker</h2>
       <div className="mt-3 border-b border-ink/10 pb-3">
         <div className="text-sm font-medium">{event.name}</div>
-        <div className="text-[11px] text-muted">
-          {event.reference} · sent Tue 3 Nov 2026, 09:12 MYT
+        <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-muted">
+          <EventIdBadge id={event.reference} className="text-[10px]" />
+          <span>· sent Tue 3 Nov 2026, 09:12 MYT</span>
         </div>
       </div>
 

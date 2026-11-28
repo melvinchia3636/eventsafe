@@ -6,6 +6,7 @@ import {
   Button,
   Chip,
   Count,
+  EventIdBadge,
   Icon,
   Modal,
   SelectField,
@@ -171,9 +172,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                       </Link>
                     </td>
                     <td className="px-3 py-3">
-                      <Chip tone="muted" className="font-mono tracking-tight">
-                        {event.reference}
-                      </Chip>
+                      <EventIdBadge id={event.reference} />
                     </td>
                     <td className="px-3 py-3">{event.date}</td>
                     <td className="px-3 py-3">{event.jur}</td>
