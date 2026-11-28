@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { ApplicationTracker } from "../../components/organizer/ApplicationTracker";
 import { OrgChecklistView } from "../../components/organizer/OrgChecklistView";
+import { OrgProgressBar } from "../../components/organizer/OrgProgressBar";
 import {
   BackLink,
   Button,
@@ -168,12 +169,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
                       {progress.verified} verified by compliance
                     </span>
                   </div>
-                  <div className="mt-2 h-2 w-full border border-ink/30">
-                    <div
-                      className="h-full bg-ink"
-                      style={{ width: `${progress.percent}%` }}
-                    />
-                  </div>
+                  <OrgProgressBar progress={progress} className="mt-2 h-2" />
                 </div>
 
                 <Button
