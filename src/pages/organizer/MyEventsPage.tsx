@@ -93,6 +93,12 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
         </Button>
       </div>
 
+      <Alert variant="info" className="mt-4">
+        Applications are reviewed by the content team, usually within 24 hours. When your
+        checklist is assigned, confirm each item once your team has it in place; the
+        Compliance Officer verifies them.
+      </Alert>
+
       <Tabs
         items={TABS.map((item) => ({
           key: item.key,
@@ -104,7 +110,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
         }))}
         active={tab}
         onChange={(key) => setTab(key as (typeof TABS)[number]["key"])}
-        className="mt-6"
+        className="mt-4"
       />
 
       <div className="mt-4 flex flex-wrap items-end gap-3">
@@ -233,14 +239,6 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
           </tbody>
         </table>
       </div>
-
-      {rows.length > 0 && (
-        <Alert variant="info" className="mt-4">
-          Applications are reviewed by the content team, usually within 24 hours. When your
-          checklist is assigned, confirm each item once your team has it in place; the
-          Compliance Officer verifies them.
-        </Alert>
-      )}
 
       <Modal
         open={submitOpen}

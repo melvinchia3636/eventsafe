@@ -73,7 +73,12 @@ export function ChecklistsPage() {
         </Button>
       </div>
 
-      <Tabs items={tabs} active={tab} onChange={setTab} className="mt-6" />
+      <Alert variant="info" className="mt-4">
+        Publishing an approved version binds it to its jurisdiction and moves the previous
+        effective version to <b>Superseded</b>. Superseded versions stay viewable for audits.
+      </Alert>
+
+      <Tabs items={tabs} active={tab} onChange={setTab} className="mt-4" />
 
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <TextInput
@@ -161,13 +166,6 @@ export function ChecklistsPage() {
           </tbody>
         </table>
       </div>
-
-      {rows.length > 0 && (
-        <Alert variant="info" className="mt-4">
-          Publishing an approved version binds it to its jurisdiction and moves the previous
-          effective version to <b>Superseded</b>. Superseded versions stay viewable for audits.
-        </Alert>
-      )}
 
     </div>
   );
