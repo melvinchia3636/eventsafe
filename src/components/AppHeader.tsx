@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../lib/store";
 import { Icon, Logo, Chip, cn } from "./ui";
 
@@ -6,6 +7,23 @@ export function AppHeader() {
   const { user, role, notifications, clearNotifications, logout } = useStore();
   const [open, setOpen] = useState<"bell" | "user" | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const search = searchParams.get("q") ?? "";
+
+  const updateSearch = (value: string) => {
+    if (pathname !== "/org") {
+      const next = new URLSearchParams();
+      if (value) next.set("q", value);
+      navigate({ pathname: "/org", search: next.toString() });
+      return;
+    }
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set("q", value);
+    else next.delete("q");
+    setSearchParams(next, { replace: true });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -22,6 +40,21 @@ export function AppHeader() {
   return (
     <header className="flex h-[70px] shrink-0 items-center border-b border-ink bg-white px-6">
       <Logo />
+      {role === "org" && (
+        <div className="relative mx-4 hidden max-w-[520px] flex-1 lg:block">
+          <Icon
+            icon="lucide:search"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          />
+          <input
+            value={search}
+            onChange={(event) => updateSearch(event.target.value)}
+            placeholder="Search my company’s events…"
+            aria-label="Search my company’s events"
+            className="h-11 w-full border border-ink bg-white pl-10 pr-3 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-ink/10"
+          />
+        </div>
+      )}
       <div ref={rootRef} className="ml-auto flex items-center gap-4">
         <span className="hidden items-center gap-1.5 text-[12px] text-muted sm:flex">
           <Icon icon="lucide:globe" className="h-3.5 w-3.5" />

@@ -5,6 +5,12 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Event Organizer "My Events" dashboard with status, next actions and an application tracker.
+- Submit-event-application modal with validation, required event plan and supporting documents.
+- Organizer checklist confirmation flow for checklist and custom risk items, including progress and rejection states.
+
 ### Changed
 
 - Introduced a central role registry (`src/lib/roles.ts`) for role metadata, navigation, home paths and planned capabilities.

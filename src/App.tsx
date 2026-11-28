@@ -8,7 +8,14 @@ import { ChecklistDetailPage } from "./pages/content/ChecklistDetailPage";
 import { ChecklistsPage } from "./pages/content/ChecklistsPage";
 import { QueuePage } from "./pages/content/QueuePage";
 import { LoginPage } from "./pages/LoginPage";
+import { EventChecklistPage } from "./pages/organizer/EventChecklistPage";
+import { MyEventsPage } from "./pages/organizer/MyEventsPage";
 import { RoleWorkspacePage } from "./pages/RoleWorkspacePage";
+
+function OrgChecklistsRedirect() {
+  const { orgChecklist } = useStore();
+  return <Navigate to={`/org/checklists/${orgChecklist.eventId}`} replace />;
+}
 
 function Fallback() {
   const { role } = useStore();
@@ -44,8 +51,11 @@ export default function App() {
           </RoleGuard>
         }
       >
-        <Route index element={<RoleWorkspacePage role="org" />} />
-        <Route path="*" element={<RoleWorkspacePage role="org" />} />
+        <Route index element={<MyEventsPage />} />
+        <Route path="submit" element={<MyEventsPage submitOpen />} />
+        <Route path="checklists" element={<OrgChecklistsRedirect />} />
+        <Route path="checklists/:eventId" element={<EventChecklistPage />} />
+        <Route path="*" element={<Navigate to="/org" replace />} />
       </Route>
 
       <Route

@@ -65,10 +65,15 @@ export const ROLES: Record<Role, RoleConfig> = {
       { label: "Track review status", icon: "lucide:circle-check" },
     ],
     nav: [
-      { label: "My applications", to: "/org", icon: "lucide:file-text" },
-      { label: "Checklists", to: "/org/checklists", icon: "lucide:list-checks" },
+      { label: "My Events", to: "/org", icon: "lucide:calendar-days" },
+      {
+        label: "Submit Event Application",
+        to: "/org/submit",
+        icon: "lucide:file-plus-2",
+      },
+      { label: "Event Checklists", to: "/org/checklists", icon: "lucide:list-checks" },
     ],
-    implemented: false,
+    implemented: true,
   },
   co: {
     key: "co",

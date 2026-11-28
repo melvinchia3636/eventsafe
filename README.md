@@ -34,7 +34,7 @@ The login page lists the demo accounts; clicking one fills the form. Any passwor
 | Event Organizer | daniel.ong@paceevents.com.my |
 | Compliance Officer | aisha.rahman@civicagov.com |
 
-Only the Content Specialist workflow is implemented end to end. Organizer and Compliance Officer accounts land in scaffolded role workspaces that describe their planned capabilities inside the same shell.
+The Content Specialist and Event Organizer workflows are implemented end to end. The Compliance Officer account lands in a scaffolded role workspace that describes its planned capabilities inside the same shell.
 
 ## Routes
 
@@ -43,8 +43,10 @@ Only the Content Specialist workflow is implemented end to end. Organizer and Co
 - `/cs/checklists` — checklist list
 - `/cs/checklists/:name` — checklist builder
 - `/cs/checklists/:name/history` — version history
-- `/org` — Event Organizer workspace (scaffold)
-- `/org/*` — Organizer sections (scaffold)
+- `/org` — Event Organizer "My Events" dashboard
+- `/org/submit` — submit an event application (modal over the dashboard)
+- `/org/checklists` — redirects to the assigned event checklist
+- `/org/checklists/:eventId` — confirm checklist and custom risk items
 - `/co` — Compliance Officer workspace (scaffold)
 - `/co/*` — Compliance sections (scaffold)
 
@@ -55,11 +57,12 @@ All roles share one shell (`AppLayout`) and one role guard (`RoleGuard`). Role m
 Role-owned screens live in feature folders:
 
 ```text
-src/pages/content/     # Content Specialist screens
+src/pages/content/      # Content Specialist screens
+src/pages/organizer/    # Event Organizer screens
 src/pages/RoleWorkspacePage.tsx  # shared scaffold for not-yet-built roles
 ```
 
-`/cs` routes are the only fully implemented feature set today; `/org` and `/co` render the shared workspace scaffold for every sub-route.
+`/cs` and `/org` are implemented; `/co` still renders the shared workspace scaffold for every sub-route.
 
 ## Notes
 
