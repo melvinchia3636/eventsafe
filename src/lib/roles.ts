@@ -12,10 +12,6 @@ export interface RoleConfig {
   key: Role;
   name: string;
   shortName: string;
-  /** Root URL for the role workspace. */
-  basePath: string;
-  /** Where signing in as this role lands. */
-  homePath: string;
   description: string;
   /** Capabilities planned for the role workspace; used by placeholder screens. */
   capabilities: { label: string; icon: string }[];
@@ -29,8 +25,6 @@ export const ROLES: Record<Role, RoleConfig> = {
     key: "cs",
     name: "Content Specialist",
     shortName: "Specialist",
-    basePath: "/cs",
-    homePath: "/cs",
     description:
       "Triage event applications, assign checklists, author versioned checklist content and submit it for compliance approval.",
     capabilities: [
@@ -41,12 +35,12 @@ export const ROLES: Record<Role, RoleConfig> = {
     nav: [
       {
         label: "Event Application",
-        to: "/cs",
+        to: "/",
         icon: "lucide:clipboard-list",
         match: (pathname) =>
-          pathname === "/cs" || pathname.startsWith("/cs/app"),
+          pathname === "/" || pathname.startsWith("/app"),
       },
-      { label: "Checklist", to: "/cs/checklists", icon: "lucide:list-checks" },
+      { label: "Checklist", to: "/checklists", icon: "lucide:list-checks" },
     ],
     implemented: true,
   },
@@ -54,8 +48,6 @@ export const ROLES: Record<Role, RoleConfig> = {
     key: "org",
     name: "Event Organizer",
     shortName: "Organizer",
-    basePath: "/org",
-    homePath: "/org",
     description:
       "Submit event applications, complete the checklist assigned by the Content Specialist and track compliance decisions.",
     capabilities: [
@@ -67,9 +59,12 @@ export const ROLES: Record<Role, RoleConfig> = {
     nav: [
       {
         label: "My Events",
-        to: "/org",
+        to: "/",
         icon: "lucide:calendar-days",
-        match: (pathname) => pathname.startsWith("/org"),
+        match: (pathname) =>
+          pathname === "/" ||
+          pathname.startsWith("/events") ||
+          pathname === "/submit",
       },
     ],
     implemented: true,
@@ -78,8 +73,6 @@ export const ROLES: Record<Role, RoleConfig> = {
     key: "co",
     name: "Compliance Officer",
     shortName: "Compliance",
-    basePath: "/co",
-    homePath: "/co",
     description:
       "Review submitted checklist versions and custom risk items, record decisions and publish the effective requirements.",
     capabilities: [
@@ -89,14 +82,12 @@ export const ROLES: Record<Role, RoleConfig> = {
       { label: "Publish effective checklists", icon: "lucide:badge-check" },
     ],
     nav: [
-      { label: "Review queue", to: "/co", icon: "lucide:shield-check" },
-      { label: "Version decisions", to: "/co/decisions", icon: "lucide:gavel" },
+      { label: "Review queue", to: "/", icon: "lucide:shield-check" },
+      { label: "Version decisions", to: "/decisions", icon: "lucide:gavel" },
     ],
     implemented: false,
   },
 };
-
-export const roleHome = (role: Role) => ROLES[role].homePath;
 
 export function roleNav(role: Role) {
   return ROLES[role].nav;

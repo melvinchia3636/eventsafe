@@ -23,7 +23,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
   if (!event) {
     return (
       <div>
-        <BackLink to="/org" className="mb-3">
+        <BackLink to="/" className="mb-3">
           Back to my events
         </BackLink>
         <EmptyState
@@ -38,7 +38,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
   const meta = ORG_STATUS_META[event.status];
   const hasChecklist = event.id === orgChecklist.eventId;
   const progress = hasChecklist ? orgProgress(orgChecklist) : null;
-  const base = `/org/events/${event.id}`;
+  const base = `/events/${event.id}`;
 
   const tabs = [
     {
@@ -61,7 +61,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
 
   return (
     <div>
-      <BackLink to="/org" className="mb-3">
+      <BackLink to="/" className="mb-3">
         Back to my events
       </BackLink>
 

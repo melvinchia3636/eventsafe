@@ -240,7 +240,7 @@ export function QueuePage() {
                   return (
                     <tr key={app.id} className="border-b border-ink/10 last:border-b-0">
                       <td className="px-3 py-3">
-                        <Link to={`/cs/app/${app.id}`} className="font-medium underline decoration-ink/30 underline-offset-2">
+                        <Link to={`/app/${app.id}`} className="font-medium underline decoration-ink/30 underline-offset-2">
                           {app.name}
                         </Link>
                         <div className="text-[11px] text-muted">{app.id}</div>
@@ -291,7 +291,7 @@ function AppCard({ app }: { app: AppRow }) {
   const wait = app.stage === "published" ? app.done : over ? `Waiting ${app.wait}h · over target` : `Waiting ${app.wait}h of 24h`;
   return (
     <Link
-      to={`/cs/app/${app.id}`}
+      to={`/app/${app.id}`}
       className={`block border bg-white p-3 text-inherit no-underline hover:border-2 ${
         over
           ? "border-2 border-danger hover:border-danger"
