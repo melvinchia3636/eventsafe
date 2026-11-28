@@ -93,18 +93,6 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
       {tab === "overview" ? (
         <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="flex flex-col gap-5">
-            <section className="border border-ink p-5">
-              <h2 className="text-[18px] font-semibold">Event application</h2>
-              <dl className="mt-3 grid grid-cols-[150px_1fr] gap-y-2 text-sm">
-                <dt className="text-muted">Event date</dt>
-                <dd>{event.date}</dd>
-                <dt className="text-muted">Jurisdiction</dt>
-                <dd>{event.jur}</dd>
-                <dt className="text-muted">Submitted by</dt>
-                <dd>{event.submittedBy}</dd>
-              </dl>
-            </section>
-
             <section className="border border-ink">
               <div className="border-b border-ink bg-wash px-4 py-3">
                 <h2 className="flex items-center gap-1 text-[16px] font-semibold">
