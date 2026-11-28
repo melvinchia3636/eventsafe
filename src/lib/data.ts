@@ -163,8 +163,7 @@ export interface SeedState {
   builder: Builder;
   versions: Version[];
   orgEvents: OrgEvent[];
-  orgChecklist: OrgChecklist;
-  submittedChecklists: Record<string, OrgChecklist>;
+  orgChecklists: OrgChecklist[];
   notifications: Record<Role, string[]>;
 }
 
@@ -481,105 +480,113 @@ const ORG_CHECKLIST: OrgChecklist = {
 };
 
 
-const SUBMITTED_CHECKLISTS: Record<string, OrgChecklist> = {
-  "EVT-2026-0027": {
-    eventId: "EVT-2026-0027",
-    checklistName: "Standard Road Event",
-    version: "v4.2",
-    jur: "Northgate Council (AU)",
-    eventDate: "Sat 21 Nov 2026, 07:00 MYT",
-    sections: [
-      {
-        id: "sc1",
-        name: "Crowd Management",
-        items: [
-          {
-            id: "sc1-1",
-            type: "NUMBER",
-            text: "Expected peak crowd declared (3,200)",
-            help: "From your application",
-            weight: 6,
-            response: "3,200",
-            state: "verified",
-            confirmedBy: "D. Ong · 5 Nov 14:10",
-            verifiedBy: "A. Rahman · 6 Nov 09:15",
-          },
-          {
-            id: "sc1-2",
-            type: "YES/NO",
-            text: "Crowd barriers placed at all choke points",
-            weight: 8,
-            response: "Yes",
-            state: "verified",
-            confirmedBy: "D. Ong · 5 Nov 14:20",
-            verifiedBy: "A. Rahman · 6 Nov 09:20",
-          },
-          {
-            id: "sc1-3",
-            type: "TEXT",
-            text: "Marshal briefing completed",
-            help: "Before gates open",
-            weight: 5,
-            response: "Briefing completed at 05:30 with 18 marshals",
-            state: "confirmed",
-            confirmedBy: "D. Ong · 6 Nov 11:20",
-          },
-        ],
-      },
-      {
-        id: "sc2",
-        name: "Traffic Control",
-        items: [
-          {
-            id: "sc2-1",
-            type: "FILE",
-            text: "Road closure permit attached",
-            help: "road-closure-permit.pdf",
-            weight: 9,
-            response: "road-closure-permit.pdf",
-            state: "verified",
-            confirmedBy: "D. Ong · 5 Nov 15:00",
-            verifiedBy: "A. Rahman · 6 Nov 09:40",
-          },
-          {
-            id: "sc2-2",
-            type: "YES/NO",
-            text: "Traffic management plan agreed with police",
-            weight: 8,
-            response: "Yes",
-            state: "confirmed",
-            confirmedBy: "D. Ong · 6 Nov 10:05",
-          },
-        ],
-      },
-      {
-        id: "sc3",
-        name: "Medical",
-        items: [
-          {
-            id: "sc3-1",
-            type: "NUMBER",
-            text: "First-aid staff on site",
-            weight: 6,
-            response: "4",
-            state: "confirmed",
-            confirmedBy: "D. Ong · 6 Nov 10:30",
-          },
-          {
-            id: "sc3-2",
-            type: "MAP PIN",
-            text: "Ambulance access point",
-            weight: 4,
-            response: "North gate, River Road",
-            state: "confirmed",
-            confirmedBy: "D. Ong · 6 Nov 10:35",
-          },
-        ],
-      },
-    ],
-    customRiskItems: [],
-  },
+const WATERFRONT_CHECKLIST: OrgChecklist = {
+  eventId: "org-3",
+  checklistName: "Standard Road Event",
+  version: "v2.0",
+  jur: "Harbour City Council (MY)",
+  eventDate: "Sun 22 Nov 2026, 07:00 MYT",
+  sections: [
+    {
+      id: "wc1",
+      name: "Route & Traffic",
+      items: [
+        {
+          id: "w-t1",
+          type: "FILE",
+          response: "road-closure-permit.pdf",
+          text: "Road closure permit attached",
+          help: "Harbour City Council permit",
+          weight: 9,
+          state: "verified",
+          confirmedBy: "D. Ong · 10 Nov 09:10",
+          verifiedBy: "A. Rahman · 11 Nov 14:20",
+        },
+        {
+          id: "w-t2",
+          type: "YES/NO",
+          response: "Yes",
+          text: "Route marshals briefed before the start",
+          help: "18 marshals across the 5 km loop",
+          weight: 7,
+          state: "verified",
+          confirmedBy: "D. Ong · 10 Nov 09:15",
+          verifiedBy: "A. Rahman · 11 Nov 14:22",
+        },
+        {
+          id: "w-t3",
+          type: "DROPDOWN",
+          response: "All detour points signed",
+          options: ["All detour points signed", "Some signs missing", "Not in place"],
+          text: "Detour signage in place",
+          help: "See route map",
+          weight: 4,
+          state: "confirmed",
+          confirmedBy: "Mei Tan · 10 Nov 16:40",
+        },
+      ],
+    },
+    {
+      id: "wc2",
+      name: "Medical & Welfare",
+      items: [
+        {
+          id: "w-m1",
+          type: "NUMBER",
+          response: "4",
+          text: "First-aid staff on site",
+          help: "Across start, midpoint and finish",
+          weight: 8,
+          state: "confirmed",
+          confirmedBy: "D. Ong · 10 Nov 09:20",
+        },
+        {
+          id: "w-m2",
+          type: "TEXT",
+          response: "Mei Tan · +60 12-345 6789",
+          text: "Emergency contact for the event day",
+          help: "Name and mobile number",
+          weight: 5,
+          state: "confirmed",
+          confirmedBy: "D. Ong · 10 Nov 09:22",
+        },
+        {
+          id: "w-m3",
+          type: "MAP PIN",
+          response: "Waterfront promenade, gate 3",
+          text: "Assembly point location",
+          help: "Nearest safe assembly area",
+          weight: 3,
+          state: "confirmed",
+          confirmedBy: "Mei Tan · 10 Nov 16:45",
+        },
+      ],
+    },
+  ],
+  customRiskItems: [
+    {
+      id: "w-r1",
+      type: "YES/NO",
+      response: "Yes",
+      code: "CRC-1",
+      text: "Event must finish before the promenade reopens to the public.",
+      state: "verified",
+      confirmedBy: "D. Ong · 10 Nov 09:25",
+      verifiedBy: "A. Rahman · 11 Nov 14:25",
+    },
+    {
+      id: "w-r2",
+      type: "TEXT",
+      response: "Route reopens by 10:30",
+      code: "CRC-2",
+      text: "Confirm the route reopening time with council operations.",
+      state: "confirmed",
+      confirmedBy: "Mei Tan · 10 Nov 16:50",
+    },
+  ],
 };
+
+const ORG_CHECKLISTS: OrgChecklist[] = [ORG_CHECKLIST, WATERFRONT_CHECKLIST];
 
 export const createSeed = (): SeedState => ({
   role: null,
@@ -588,8 +595,7 @@ export const createSeed = (): SeedState => ({
   builder: structuredClone(BUILDER),
   versions: structuredClone(VERSIONS),
   orgEvents: structuredClone(ORG_EVENTS),
-  orgChecklist: structuredClone(ORG_CHECKLIST),
-  submittedChecklists: structuredClone(SUBMITTED_CHECKLISTS),
+  orgChecklists: structuredClone(ORG_CHECKLISTS),
   notifications: {
     cs: [
       "EVT-2026-0031 Bayfront Music Festival is over the 24h target",

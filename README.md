@@ -74,4 +74,4 @@ Content Specialist and Event Organizer routes are implemented; Compliance still 
 
 ## Notes
 
-Prototype data is seeded in `src/lib/data.ts` and persisted to `localStorage` under `eventsafe-v2`. `SeedState` currently holds the Content Specialist application/checklist collections and the Event Organizer events/checklist collection; add Compliance collections alongside them when that workflow is implemented.
+Prototype data is seeded in `src/lib/data.ts` and persisted to `localStorage` under `eventsafe-v2`. `SeedState` currently holds the Content Specialist application/checklist collections and the Event Organizer events and per-event checklist collection; add Compliance collections alongside them when that workflow is implemented.

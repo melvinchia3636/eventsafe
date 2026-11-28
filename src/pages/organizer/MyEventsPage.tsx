@@ -26,12 +26,17 @@ const TABS: { key: "all" | OrgEventStatus; label: string }[] = [
 ];
 
 export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
-  const { orgEvents, orgChecklist, user } = useStore();
+  const { orgEvents, orgChecklists, user } = useStore();
   const navigate = useNavigate();
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("all");
   const [query, setQuery] = useState("");
   const [jur, setJur] = useState("all");
-  const progress = orgProgress(orgChecklist);
+  const checklistFor = (eventId: string) =>
+    orgChecklists.find((checklist) => checklist.eventId === eventId);
+  const remainingFor = (eventId: string) => {
+    const checklist = checklistFor(eventId);
+    return checklist ? orgProgress(checklist).notConfirmed : 0;
+  };
 
   const counts = useMemo(() => {
     const result: Record<string, number> = { all: orgEvents.length };
@@ -57,12 +62,11 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
 
   const jurisdictions = [...new Set(orgEvents.map((event) => event.jur))];
 
-  const nextStep = (status: OrgEventStatus) => {
+  const nextStep = (status: OrgEventStatus, eventId: string) => {
     if (status === "submitted") return "Track application";
     if (status === "confirm-items") {
-      return `Confirm ${progress.notConfirmed} remaining item${
-        progress.notConfirmed === 1 ? "" : "s"
-      }`;
+      const remaining = remainingFor(eventId);
+      return `Confirm ${remaining} remaining item${remaining === 1 ? "" : "s"}`;
     }
     if (status === "awaiting-compliance") {
       return "Nothing to do · compliance is verifying";
@@ -188,7 +192,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                         event.status === "awaiting-compliance" ? "text-muted" : ""
                       }`}
                     >
-                      {nextStep(event.status)}
+                      {nextStep(event.status, event.id)}
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex gap-1.5">
@@ -198,7 +202,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                         >
                           <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
                         </Button>
-                        {event.id === orgChecklist.eventId && (
+                        {checklistFor(event.id) && (
                           <Button
                             className="h-8 px-3 text-[12px]"
                             onClick={() => navigate(`/events/${event.id}/checklist`)}

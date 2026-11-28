@@ -1,11 +1,11 @@
-import { cn } from "./cn";
-import type { ChecklistProgress } from "../../lib/org";
+import { cn } from "../ui";
+import type { OrgProgress } from "../../lib/org";
 
-export function ChecklistProgressBar({
+export function OrgProgressBar({
   progress,
   className,
 }: {
-  progress: ChecklistProgress;
+  progress: OrgProgress;
   className?: string;
 }) {
   const segments = [
