@@ -192,16 +192,11 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
         </div>
       ) : hasChecklist ? (
         <div className="mt-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-[18px] font-semibold">
-                Safety checklist: {event.name}
-              </h2>
-              <p className="mt-1 text-[12px] text-muted">
-                “{orgChecklist.checklistName}” {orgChecklist.version} (effective) ·{" "}
-                {orgChecklist.jur} · Event {orgChecklist.eventDate}
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
+            <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" />
+            <span>
+              “{orgChecklist.checklistName}” {orgChecklist.version} (effective)
+            </span>
           </div>
 
           <div className="mt-3 flex items-start gap-2 border border-dashed border-ink px-3 py-2 text-[12px] leading-5">
