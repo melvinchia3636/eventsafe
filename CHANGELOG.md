@@ -13,6 +13,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Shared `EventIdBadge` used for event references across organizer and content specialist screens.
 - Event Organizer "My Events" dashboard with status, next actions and an application tracker.
 - Submit-event-application modal with validation, required event plan and supporting documents.
+- Rejected checklist items can be edited with their original control and resubmitted, clearing the rejection.
 - Organizer checklists are stored per event; Waterfront 5K ships fully confirmed with partial compliance verification, and Kids Fun Run ships fully verified and cleared for release.
 - Organizer event details page with Overview and Checklist tabs, application tracker, submitted documents and checklist progress.
 - Organizer checklist confirmation flow for checklist and custom risk items, including progress and rejection states.
