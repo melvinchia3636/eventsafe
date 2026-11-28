@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { orgNowStamp } from "./org";
 import {
   createSeed,
   USERS,
@@ -15,6 +16,7 @@ import {
   type AppRow,
   type Builder,
   type DraftItem,
+  type OrgEvent,
   type Role,
   type SeedState,
   type Version,
@@ -46,6 +48,14 @@ interface StoreValue extends SeedState {
   submitBuilder: () => { ok: boolean; missing: number };
   assignApp: (id: string) => void;
   setChoice: (choice: string) => void;
+  confirmOrgItem: (id: string) => void;
+  submitOrgApplication: (input: {
+    name: string;
+    type: string;
+    date: string;
+    jur: string;
+    submittedBy: string;
+  }) => void;
   clearNotifications: () => void;
   allItems: () => DraftItem[];
   missingWeights: () => DraftItem[];
@@ -72,6 +82,8 @@ function loadState(): SeedState {
         const known = new Set(parsed.versions.map((version) => version.id));
         const missing = seed.versions.filter((version) => !known.has(version.id));
         if (missing.length) parsed.versions = [...parsed.versions, ...missing];
+        if (!parsed.orgEvents) parsed.orgEvents = seed.orgEvents;
+        if (!parsed.orgChecklist) parsed.orgChecklist = seed.orgChecklist;
         return parsed;
       }
     }
@@ -358,6 +370,70 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const confirmOrgItem = useCallback(
+    (id: string) => {
+      const stamp = orgNowStamp();
+      setState((prev) => ({
+        ...prev,
+        orgChecklist: {
+          ...prev.orgChecklist,
+          sections: prev.orgChecklist.sections.map((section) => ({
+            ...section,
+            items: section.items.map((item) =>
+              item.id === id
+                ? {
+                    ...item,
+                    state: "confirmed",
+                    confirmedBy: `D. Ong · ${stamp}`,
+                  }
+                : item,
+            ),
+          })),
+          customRiskItems: prev.orgChecklist.customRiskItems.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  state: "confirmed",
+                  confirmedBy: `D. Ong · ${stamp}`,
+                }
+              : item,
+          ),
+        },
+      }));
+      notify("Checklist item confirmed", "success");
+    },
+    [notify],
+  );
+
+  const submitOrgApplication = useCallback(
+    (input: {
+      name: string;
+      type: string;
+      date: string;
+      jur: string;
+      submittedBy: string;
+    }) => {
+      setState((prev) => {
+        const event: OrgEvent = {
+          id: `org-${Date.now()}`,
+          appId: `APP-${2050 + prev.orgEvents.length}`,
+          name: input.name,
+          type: input.type,
+          date: input.date,
+          jur: input.jur,
+          submittedBy: input.submittedBy,
+          status: "submitted",
+        };
+        return { ...prev, orgEvents: [event, ...prev.orgEvents] };
+      });
+      notify(
+        "Application submitted — the content team will assign a checklist",
+        "success",
+      );
+    },
+    [notify],
+  );
+
   const clearNotifications = useCallback(() => {
     setState((prev) => ({
       ...prev,
@@ -428,6 +504,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       submitBuilder,
       assignApp,
       setChoice,
+      confirmOrgItem,
+      submitOrgApplication,
       clearNotifications,
       allItems,
       missingWeights,
@@ -455,6 +533,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       submitBuilder,
       assignApp,
       setChoice,
+      confirmOrgItem,
+      submitOrgApplication,
       clearNotifications,
       allItems,
       missingWeights,
