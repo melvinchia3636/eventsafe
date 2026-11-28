@@ -13,6 +13,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Organizer event details page with Overview and Checklist tabs, application tracker, submitted documents and checklist progress.
 - Organizer checklist confirmation flow for checklist and custom risk items, including progress and rejection states.
 - Composite checklist progress bar showing verified, confirmed, rejected and unconfirmed items.
+- Demo checklist includes every field type: checkbox, yes/no, text, number, dropdown, file upload and map pin.
 - Checklist items render field-type inputs (checkbox, yes/no, number, text, dropdown, file, map pin); a response is required before an organizer can confirm.
 
 ### Changed
