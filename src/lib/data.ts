@@ -266,7 +266,7 @@ const BUILDER: Builder = {
       name: "Traffic Control",
       items: [
         { id: "i8", type: "FILE", text: "Road closure permit", help: "", req: true, weight: 9, rule: "No", effect: "add full weight to risk score", cond: null },
-        { id: "i9", type: "CHECKBOX", text: "Traffic management plan agreed with police", help: "", req: true, weight: 8, rule: "No", effect: "add full weight to risk score", cond: null },
+        { id: "i9", type: "YES/NO", text: "Traffic management plan agreed with police", help: "", req: true, weight: 8, rule: "No", effect: "add full weight to risk score", cond: null },
         { id: "i10", type: "MAP PIN", text: "Location of detour signage", help: "", req: false, weight: 2, rule: "No", effect: "add full weight to risk score", cond: null },
       ],
     },
@@ -380,7 +380,7 @@ const ORG_CHECKLIST: OrgChecklist = {
           verifiedBy: "A. Rahman · 5 Nov 15:42",
         },
         {
-          id: "o-c4", type: "CHECKBOX",
+          id: "o-c4", type: "YES/NO",
           text: "Marshal briefing held before gates open",
           help: "At least 30 minutes before start",
           weight: 5,
@@ -470,7 +470,7 @@ const ORG_CHECKLIST: OrgChecklist = {
       state: "not-confirmed",
     },
     {
-      id: "o-r3", type: "CHECKBOX", response: "Yes", code: "CRC-3",
+      id: "o-r3", type: "YES/NO", response: "Yes", code: "CRC-3",
       text: "A paramedic team at the finish line for the whole event.",
       state: "verified",
       confirmedBy: "D. Ong · 5 Nov 10:30",

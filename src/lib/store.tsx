@@ -84,6 +84,14 @@ function loadState(): SeedState {
         const known = new Set(parsed.versions.map((version) => version.id));
         const missing = seed.versions.filter((version) => !known.has(version.id));
         if (missing.length) parsed.versions = [...parsed.versions, ...missing];
+        if (parsed.builder) {
+          parsed.builder.sections = parsed.builder.sections.map((section) => ({
+            ...section,
+            items: section.items.map((item) =>
+              item.type === "CHECKBOX" ? { ...item, type: "YES/NO" } : item,
+            ),
+          }));
+        }
         if (parsed.apps) {
           parsed.apps = parsed.apps.map((app) => {
             if (app.id.startsWith("EVT-")) return app;
@@ -129,11 +137,12 @@ function loadState(): SeedState {
               base?.code && item.text.startsWith(`${base.code} `)
                 ? base.text
                 : item.text;
+            const rawType = item.type ?? base?.type;
             return {
               ...(base ?? {}),
               ...item,
               text,
-              type: item.type ?? base?.type ?? "CHECKBOX",
+              type: rawType === "CHECKBOX" || !rawType ? "YES/NO" : rawType,
               options: item.options ?? base?.options,
             };
           };

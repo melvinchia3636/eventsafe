@@ -10,20 +10,6 @@ export function OrgItemField({
   value: string;
   onChange: (value: string) => void;
 }) {
-  if (item.type === "CHECKBOX") {
-    return (
-      <label className="flex cursor-pointer items-center gap-2 text-[12px]">
-        <input
-          type="checkbox"
-          checked={value === "Yes"}
-          onChange={(event) => onChange(event.target.checked ? "Yes" : "")}
-          className="h-4 w-4 accent-ink"
-        />
-        This is in place
-      </label>
-    );
-  }
-
   if (item.type === "YES/NO") {
     return (
       <SelectField
