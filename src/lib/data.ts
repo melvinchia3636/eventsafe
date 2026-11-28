@@ -164,6 +164,7 @@ export interface SeedState {
   versions: Version[];
   orgEvents: OrgEvent[];
   orgChecklist: OrgChecklist;
+  submittedChecklists: Record<string, OrgChecklist>;
   notifications: Record<Role, string[]>;
 }
 
@@ -479,6 +480,107 @@ const ORG_CHECKLIST: OrgChecklist = {
   ],
 };
 
+
+const SUBMITTED_CHECKLISTS: Record<string, OrgChecklist> = {
+  "EVT-2026-0027": {
+    eventId: "EVT-2026-0027",
+    checklistName: "Standard Road Event",
+    version: "v4.2",
+    jur: "Northgate Council (AU)",
+    eventDate: "Sat 21 Nov 2026, 07:00 MYT",
+    sections: [
+      {
+        id: "sc1",
+        name: "Crowd Management",
+        items: [
+          {
+            id: "sc1-1",
+            type: "NUMBER",
+            text: "Expected peak crowd declared (3,200)",
+            help: "From your application",
+            weight: 6,
+            response: "3,200",
+            state: "verified",
+            confirmedBy: "D. Ong · 5 Nov 14:10",
+            verifiedBy: "A. Rahman · 6 Nov 09:15",
+          },
+          {
+            id: "sc1-2",
+            type: "YES/NO",
+            text: "Crowd barriers placed at all choke points",
+            weight: 8,
+            response: "Yes",
+            state: "verified",
+            confirmedBy: "D. Ong · 5 Nov 14:20",
+            verifiedBy: "A. Rahman · 6 Nov 09:20",
+          },
+          {
+            id: "sc1-3",
+            type: "TEXT",
+            text: "Marshal briefing completed",
+            help: "Before gates open",
+            weight: 5,
+            response: "Briefing completed at 05:30 with 18 marshals",
+            state: "confirmed",
+            confirmedBy: "D. Ong · 6 Nov 11:20",
+          },
+        ],
+      },
+      {
+        id: "sc2",
+        name: "Traffic Control",
+        items: [
+          {
+            id: "sc2-1",
+            type: "FILE",
+            text: "Road closure permit attached",
+            help: "road-closure-permit.pdf",
+            weight: 9,
+            response: "road-closure-permit.pdf",
+            state: "verified",
+            confirmedBy: "D. Ong · 5 Nov 15:00",
+            verifiedBy: "A. Rahman · 6 Nov 09:40",
+          },
+          {
+            id: "sc2-2",
+            type: "YES/NO",
+            text: "Traffic management plan agreed with police",
+            weight: 8,
+            response: "Yes",
+            state: "confirmed",
+            confirmedBy: "D. Ong · 6 Nov 10:05",
+          },
+        ],
+      },
+      {
+        id: "sc3",
+        name: "Medical",
+        items: [
+          {
+            id: "sc3-1",
+            type: "NUMBER",
+            text: "First-aid staff on site",
+            weight: 6,
+            response: "4",
+            state: "confirmed",
+            confirmedBy: "D. Ong · 6 Nov 10:30",
+          },
+          {
+            id: "sc3-2",
+            type: "MAP PIN",
+            text: "Ambulance access point",
+            weight: 4,
+            response: "North gate, River Road",
+            state: "confirmed",
+            confirmedBy: "D. Ong · 6 Nov 10:35",
+          },
+        ],
+      },
+    ],
+    customRiskItems: [],
+  },
+};
+
 export const createSeed = (): SeedState => ({
   role: null,
   apps: structuredClone(APPS),
@@ -487,6 +589,7 @@ export const createSeed = (): SeedState => ({
   versions: structuredClone(VERSIONS),
   orgEvents: structuredClone(ORG_EVENTS),
   orgChecklist: structuredClone(ORG_CHECKLIST),
+  submittedChecklists: structuredClone(SUBMITTED_CHECKLISTS),
   notifications: {
     cs: [
       "EVT-2026-0031 Bayfront Music Festival is over the 24h target",

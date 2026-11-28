@@ -48,7 +48,7 @@ export const ORG_ITEM_LABEL: Record<OrgItemState, string> = {
   rejected: "Rejected by compliance · being revised",
 };
 
-export interface OrgProgress {
+export interface ChecklistProgress {
   total: number;
   confirmed: number;
   verified: number;
@@ -65,7 +65,7 @@ function allItems(checklist: OrgChecklist) {
   ];
 }
 
-export function orgProgress(checklist: OrgChecklist): OrgProgress {
+export function orgProgress(checklist: OrgChecklist): ChecklistProgress {
   const items = allItems(checklist);
   const confirmed = items.filter(
     (item) => item.state === "confirmed" || item.state === "verified",
