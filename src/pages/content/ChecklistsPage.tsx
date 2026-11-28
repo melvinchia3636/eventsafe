@@ -17,6 +17,7 @@ export function ChecklistsPage() {
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const [jur, setJur] = useState("all");
+  const [tipOpen, setTipOpen] = useState(true);
 
   const lists = useMemo(() => checklists(), [checklists]);
 
@@ -73,10 +74,17 @@ export function ChecklistsPage() {
         </Button>
       </div>
 
-      <Alert variant="info" className="mt-4">
-        Publishing an approved version binds it to its jurisdiction and moves the previous
-        effective version to <b>Superseded</b>. Superseded versions stay viewable for audits.
-      </Alert>
+      {tipOpen && (
+        <Alert
+          variant="info"
+          className="mt-4"
+          onDismiss={() => setTipOpen(false)}
+        >
+          Publishing an approved version binds it to its jurisdiction and moves the
+          previous effective version to <b>Superseded</b>. Superseded versions stay
+          viewable for audits.
+        </Alert>
+      )}
 
       <Tabs items={tabs} active={tab} onChange={setTab} className="mt-4" />
 
