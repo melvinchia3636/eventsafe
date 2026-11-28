@@ -92,7 +92,7 @@ function ItemRow({
         </div>
 
         {item.state === "not-confirmed" && (
-          <div className="mt-2 max-w-sm">
+          <div className="mt-2">
             <div className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted">
               {FIELD_TYPE_LABEL[item.type] ?? item.type}
             </div>
