@@ -71,7 +71,6 @@ export const ROLES: Record<Role, RoleConfig> = {
         to: "/org/submit",
         icon: "lucide:file-plus-2",
       },
-      { label: "Event Checklists", to: "/org/checklists", icon: "lucide:list-checks" },
     ],
     implemented: true,
   },
