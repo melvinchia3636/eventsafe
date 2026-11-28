@@ -1,10 +1,10 @@
 import type { OrgEvent } from "../../lib/data";
-import { EventIdBadge, Icon, cn } from "../ui";
+import { Icon, cn } from "../ui";
 
 const STEPS = [
   {
     title: "Application submitted",
-    detail: "Tue 3 Nov, 09:12 MYT",
+    detail: "Received by the council",
   },
   {
     title: "Checklist being assigned",
@@ -38,13 +38,6 @@ export function ApplicationTracker({ event }: { event: OrgEvent }) {
   return (
     <section className="border border-ink bg-white p-4">
       <h2 className="text-[18px] font-semibold">Application tracker</h2>
-      <div className="mt-3 border-b border-ink/10 pb-3">
-        <div className="text-sm font-medium">{event.name}</div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-muted">
-          <EventIdBadge id={event.reference} className="text-[10px]" />
-          <span>· sent Tue 3 Nov 2026, 09:12 MYT</span>
-        </div>
-      </div>
 
       <ol className="mt-4 flex flex-col">
         {STEPS.map((step, index) => {
