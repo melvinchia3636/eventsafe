@@ -9,6 +9,7 @@ import { ChecklistsPage } from "./pages/content/ChecklistsPage";
 import { QueuePage } from "./pages/content/QueuePage";
 import { LoginPage } from "./pages/LoginPage";
 import { EventChecklistPage } from "./pages/organizer/EventChecklistPage";
+import { EventDetailPage } from "./pages/organizer/EventDetailPage";
 import { MyEventsPage } from "./pages/organizer/MyEventsPage";
 import { RoleWorkspacePage } from "./pages/RoleWorkspacePage";
 
@@ -52,6 +53,7 @@ export default function App() {
         }
       >
         <Route index element={<MyEventsPage />} />
+        <Route path="events/:eventId" element={<EventDetailPage />} />
         <Route path="submit" element={<MyEventsPage submitOpen />} />
         <Route path="checklists" element={<OrgChecklistsRedirect />} />
         <Route path="checklists/:eventId" element={<EventChecklistPage />} />
