@@ -74,7 +74,7 @@ export function EventDetailPage({
             key: "approval",
             label: (
               <span className="inline-flex items-center gap-1.5">
-                <Icon icon="lucide:badge-check" className="h-3.5 w-3.5" /> Approval
+                <Icon icon="lucide:shield-check" className="h-3.5 w-3.5" /> Approval
               </span>
             ),
           },
@@ -120,7 +120,7 @@ export function EventDetailPage({
             <ApprovalCertificate event={event} checklist={checklist} />
           ) : (
             <EmptyState
-              icon={<Icon icon="lucide:badge-check" className="h-8 w-8" />}
+              icon={<Icon icon="lucide:shield-check" className="h-8 w-8" />}
               title="Certificate not available"
               body="The release certificate appears once the event is cleared."
             />
