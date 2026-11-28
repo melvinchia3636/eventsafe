@@ -64,14 +64,7 @@ export const ROLES: Record<Role, RoleConfig> = {
       { label: "Upload evidence", icon: "lucide:upload" },
       { label: "Track review status", icon: "lucide:circle-check" },
     ],
-    nav: [
-      { label: "My Events", to: "/org", icon: "lucide:calendar-days" },
-      {
-        label: "Submit Event Application",
-        to: "/org/submit",
-        icon: "lucide:file-plus-2",
-      },
-    ],
+    nav: [{ label: "My Events", to: "/org", icon: "lucide:calendar-days" }],
     implemented: true,
   },
   co: {
