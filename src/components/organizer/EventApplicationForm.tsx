@@ -271,7 +271,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
             <Button
               type="button"
               variant="secondary"
-              className="h-10"
+              className="h-10 w-full"
               onClick={() => docInput.current?.click()}
             >
               <Icon icon="lucide:plus" className="h-4 w-4" /> Add another document
