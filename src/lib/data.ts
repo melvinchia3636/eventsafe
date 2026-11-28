@@ -316,7 +316,7 @@ const ORG_EVENTS: OrgEvent[] = [
     submittedBy: "Mei Tan",
     status: "submitted",
     documents: [
-      { name: "harbour-lights-market-plan.pdf", meta: "Event plan · required · 2.2 MB" },
+      { name: "harbour-lights-market-event-plan.pdf", meta: "Event plan · required · 2.2 MB" },
       { name: "fire-safety-plan.pdf", meta: "Supporting document · 1.1 MB" },
     ],
   },
@@ -330,7 +330,7 @@ const ORG_EVENTS: OrgEvent[] = [
     submittedBy: "Daniel Ong",
     status: "awaiting-compliance",
     documents: [
-      { name: "waterfront-5k-route.pdf", meta: "Event plan · required · 2.8 MB" },
+      { name: "waterfront-5k-event-plan.pdf", meta: "Event plan · required · 2.8 MB" },
     ],
   },
   {
@@ -343,7 +343,7 @@ const ORG_EVENTS: OrgEvent[] = [
     submittedBy: "Daniel Ong",
     status: "cleared",
     documents: [
-      { name: "kids-fun-run-plan.pdf", meta: "Event plan · required · 1.4 MB" },
+      { name: "kids-fun-run-event-plan.pdf", meta: "Event plan · required · 1.4 MB" },
     ],
   },
 ];
