@@ -189,16 +189,16 @@ export const USERS: Record<Role, User> = {
 };
 
 const APPS: AppRow[] = [
-  { id: "APP-2041", type: "Street marathon", name: "Harbour City Night Run", company: "Pace Events Sdn Bhd", jur: "Harbour City Council (MY)", submitted: "Tue 3 Nov, 09:12", docs: 4, stage: "new", wait: 2, assignee: null },
-  { id: "APP-2042", type: "Night market", name: "Riverside Friday Market", company: "Kaur Markets Ltd", jur: "Riverside Shire (UK)", submitted: "Fri 6 Nov, 07:40", docs: 3, stage: "new", wait: 3, assignee: null },
-  { id: "APP-2043", type: "Festival", name: "Lantern Walk 2026", company: "Lantern Trust", jur: "Northgate Council (AU)", submitted: "Fri 6 Nov, 10:05", docs: 2, stage: "new", wait: 1, assignee: null },
-  { id: "APP-2031", type: "Festival", name: "Bayfront Music Festival", company: "Sound Co. Sdn Bhd", jur: "Harbour City Council (MY)", submitted: "Thu 5 Nov, 08:30", docs: 6, stage: "assigning", wait: 26, assignee: "PL" },
-  { id: "APP-2036", type: "Night market", name: "Old Town Night Market", company: "M. Hassan Events", jur: "Northgate Council (AU)", submitted: "Thu 5 Nov, 19:10", docs: 3, stage: "assigning", wait: 15, assignee: "JW" },
-  { id: "APP-2038", type: "Parade", name: "Community Day Parade", company: "Rotary Club", jur: "Riverside Shire (UK)", submitted: "Fri 6 Nov, 01:20", docs: 2, stage: "assigning", wait: 9, assignee: "PL" },
-  { id: "APP-2027", type: "Street marathon", name: "City Half Marathon", company: "RunWell Ltd", jur: "Northgate Council (AU)", submitted: "Thu 5 Nov, 13:00", docs: 5, stage: "awaiting", wait: 21, assignee: "AR" },
-  { id: "APP-2029", type: "Festival", name: "Spring Food Fair", company: "Eat Local", jur: "Riverside Shire (UK)", submitted: "Thu 5 Nov, 18:45", docs: 4, stage: "awaiting", wait: 16, assignee: "AR" },
-  { id: "APP-2019", type: "Night market", name: "Harbour Lights Market", company: "K. Lee Trading", jur: "Harbour City Council (MY)", submitted: "Wed 4 Nov, 10:00", docs: 3, stage: "published", wait: 15, assignee: "JW", done: "Done in 15h · v2.1" },
-  { id: "APP-2022", type: "Fun run", name: "Kids Fun Run", company: "Northgate School PTA", jur: "Northgate Council (AU)", submitted: "Wed 4 Nov, 14:30", docs: 2, stage: "published", wait: 20, assignee: "PL", done: "Done in 20h · v1.0" },
+  { id: "EVT-2026-0041", type: "Street marathon", name: "Harbour City Night Run", company: "Pace Events Sdn Bhd", jur: "Harbour City Council (MY)", submitted: "Tue 3 Nov, 09:12", docs: 4, stage: "new", wait: 2, assignee: null },
+  { id: "EVT-2026-0042", type: "Night market", name: "Riverside Friday Market", company: "Kaur Markets Ltd", jur: "Riverside Shire (UK)", submitted: "Fri 6 Nov, 07:40", docs: 3, stage: "new", wait: 3, assignee: null },
+  { id: "EVT-2026-0043", type: "Festival", name: "Lantern Walk 2026", company: "Lantern Trust", jur: "Northgate Council (AU)", submitted: "Fri 6 Nov, 10:05", docs: 2, stage: "new", wait: 1, assignee: null },
+  { id: "EVT-2026-0031", type: "Festival", name: "Bayfront Music Festival", company: "Sound Co. Sdn Bhd", jur: "Harbour City Council (MY)", submitted: "Thu 5 Nov, 08:30", docs: 6, stage: "assigning", wait: 26, assignee: "PL" },
+  { id: "EVT-2026-0036", type: "Night market", name: "Old Town Night Market", company: "M. Hassan Events", jur: "Northgate Council (AU)", submitted: "Thu 5 Nov, 19:10", docs: 3, stage: "assigning", wait: 15, assignee: "JW" },
+  { id: "EVT-2026-0038", type: "Parade", name: "Community Day Parade", company: "Rotary Club", jur: "Riverside Shire (UK)", submitted: "Fri 6 Nov, 01:20", docs: 2, stage: "assigning", wait: 9, assignee: "PL" },
+  { id: "EVT-2026-0027", type: "Street marathon", name: "City Half Marathon", company: "RunWell Ltd", jur: "Northgate Council (AU)", submitted: "Thu 5 Nov, 13:00", docs: 5, stage: "awaiting", wait: 21, assignee: "AR" },
+  { id: "EVT-2026-0029", type: "Festival", name: "Spring Food Fair", company: "Eat Local", jur: "Riverside Shire (UK)", submitted: "Thu 5 Nov, 18:45", docs: 4, stage: "awaiting", wait: 16, assignee: "AR" },
+  { id: "EVT-2026-0019", type: "Night market", name: "Harbour Lights Market", company: "K. Lee Trading", jur: "Harbour City Council (MY)", submitted: "Wed 4 Nov, 10:00", docs: 3, stage: "published", wait: 15, assignee: "JW", done: "Done in 15h · v2.1" },
+  { id: "EVT-2026-0022", type: "Fun run", name: "Kids Fun Run", company: "Northgate School PTA", jur: "Northgate Council (AU)", submitted: "Wed 4 Nov, 14:30", docs: 2, stage: "published", wait: 20, assignee: "PL", done: "Done in 20h · v1.0" },
 ];
 
 const DETAIL: AppDetail = {
@@ -447,9 +447,9 @@ export const createSeed = (): SeedState => ({
   orgChecklist: structuredClone(ORG_CHECKLIST),
   notifications: {
     cs: [
-      "APP-2031 Bayfront Music Festival is over the 24h target",
+      "EVT-2026-0031 Bayfront Music Festival is over the 24h target",
       "A. Rahman rejected “Night Market – Open Flame Vendors” v2.2",
-      "New application APP-2043 Lantern Walk 2026",
+      "New application EVT-2026-0043 Lantern Walk 2026",
     ],
     org: [],
     co: [],

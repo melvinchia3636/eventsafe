@@ -15,7 +15,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Organizer My Events list now uses the same status tabs, filter row, action buttons and info alert as the checklist list.
-- Organizer events use their own `EVT-YYYY-####` reference instead of the Content Specialist application ID.
+- Applications and organizer events share one `EVT-YYYY-####` event reference; the separate `APP-` application ID was removed.
 - Introduced a central role registry (`src/lib/roles.ts`) for role metadata, navigation, home paths and planned capabilities.
 - App shell, sidebar, redirects and document titles are now role-aware.
 - Content Specialist screens moved under `src/pages/content/`; Organizer and Compliance Officer workspaces are scaffolded inside the shared shell.
@@ -40,7 +40,7 @@ Sprint 3 — Queue and checklist workflows.
 - Merged the “New application” and “Assigning checklist” queue lanes.
 - Unified chip, tab count, back-link and footer styling across screens.
 - Awaiting-approval and published applications are read-only.
-- Custom risk item IDs are scoped by application ID.
+- Custom risk item IDs are scoped by event ID.
 
 ### Fixed
 
