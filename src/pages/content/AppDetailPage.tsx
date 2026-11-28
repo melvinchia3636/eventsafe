@@ -14,6 +14,10 @@ export function AppDetailPage() {
   const app = apps.find((row) => row.id === id) ?? apps[0];
   const detail = appDetail;
   const submitted = submittedChecklists[app.id];
+  const eventPlans = detail.docs.filter((doc) => doc.meta.startsWith("Event plan"));
+  const supportingDocs = detail.docs.filter(
+    (doc) => !doc.meta.startsWith("Event plan"),
+  );
 
   const options = useMemo(
     () => checklists().filter((list) => list.status === "Effective"),
@@ -108,22 +112,50 @@ export function AppDetailPage() {
             </dl>
           </section>
 
+          {eventPlans.length > 0 && (
+            <section className="border border-ink">
+              <div className="border-b border-ink bg-wash px-4 py-3">
+                <h2 className="flex items-center gap-1 text-[16px] font-semibold">
+                  Event plan <Count value={eventPlans.length} />
+                </h2>
+              </div>
+              {eventPlans.map((doc) => (
+                <div key={doc.name} className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0">
+                  <Icon icon="lucide:file-text" className="h-4 w-4 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium">{doc.name}</div>
+                    <div className="text-[11px] text-muted">{doc.meta}</div>
+                  </div>
+                  <Button className="h-8 px-3 text-[12px]" onClick={() => notify(`${doc.name} opened (preview placeholder)`, "info")}>
+                    <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                  </Button>
+                </div>
+              ))}
+            </section>
+          )}
+
           <section className="border border-ink">
             <div className="border-b border-ink bg-wash px-4 py-3">
-              <h2 className="flex items-center gap-1 text-[16px] font-semibold">Submitted documents <Count value={detail.docs.length} /></h2>
+              <h2 className="flex items-center gap-1 text-[16px] font-semibold">
+                Supporting documents <Count value={supportingDocs.length} />
+              </h2>
             </div>
-            {detail.docs.map((doc) => (
-              <div key={doc.name} className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0">
-                <Icon icon="lucide:file-text" className="h-4 w-4 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">{doc.name}</div>
-                  <div className="text-[11px] text-muted">{doc.meta}</div>
+            {supportingDocs.length === 0 ? (
+              <p className="px-4 py-3 text-sm text-muted">No supporting documents uploaded.</p>
+            ) : (
+              supportingDocs.map((doc) => (
+                <div key={doc.name} className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0">
+                  <Icon icon="lucide:file-text" className="h-4 w-4 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium">{doc.name}</div>
+                    <div className="text-[11px] text-muted">{doc.meta}</div>
+                  </div>
+                  <Button className="h-8 px-3 text-[12px]" onClick={() => notify(`${doc.name} opened (preview placeholder)`, "info")}>
+                    <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                  </Button>
                 </div>
-                <Button className="h-8 px-3 text-[12px]" onClick={() => notify(`${doc.name} opened (preview placeholder)`, "info")}>
-                  <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
-                </Button>
-              </div>
-            ))}
+              ))
+            )}
           </section>
         </div>
 

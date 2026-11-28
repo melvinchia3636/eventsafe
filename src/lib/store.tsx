@@ -116,15 +116,25 @@ function loadState(): SeedState {
               event.reference ??
               seeded?.reference ??
               (digits ? `EVT-2026-${digits.slice(-4).padStart(4, "0")}` : "EVT-2026-0000");
+            const hasPlan = event.documents?.some((doc) =>
+              doc.meta.startsWith("Event plan"),
+            );
+            const seededPlan = seeded?.documents?.find((doc) =>
+              doc.meta.startsWith("Event plan"),
+            );
             return {
               ...event,
               reference,
               ...(seeded?.description && !event.description
                 ? { description: seeded.description }
                 : {}),
-              ...(seeded?.documents && !event.documents
-                ? { documents: seeded.documents }
-                : {}),
+              ...(event.documents
+                ? hasPlan || !seededPlan
+                  ? { documents: event.documents }
+                  : { documents: [seededPlan, ...event.documents] }
+                : seeded?.documents
+                  ? { documents: seeded.documents }
+                  : {}),
             };
           });
         }

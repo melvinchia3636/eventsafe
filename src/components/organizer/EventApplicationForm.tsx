@@ -4,7 +4,13 @@ import { USERS } from "../../lib/data";
 import { useStore } from "../../lib/store";
 import { Button, Icon, SelectField, TextareaField, TextInput } from "../ui";
 
-const EVENT_TYPES = ["Street marathon", "Festival", "Night market", "Parade", "Fun run"];
+const EVENT_TYPES = ["Street marathon", "Festival", "Night market", "Parade", "Fun run", "Other"];
+
+const requiredLabel = (label: string) => (
+  <>
+    {label} <span className="text-danger" aria-hidden="true">*</span>
+  </>
+);
 
 const JURISDICTIONS = [
   "Harbour City Council (MY)",
@@ -119,7 +125,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
 
       <div className="mt-4 flex flex-col gap-4">
         <TextInput
-          label="Event name"
+          label={requiredLabel("Event name")}
           value={eventName}
           onChange={(event) => setEventName(event.target.value)}
           placeholder="e.g. Harbour City Night Run"
@@ -127,7 +133,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
         />
 
         <TextInput
-          label="Brief description"
+          label={requiredLabel("Brief description")}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="One sentence about the event"
@@ -137,7 +143,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SelectField
-            label="Event type"
+            label={requiredLabel("Event type")}
             value={eventType}
             onChange={(event) => setEventType(event.target.value)}
             error={errors.eventType}
@@ -148,7 +154,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
             ))}
           </SelectField>
           <TextInput
-            label="Event date and start time"
+            label={requiredLabel("Event date and start time")}
             type="datetime-local"
             value={startsAt}
             onChange={(event) => setStartsAt(event.target.value)}
@@ -158,14 +164,14 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextInput
-            label="Venue or route"
+            label={requiredLabel("Venue or route")}
             value={venue}
             onChange={(event) => setVenue(event.target.value)}
             placeholder="Address or start / finish points"
             error={errors.venue}
           />
           <TextInput
-            label="Expected attendance"
+            label={requiredLabel("Expected attendance")}
             inputMode="numeric"
             value={attendance}
             onChange={(event) => setAttendance(event.target.value.replace(/[^\d]/g, ""))}
@@ -175,7 +181,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
         </div>
 
         <SelectField
-          label="Jurisdiction (council)"
+          label={requiredLabel("Jurisdiction (council)")}
           value={jurisdiction}
           onChange={(event) => setJurisdiction(event.target.value)}
           hint="Sets which local rules and time zone apply."
@@ -196,7 +202,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
         />
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-medium">Event plan (required)</span>
+          <span className="text-[12px] font-medium">Event plan <span className="text-danger" aria-hidden="true">*</span></span>
           <label
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => {
@@ -238,7 +244,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-medium">Supporting documents</span>
+          <span className="text-[12px] font-medium">Supporting documents (optional)</span>
           <div className="border border-ink">
             {docs.map((doc) => (
               <div
