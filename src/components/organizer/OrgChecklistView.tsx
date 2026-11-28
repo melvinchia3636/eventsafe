@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { OrgItemField } from "./OrgItemField";
+import { OrgProgressBar } from "./OrgProgressBar";
 import { Button, Count, Icon } from "../ui";
 import type { OrgChecklistItem } from "../../lib/data";
 import { FIELD_TYPE_LABEL, orgProgress, sectionProgress } from "../../lib/org";
@@ -130,21 +131,19 @@ export function OrgChecklistView() {
             {progress.verified} of {progress.total} verified by compliance
           </span>
         </div>
-        <div className="mt-3 h-3 w-full border border-ink bg-white">
-          <div className="h-full bg-ink" style={{ width: `${progress.percent}%` }} />
-        </div>
+        <OrgProgressBar progress={progress} className="mt-3 h-3" />
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1">
-            <Icon icon="lucide:circle" className="h-3 w-3" /> Not confirmed
+            <span className="h-2 w-2 border border-ink/20 bg-ink/10" /> Not confirmed
           </span>
           <span className="inline-flex items-center gap-1">
-            <Icon icon="lucide:check" className="h-3 w-3" /> Confirmed by you
+            <span className="h-2 w-2 bg-ink/50" /> Confirmed by you
           </span>
           <span className="inline-flex items-center gap-1">
-            <Icon icon="lucide:check-check" className="h-3 w-3" /> Verified by compliance
+            <span className="h-2 w-2 bg-ink" /> Verified by compliance
           </span>
           <span className="inline-flex items-center gap-1 text-danger">
-            <Icon icon="lucide:x" className="h-3 w-3" /> Rejected – being revised
+            <span className="h-2 w-2 bg-danger" /> Rejected – being revised
           </span>
         </div>
       </section>
