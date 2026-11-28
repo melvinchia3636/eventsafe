@@ -122,6 +122,14 @@ function loadState(): SeedState {
             };
           });
         }
+        if (!parsed.submittedChecklists) {
+          parsed.submittedChecklists = seed.submittedChecklists;
+        } else {
+          parsed.submittedChecklists = {
+            ...seed.submittedChecklists,
+            ...parsed.submittedChecklists,
+          };
+        }
         if (!parsed.orgChecklist) {
           parsed.orgChecklist = seed.orgChecklist;
         } else {

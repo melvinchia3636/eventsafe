@@ -7,6 +7,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Awaiting-compliance applications show their submitted checklist, fully confirmed by the organiser and partially verified by compliance.
 - Shared `EventIdBadge` used for event references across organizer and content specialist screens.
 - Event Organizer "My Events" dashboard with status, next actions and an application tracker.
 - Submit-event-application modal with validation, required event plan and supporting documents.
