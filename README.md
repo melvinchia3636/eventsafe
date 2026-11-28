@@ -34,17 +34,45 @@ The login page lists the demo accounts; clicking one fills the form. Any passwor
 | Event Organizer | daniel.ong@paceevents.com.my |
 | Compliance Officer | aisha.rahman@civicagov.com |
 
-Only the Content Specialist experience is implemented; Organizer and Compliance Officer accounts show an empty-state screen.
+The Content Specialist and Event Organizer workflows are implemented end to end. The Compliance Officer account lands in a scaffolded role workspace that describes its planned capabilities inside the same shell.
 
 ## Routes
 
-- `/cs` — event application queue (board and list views)
-- `/cs/app/:id` — application detail (editable or read-only by stage)
-- `/cs/checklists` — checklist list
-- `/cs/checklists/:name` — checklist builder
-- `/cs/checklists/:name/history` — version history
-- `/org`, `/co` — role empty states
+URLs carry no role prefix. The app mounts the route table for the signed-in role at the root.
+
+- `/login` — sign in
+- `/` — role home: Content Specialist queue, Organizer My Events (board or list), or Compliance workspace
+
+Content Specialist:
+
+- `/app/:id` — application detail (editable or read-only by stage)
+- `/checklists` — checklist list
+- `/checklists/:name` — checklist builder
+- `/checklists/:name/history` — version history
+
+Event Organizer:
+
+- `/events/:eventId` — event overview: application, submitted documents, checklist summary and tracker
+- `/events/:eventId/checklist` — checklist tab: confirm checklist and custom risk items
+- `/events/:eventId/approval` — release certificate for cleared events
+- `/submit` — submit an event application (modal over the dashboard)
+
+Legacy `/cs/*`, `/org/*` and `/co/*` URLs redirect to their root equivalents.
+
+## Role architecture
+
+All roles share one shell (`AppLayout`). Role metadata — display name, navigation items and planned capabilities — lives in `src/lib/roles.ts`. `App.tsx` mounts only the route table for the signed-in role at the root, so each role gets the routes it is allowed to use without URL prefixes. Adding a role means extending `ROLES` and adding its route branch; the sidebar and redirects pick it up automatically.
+
+Role-owned screens live in feature folders:
+
+```text
+src/pages/content/      # Content Specialist screens
+src/pages/organizer/    # Event Organizer screens
+src/pages/RoleWorkspacePage.tsx  # shared scaffold for not-yet-built roles
+```
+
+Content Specialist and Event Organizer routes are implemented; Compliance still renders the shared workspace scaffold for every sub-route.
 
 ## Notes
 
-Prototype data is seeded in `src/lib/data.ts` and persisted to `localStorage` under `eventsafe-v2`.
+Prototype data is seeded in `src/lib/data.ts` and persisted to `localStorage` under `eventsafe-v2`. `SeedState` currently holds the Content Specialist application/checklist collections and the Event Organizer events and per-event checklist collection; add Compliance collections alongside them when that workflow is implemented.

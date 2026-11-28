@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useStore } from "../lib/store";
-import { Alert, Button, Count, Icon, SelectField, StatusPill, Tabs, TextInput } from "../components/ui";
+import { useStore } from "../../lib/store";
+import { Alert, Button, Count, Icon, SelectField, StatusPill, Tabs, TextInput } from "../../components/ui";
 
 const TAB_STATUS: Record<string, string | null> = {
   All: null,
@@ -17,6 +17,7 @@ export function ChecklistsPage() {
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const [jur, setJur] = useState("all");
+  const [tipOpen, setTipOpen] = useState(true);
 
   const lists = useMemo(() => checklists(), [checklists]);
 
@@ -66,14 +67,26 @@ export function ChecklistsPage() {
           className="h-11"
           onClick={() => {
             notify("New checklist isn’t implemented in this prototype — opening the demo checklist instead.", "warning");
-            navigate(`/cs/checklists/${encodeURIComponent(builder.name)}`);
+            navigate(`/checklists/${encodeURIComponent(builder.name)}`);
           }}
         >
           <Icon icon="lucide:plus" className="h-4 w-4" /> New checklist
         </Button>
       </div>
 
-      <Tabs items={tabs} active={tab} onChange={setTab} className="mt-6" />
+      {tipOpen && (
+        <Alert
+          variant="info"
+          className="mt-4"
+          onDismiss={() => setTipOpen(false)}
+        >
+          Publishing an approved version binds it to its jurisdiction and moves the
+          previous effective version to <b>Superseded</b>. Superseded versions stay
+          viewable for audits.
+        </Alert>
+      )}
+
+      <Tabs items={tabs} active={tab} onChange={setTab} className="mt-4" />
 
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <TextInput
@@ -128,7 +141,7 @@ export function ChecklistsPage() {
               </tr>
             ) : (
               rows.map((list) => {
-                const href = `/cs/checklists/${encodeURIComponent(list.name)}`;
+                const href = `/checklists/${encodeURIComponent(list.name)}`;
                 return (
                   <tr key={list.name} className="border-b border-ink/10 last:border-b-0">
                     <td className="w-[240px] px-3 py-3">
@@ -161,13 +174,6 @@ export function ChecklistsPage() {
           </tbody>
         </table>
       </div>
-
-      {rows.length > 0 && (
-        <Alert variant="info" className="mt-4">
-          Publishing an approved version binds it to its jurisdiction and moves the previous
-          effective version to <b>Superseded</b>. Superseded versions stay viewable for audits.
-        </Alert>
-      )}
 
     </div>
   );

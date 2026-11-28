@@ -3,6 +3,41 @@
 All notable changes to this prototype are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-01
+
+Sprint 4 — Event Organizer workflow.
+
+### Added
+
+- Content Specialist awaiting-compliance applications show the submitted checklist with progress and item sign-offs.
+- Event Organizer events can carry a brief description, shown in the events table and event details.
+- Shared `ChecklistProgressBar` used across organizer and content checklist views.
+- Approval tab with a release certificate for cleared events, including sign-offs, checklist version, certificate ID and download/print actions.
+- Shared `EventIdBadge` used for event references across organizer and content specialist screens.
+- Event Organizer "My Events" dashboard with status, next actions and an application tracker.
+- Submit-event-application modal with validation, required event plan and supporting documents.
+- Rejected checklist items can be edited with their original control and resubmitted, clearing the rejection.
+- Organizer checklists are stored per event; Waterfront 5K ships fully confirmed with partial compliance verification, and Kids Fun Run ships fully verified and cleared for release.
+- Organizer event details page with Overview and Checklist tabs, application tracker, submitted documents and checklist progress.
+- Organizer checklist confirmation flow for checklist and custom risk items, including progress and rejection states.
+- Composite checklist progress bar showing verified, confirmed, rejected and unconfirmed items.
+- Demo checklist includes every field type: yes/no, text, number, dropdown, file upload and map pin.
+- Checklist items render field-type inputs (yes/no, number, text, dropdown, file, map pin); a response is required before an organizer can confirm.
+
+### Changed
+
+- Removed the Checkbox field type; boolean checklist items now use Yes/No, with existing data migrated.
+- Removed role prefixes from URLs; the route table is resolved from the signed-in role, and legacy `/cs`, `/org`, `/co` links redirect to root routes.
+- Organizer custom risk items show the scoped event CRC reference above the description, matching the Content Specialist view.
+- Seeded additional organizer events and checklists so each board lane has multiple cards.
+- Organizer My Events has Board and List views; the board groups events by Submitted, To confirm, Awaiting compliance and Cleared.
+- Informational tips are shown at the top of the Checklists and My Events pages and can be dismissed.
+- Organizer My Events list now uses the same status tabs, filter row, action buttons and info alert as the checklist list.
+- Applications and organizer events share one `EVT-YYYY-####` event reference; the separate `APP-` application ID was removed.
+- Introduced a central role registry (`src/lib/roles.ts`) for role metadata, navigation, home paths and planned capabilities.
+- App shell, sidebar, redirects and document titles are now role-aware.
+- Content Specialist screens moved under `src/pages/content/`; Organizer and Compliance Officer workspaces are scaffolded inside the shared shell.
+
 ## [0.5.0] - 2026-12-01
 
 Sprint 3 — Queue and checklist workflows.
@@ -23,7 +58,7 @@ Sprint 3 — Queue and checklist workflows.
 - Merged the “New application” and “Assigning checklist” queue lanes.
 - Unified chip, tab count, back-link and footer styling across screens.
 - Awaiting-approval and published applications are read-only.
-- Custom risk item IDs are scoped by application ID.
+- Custom risk item IDs are scoped by event ID.
 
 ### Fixed
 

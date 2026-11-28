@@ -16,6 +16,7 @@ export function Alert({
   title,
   icon,
   action,
+  onDismiss,
   className,
   children,
 }: {
@@ -23,6 +24,7 @@ export function Alert({
   title?: ReactNode;
   icon?: string;
   action?: ReactNode;
+  onDismiss?: () => void;
   className?: string;
   children?: ReactNode;
 }) {
@@ -43,6 +45,16 @@ export function Alert({
         {children}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
+      {onDismiss ? (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss"
+          className="shrink-0 cursor-pointer p-0.5 hover:opacity-70"
+        >
+          <Icon icon="lucide:x" className="h-4 w-4" />
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -34,7 +34,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 border px-2 py-1 text-[11px] font-medium leading-none",
+        "inline-flex items-center gap-1 whitespace-nowrap border px-2 py-1 text-[11px] font-medium leading-none",
         dashed && "border-dashed",
         TONES[tone],
         className,

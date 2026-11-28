@@ -1,71 +1,80 @@
-import type { ReactNode } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppLayout } from "./components/AppLayout";
 import { useStore } from "./lib/store";
-import { AppDetailPage } from "./pages/AppDetailPage";
-import { ChecklistDetailPage } from "./pages/ChecklistDetailPage";
-import { ChecklistsPage } from "./pages/ChecklistsPage";
-import { EmptyRolePage } from "./pages/EmptyRolePage";
+import { AppDetailPage } from "./pages/content/AppDetailPage";
+import { ChecklistDetailPage } from "./pages/content/ChecklistDetailPage";
+import { ChecklistsPage } from "./pages/content/ChecklistsPage";
+import { QueuePage } from "./pages/content/QueuePage";
 import { LoginPage } from "./pages/LoginPage";
-import { QueuePage } from "./pages/QueuePage";
-
-function RequireCs({ children }: { children: ReactNode }) {
-  const { role } = useStore();
-  if (!role) return <Navigate to="/login" replace />;
-  if (role !== "cs") return <Navigate to={`/${role}`} replace />;
-  return <>{children}</>;
-}
-
-function RequireRole({ role, children }: { role: "org" | "co"; children: ReactNode }) {
-  const { role: current } = useStore();
-  if (!current) return <Navigate to="/login" replace />;
-  if (current !== role) return <Navigate to={current === "cs" ? "/cs" : `/${current}`} replace />;
-  return <>{children}</>;
-}
+import { EventDetailPage } from "./pages/organizer/EventDetailPage";
+import { MyEventsPage } from "./pages/organizer/MyEventsPage";
+import { RoleWorkspacePage } from "./pages/RoleWorkspacePage";
 
 function Fallback() {
   const { role } = useStore();
-  if (!role) return <Navigate to="/login" replace />;
-  return <Navigate to={role === "cs" ? "/cs" : `/${role}`} replace />;
+  return <Navigate to={role ? "/" : "/login"} replace />;
+}
+
+/** Maps legacy role-prefixed URLs (/cs/..., /org/..., /co/...) to root routes. */
+function LegacyRoleRedirect() {
+  const { pathname, search } = useLocation();
+  const next = pathname.replace(/^\/(cs|org|co)(?=\/|$)/, "") || "/";
+  return <Navigate to={`${next}${search}`} replace />;
 }
 
 export default function App() {
+  const { role } = useStore();
+
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
 
-      <Route
-        path="/cs"
-        element={
-          <RequireCs>
-            <AppLayout />
-          </RequireCs>
-        }
-      >
-        <Route index element={<QueuePage />} />
-        <Route path="app/:id" element={<AppDetailPage />} />
-        <Route path="checklists" element={<ChecklistsPage />} />
-        <Route path="checklists/:name" element={<ChecklistDetailPage tab="builder" />} />
-        <Route path="checklists/:name/history" element={<ChecklistDetailPage tab="history" />} />
-      </Route>
+      {role && (
+        <Route element={<AppLayout />}>
+          {role === "cs" && (
+            <>
+              <Route index element={<QueuePage />} />
+              <Route path="app/:id" element={<AppDetailPage />} />
+              <Route path="checklists" element={<ChecklistsPage />} />
+              <Route
+                path="checklists/:name"
+                element={<ChecklistDetailPage tab="builder" />}
+              />
+              <Route
+                path="checklists/:name/history"
+                element={<ChecklistDetailPage tab="history" />}
+              />
+            </>
+          )}
 
-      <Route
-        path="/org"
-        element={
-          <RequireRole role="org">
-            <EmptyRolePage />
-          </RequireRole>
-        }
-      />
-      <Route
-        path="/co"
-        element={
-          <RequireRole role="co">
-            <EmptyRolePage />
-          </RequireRole>
-        }
-      />
+          {role === "org" && (
+            <>
+              <Route index element={<MyEventsPage />} />
+              <Route path="events/:eventId" element={<EventDetailPage />} />
+              <Route
+                path="events/:eventId/checklist"
+                element={<EventDetailPage tab="checklist" />}
+              />
+              <Route
+                path="events/:eventId/approval"
+                element={<EventDetailPage tab="approval" />}
+              />
+              <Route path="submit" element={<MyEventsPage submitOpen />} />
+            </>
+          )}
 
+          {role === "co" && (
+            <>
+              <Route index element={<RoleWorkspacePage role="co" />} />
+              <Route path="*" element={<RoleWorkspacePage role="co" />} />
+            </>
+          )}
+        </Route>
+      )}
+
+      <Route path="/cs/*" element={<LegacyRoleRedirect />} />
+      <Route path="/org/*" element={<LegacyRoleRedirect />} />
+      <Route path="/co/*" element={<LegacyRoleRedirect />} />
       <Route path="*" element={<Fallback />} />
     </Routes>
   );
