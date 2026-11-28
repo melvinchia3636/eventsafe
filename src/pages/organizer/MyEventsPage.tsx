@@ -4,6 +4,7 @@ import { EventApplicationForm } from "../../components/organizer/EventApplicatio
 import {
   Alert,
   Button,
+  ChecklistProgressBar,
   Chip,
   Count,
   EventIdBadge,
@@ -16,6 +17,17 @@ import {
 import type { OrgEventStatus } from "../../lib/data";
 import { ORG_STATUS_META, orgProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
+
+const LANES: { key: OrgEventStatus; title: string; blurb: string }[] = [
+  { key: "submitted", title: "Submitted", blurb: "Waiting for checklist assignment" },
+  { key: "confirm-items", title: "To confirm", blurb: "Organizer confirmation in progress" },
+  {
+    key: "awaiting-compliance",
+    title: "Awaiting compliance",
+    blurb: "With the Compliance Officer",
+  },
+  { key: "cleared", title: "Cleared for release", blurb: "Approved and released" },
+];
 
 const TABS: { key: "all" | OrgEventStatus; label: string }[] = [
   { key: "all", label: "All" },
@@ -32,6 +44,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
   const [query, setQuery] = useState("");
   const [jur, setJur] = useState("all");
   const [tipOpen, setTipOpen] = useState(true);
+  const [view, setView] = useState<"board" | "list">("board");
   const checklistFor = (eventId: string) =>
     orgChecklists.find((checklist) => checklist.eventId === eventId);
   const remainingFor = (eventId: string) => {
@@ -62,6 +75,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
   });
 
   const jurisdictions = [...new Set(orgEvents.map((event) => event.jur))];
+  const lanes = tab === "all" ? LANES : LANES.filter((lane) => lane.key === tab);
 
   const nextStep = (status: OrgEventStatus, eventId: string) => {
     if (status === "submitted") return "Track application";
@@ -145,7 +159,112 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
         </SelectField>
       </div>
 
-      <div className="mt-5 border border-ink">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[11px] text-muted">
+          {rows.length} event{rows.length === 1 ? "" : "s"} shown
+        </p>
+        <div className="inline-flex border border-ink">
+          {[
+            { key: "board" as const, label: "Board", icon: "lucide:layout-grid" },
+            { key: "list" as const, label: "List", icon: "lucide:list" },
+          ].map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              aria-pressed={view === option.key}
+              onClick={() => setView(option.key)}
+              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 px-3 text-[12px] font-medium transition-colors ${
+                view === option.key
+                  ? "bg-ink text-white"
+                  : "bg-white text-ink hover:bg-wash"
+              }`}
+            >
+              <Icon icon={option.icon} className="h-3.5 w-3.5" />
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {view === "board" ? (
+        <div
+          className={`mt-4 grid grid-cols-1 gap-4 ${
+            lanes.length === 1 ? "md:grid-cols-1" : "md:grid-cols-2"
+          } ${lanes.length === 1 ? "xl:grid-cols-1" : "xl:grid-cols-4"}`}
+        >
+          {lanes.map((lane) => {
+            const cards = rows.filter((event) => event.status === lane.key);
+            return (
+              <section key={lane.key} className="border border-ink bg-panel/40">
+                <div className="flex items-center gap-2 px-3 pt-3">
+                  <h2 className="text-[15px] font-semibold">{lane.title}</h2>
+                  <Count value={cards.length} />
+                </div>
+                <p className="px-3 pb-2 pt-1 text-[11px] text-muted">{lane.blurb}</p>
+                <div className="flex flex-col gap-3 p-3 pt-0">
+                  {cards.length === 0 ? (
+                    <p className="border border-dashed border-ink/30 px-3 py-6 text-center text-xs text-muted">
+                      No events match the filters.
+                    </p>
+                  ) : (
+                    cards.map((event) => {
+                      const checklist = checklistFor(event.id);
+                      const progress = checklist ? orgProgress(checklist) : null;
+                      return (
+                        <Link
+                          key={event.id}
+                          to={`/events/${event.id}`}
+                          className="block border border-ink bg-white p-3 text-inherit no-underline hover:border-2 hover:border-ink"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {event.type && (
+                              <Chip className="uppercase tracking-wide">{event.type}</Chip>
+                            )}
+                            <EventIdBadge id={event.reference} className="text-[10px]" />
+                          </div>
+                          <div className="mt-2 text-[15px] font-medium underline decoration-ink/30 underline-offset-2">
+                            {event.name}
+                          </div>
+                          {event.description && (
+                            <p className="mt-1 line-clamp-2 text-[11px] text-muted">
+                              {event.description}
+                            </p>
+                          )}
+                          <dl className="mt-2 grid grid-cols-[64px_1fr] gap-y-1 text-[11px]">
+                            <dt className="text-muted">Date</dt>
+                            <dd>{event.date}</dd>
+                            <dt className="text-muted">Council</dt>
+                            <dd>{event.jur}</dd>
+                            <dt className="text-muted">Owner</dt>
+                            <dd>{event.submittedBy}</dd>
+                          </dl>
+                          {checklist && progress && (
+                            <div className="mt-3">
+                              <div className="flex items-center justify-between gap-2 text-[11px]">
+                                <span>
+                                  {progress.confirmed} of {progress.total} confirmed
+                                </span>
+                                <span className="text-muted">
+                                  {progress.verified} verified
+                                </span>
+                              </div>
+                              <ChecklistProgressBar
+                                progress={progress}
+                                className="mt-1 h-1.5"
+                              />
+                            </div>
+                          )}
+                        </Link>
+                      );
+                    })
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mt-4 border border-ink">
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-ink bg-wash text-left">
@@ -246,6 +365,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
           </tbody>
         </table>
       </div>
+      )}
 
       <Modal
         open={submitOpen}

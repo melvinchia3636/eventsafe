@@ -41,7 +41,7 @@ The Content Specialist and Event Organizer workflows are implemented end to end.
 URLs carry no role prefix. The app mounts the route table for the signed-in role at the root.
 
 - `/login` — sign in
-- `/` — role home: Content Specialist queue, Organizer My Events, or Compliance workspace
+- `/` — role home: Content Specialist queue, Organizer My Events (board or list), or Compliance workspace
 
 Content Specialist:
 
