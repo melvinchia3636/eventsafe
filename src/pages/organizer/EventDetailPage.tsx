@@ -7,6 +7,7 @@ import {
   Chip,
   Count,
   EmptyState,
+  EventIdBadge,
   Icon,
   Tabs,
 } from "../../components/ui";
@@ -68,9 +69,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
         <div>
           <h1 className="text-[30px] font-semibold leading-tight">{event.name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
-            <Chip tone="muted" className="font-mono tracking-tight">
-              {event.reference}
-            </Chip>
+            <EventIdBadge id={event.reference} />
             <span>· {event.date} · {event.jur}</span>
           </p>
           <p className="text-[12px] text-muted">Submitted by {event.submittedBy}</p>
@@ -98,9 +97,7 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
               <dl className="mt-3 grid grid-cols-[150px_1fr] gap-y-2 text-sm">
                 <dt className="text-muted">Event ID</dt>
                 <dd>
-                  <Chip tone="muted" className="font-mono tracking-tight">
-                    {event.reference}
-                  </Chip>
+                  <EventIdBadge id={event.reference} />
                 </dd>
                 <dt className="text-muted">Event date</dt>
                 <dd>{event.date}</dd>

@@ -16,4 +16,5 @@ export { Tabs } from "./Tabs";
 export { StatusPill } from "./StatusPill";
 export { Tooltip } from "./Tooltip";
 export { EmptyState } from "./EmptyState";
+export { EventIdBadge } from "./EventIdBadge";
 export { inputClass, selectClass } from "./inputStyles";

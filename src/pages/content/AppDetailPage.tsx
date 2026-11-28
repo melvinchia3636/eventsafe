@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "../../lib/store";
-import { Alert, BackLink, Button, Chip, Count, Icon, Modal, TextInput } from "../../components/ui";
+import { Alert, BackLink, Button, Chip, Count, EventIdBadge, Icon, Modal, TextInput } from "../../components/ui";
 
 export function AppDetailPage() {
   const { id } = useParams();
@@ -55,8 +55,11 @@ export function AppDetailPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[30px] font-semibold leading-tight">{app.name}</h1>
-          <p className="mt-1 text-[12px] text-muted">
-            {app.id} · {app.company} · submitted by {detail.by} · {detail.when}
+          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
+            <EventIdBadge id={app.id} />
+            <span>
+              · {app.company} · submitted by {detail.by} · {detail.when}
+            </span>
           </p>
         </div>
         <Chip className="px-3 py-1.5">
