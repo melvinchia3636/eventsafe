@@ -146,6 +146,11 @@ function loadState(): SeedState {
                   : {}),
             };
           });
+          const knownEvents = new Set(parsed.orgEvents.map((event) => event.id));
+          parsed.orgEvents = [
+            ...parsed.orgEvents,
+            ...seed.orgEvents.filter((event) => !knownEvents.has(event.id)),
+          ];
         }
         if (!parsed.submittedChecklists) {
           parsed.submittedChecklists = seed.submittedChecklists;
