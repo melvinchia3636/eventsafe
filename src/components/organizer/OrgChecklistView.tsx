@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { OrgItemField } from "./OrgItemField";
-import { OrgProgressBar } from "./OrgProgressBar";
-import { Button, Count, Icon } from "../ui";
+import { Button, ChecklistProgressBar, Count, Icon } from "../ui";
 import type { OrgChecklist, OrgChecklistItem } from "../../lib/data";
 import { FIELD_TYPE_LABEL, orgProgress, sectionProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
@@ -135,7 +134,7 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
             {progress.verified} of {progress.total} verified by compliance
           </span>
         </div>
-        <OrgProgressBar progress={progress} className="mt-3 h-3" />
+        <ChecklistProgressBar progress={progress} className="mt-3 h-3" />
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1">
             <span className="h-2 w-2 border border-ink/20 bg-ink/10" /> Not confirmed
