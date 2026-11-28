@@ -128,6 +128,14 @@ function loadState(): SeedState {
               ...(seeded?.description && !event.description
                 ? { description: seeded.description }
                 : {}),
+              ...(seeded?.approvedAt && !event.approvedAt
+                ? {
+                    approvedAt: seeded.approvedAt,
+                    approvedBy: seeded.approvedBy,
+                    organizerSignedAt: seeded.organizerSignedAt,
+                    certificateId: seeded.certificateId,
+                  }
+                : {}),
               ...(event.documents
                 ? hasPlan || !seededPlan
                   ? { documents: event.documents }

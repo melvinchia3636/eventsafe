@@ -120,6 +120,10 @@ export interface OrgEvent {
   jur: string;
   submittedBy: string;
   status: OrgEventStatus;
+  approvedAt?: string;
+  approvedBy?: string;
+  organizerSignedAt?: string;
+  certificateId?: string;
   documents?: DocRow[];
 }
 
@@ -342,6 +346,10 @@ const ORG_EVENTS: OrgEvent[] = [
     jur: "Northgate Council (AU)",
     submittedBy: "Daniel Ong",
     status: "cleared",
+    approvedAt: "Fri 6 Nov 2026, 16:20 MYT",
+    approvedBy: "A. Rahman",
+    organizerSignedAt: "Wed 4 Nov 2026, 10:30 MYT",
+    certificateId: "CERT-2026-0046",
     documents: [
       { name: "kids-fun-run-event-plan.pdf", meta: "Event plan · required · 1.4 MB" },
     ],
