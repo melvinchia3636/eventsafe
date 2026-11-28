@@ -107,12 +107,58 @@ export interface Version {
   decision: string;
 }
 
+
+export type OrgEventStatus = "submitted" | "confirm-items" | "awaiting-compliance" | "cleared";
+
+export interface OrgEvent {
+  id: string;
+  appId: string;
+  name: string;
+  type?: string;
+  date: string;
+  jur: string;
+  submittedBy: string;
+  status: OrgEventStatus;
+}
+
+export type OrgItemState = "not-confirmed" | "confirmed" | "verified" | "rejected";
+
+export interface OrgChecklistItem {
+  id: string;
+  text: string;
+  help?: string;
+  weight?: number;
+  state: OrgItemState;
+  confirmedBy?: string;
+  verifiedBy?: string;
+  rejectedBy?: string;
+  reason?: string;
+}
+
+export interface OrgChecklistSection {
+  id: string;
+  name: string;
+  items: OrgChecklistItem[];
+}
+
+export interface OrgChecklist {
+  eventId: string;
+  checklistName: string;
+  version: string;
+  jur: string;
+  eventDate: string;
+  sections: OrgChecklistSection[];
+  customRiskItems: OrgChecklistItem[];
+}
+
 export interface SeedState {
   role: Role | null;
   apps: AppRow[];
   appDetail: AppDetail;
   builder: Builder;
   versions: Version[];
+  orgEvents: OrgEvent[];
+  orgChecklist: OrgChecklist;
   notifications: Record<Role, string[]>;
 }
 
@@ -235,12 +281,153 @@ const VERSIONS: Version[] = [
   { id: "v10", name: "Riverside Street Festival", type: "Festival", jur: "Riverside Shire (UK)", ver: "v1.0", status: "Rejected", decision: "Rejected · “Missing fire safety plan”" },
 ];
 
+
+const ORG_EVENTS: OrgEvent[] = [
+  {
+    id: "org-1",
+    appId: "APP-2041",
+    name: "Harbour City Night Run",
+    date: "Sat 14 Nov 2026",
+    jur: "Harbour City Council (MY)",
+    submittedBy: "Daniel Ong",
+    status: "confirm-items",
+  },
+  {
+    id: "org-2",
+    appId: "APP-2044",
+    name: "Harbour Lights Market",
+    date: "Fri 20 Nov 2026",
+    jur: "Harbour City Council (MY)",
+    submittedBy: "Mei Tan",
+    status: "submitted",
+  },
+  {
+    id: "org-3",
+    appId: "APP-2045",
+    name: "Waterfront 5K",
+    date: "Sun 22 Nov 2026",
+    jur: "Harbour City Council (MY)",
+    submittedBy: "Daniel Ong",
+    status: "awaiting-compliance",
+  },
+  {
+    id: "org-4",
+    appId: "APP-2046",
+    name: "Kids Fun Run",
+    date: "Sun 8 Nov 2026",
+    jur: "Northgate Council (AU)",
+    submittedBy: "Daniel Ong",
+    status: "cleared",
+  },
+];
+
+const ORG_CHECKLIST: OrgChecklist = {
+  eventId: "org-1",
+  checklistName: "Street Marathon – Harbour City",
+  version: "v1.0",
+  jur: "Harbour City Council (MY)",
+  eventDate: "Sat 14 Nov 2026, 18:00 MYT",
+  sections: [
+    {
+      id: "oc1",
+      name: "Crowd Density",
+      items: [
+        {
+          id: "o-c1",
+          text: "Expected peak crowd declared (6,500)",
+          help: "From your application",
+          weight: 6,
+          state: "verified",
+          confirmedBy: "D. Ong · 5 Nov 10:02",
+          verifiedBy: "A. Rahman · 5 Nov 15:40",
+        },
+        {
+          id: "o-c2",
+          text: "Crowd barriers placed at all choke points",
+          help: "Includes km 4 bridge and finish chute",
+          weight: 8,
+          state: "confirmed",
+          confirmedBy: "D. Ong · 6 Nov 10:14",
+        },
+        {
+          id: "o-c3",
+          text: "Crowd management plan on file",
+          help: "crowd-management-plan-v2.pdf",
+          weight: 7,
+          state: "verified",
+          confirmedBy: "D. Ong · 5 Nov 10:05",
+          verifiedBy: "A. Rahman · 5 Nov 15:42",
+        },
+        {
+          id: "o-c4",
+          text: "Marshal briefing held before gates open",
+          help: "At least 30 minutes before start",
+          weight: 5,
+          state: "not-confirmed",
+        },
+      ],
+    },
+    {
+      id: "oc2",
+      name: "Traffic Control",
+      items: [
+        {
+          id: "o-t1",
+          text: "Road closure permit attached",
+          help: "Permit covers 18:00–22:00 only",
+          weight: 9,
+          state: "rejected",
+          rejectedBy: "A. Rahman · 6 Nov 09:20",
+          reason: "Permit covers 18:00–22:00 only",
+        },
+        {
+          id: "o-t2",
+          text: "Traffic management plan agreed with police",
+          help: "Signed plan uploaded",
+          weight: 8,
+          state: "confirmed",
+          confirmedBy: "Mei Tan · 6 Nov 09:58",
+        },
+        {
+          id: "o-t3",
+          text: "Detour signage in place",
+          help: "See route map",
+          weight: 2,
+          state: "not-confirmed",
+        },
+      ],
+    },
+  ],
+  customRiskItems: [
+    {
+      id: "o-r1",
+      text: "CRC-1 At least 12 extra crowd marshals between km 3 and km 5.",
+      state: "confirmed",
+      confirmedBy: "D. Ong · 6 Nov 10:20",
+    },
+    {
+      id: "o-r2",
+      text: "CRC-2 The event must end and the route reopen by 23:00.",
+      state: "not-confirmed",
+    },
+    {
+      id: "o-r3",
+      text: "CRC-3 A paramedic team at the finish line for the whole event.",
+      state: "verified",
+      confirmedBy: "D. Ong · 5 Nov 10:30",
+      verifiedBy: "A. Rahman · 5 Nov 15:50",
+    },
+  ],
+};
+
 export const createSeed = (): SeedState => ({
   role: null,
   apps: structuredClone(APPS),
   appDetail: structuredClone(DETAIL),
   builder: structuredClone(BUILDER),
   versions: structuredClone(VERSIONS),
+  orgEvents: structuredClone(ORG_EVENTS),
+  orgChecklist: structuredClone(ORG_CHECKLIST),
   notifications: {
     cs: [
       "APP-2031 Bayfront Music Festival is over the 24h target",
