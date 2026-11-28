@@ -67,10 +67,10 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[30px] font-semibold leading-tight">{event.name}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
-            <EventIdBadge id={event.reference} />
-            <span>· {event.date} · {event.jur}</span>
+          <EventIdBadge id={event.reference} />
+          <h1 className="mt-2 text-[30px] font-semibold leading-tight">{event.name}</h1>
+          <p className="mt-1 text-[12px] text-muted">
+            {event.date} · {event.jur}
           </p>
           <p className="text-[12px] text-muted">Submitted by {event.submittedBy}</p>
         </div>
