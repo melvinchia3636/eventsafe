@@ -96,10 +96,6 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
             <section className="border border-ink p-5">
               <h2 className="text-[18px] font-semibold">Event application</h2>
               <dl className="mt-3 grid grid-cols-[150px_1fr] gap-y-2 text-sm">
-                <dt className="text-muted">Event ID</dt>
-                <dd>
-                  <EventIdBadge id={event.reference} />
-                </dd>
                 <dt className="text-muted">Event date</dt>
                 <dd>{event.date}</dd>
                 <dt className="text-muted">Jurisdiction</dt>
