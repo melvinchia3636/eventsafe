@@ -1,64 +1,72 @@
-import { useMemo } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ApplicationTracker } from "../../components/organizer/ApplicationTracker";
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { EventApplicationForm } from "../../components/organizer/EventApplicationForm";
-import { Button, Chip, Icon, Modal } from "../../components/ui";
+import {
+  Alert,
+  Button,
+  Chip,
+  Count,
+  Icon,
+  Modal,
+  SelectField,
+  Tabs,
+  TextInput,
+} from "../../components/ui";
+import type { OrgEventStatus } from "../../lib/data";
 import { ORG_STATUS_META, orgProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
+
+const TABS: { key: "all" | OrgEventStatus; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "submitted", label: "Submitted" },
+  { key: "confirm-items", label: "To confirm" },
+  { key: "awaiting-compliance", label: "Awaiting compliance" },
+  { key: "cleared", label: "Cleared" },
+];
 
 export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
   const { orgEvents, orgChecklist, user } = useStore();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const query = (searchParams.get("q") ?? "").trim().toLowerCase();
+  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("all");
+  const [query, setQuery] = useState("");
+  const [jur, setJur] = useState("all");
   const progress = orgProgress(orgChecklist);
-  const trackerEvent = orgEvents[0];
 
-  const events = useMemo(
-    () =>
-      orgEvents.filter((event) =>
-        `${event.name} ${event.jur} ${event.submittedBy} ${event.appId}`
-          .toLowerCase()
-          .includes(query),
-      ),
-    [orgEvents, query],
-  );
+  const counts = useMemo(() => {
+    const result: Record<string, number> = { all: orgEvents.length };
+    for (const event of orgEvents) {
+      result[event.status] = (result[event.status] ?? 0) + 1;
+    }
+    return result;
+  }, [orgEvents]);
 
-  const nextAction = (id: string) => {
-    const event = orgEvents.find((row) => row.id === id);
-    if (!event) return null;
-    if (event.status === "submitted") {
-      return (
-        <a href="#application-tracker" className="underline decoration-ink/30 underline-offset-2">
-          Track application
-        </a>
-      );
+  const rows = orgEvents.filter((event) => {
+    if (tab !== "all" && event.status !== tab) return false;
+    if (jur !== "all" && event.jur !== jur) return false;
+    if (
+      query &&
+      !`${event.name} ${event.appId} ${event.submittedBy} ${event.jur}`
+        .toLowerCase()
+        .includes(query.toLowerCase())
+    ) {
+      return false;
     }
-    if (event.status === "confirm-items") {
-      return (
-        <Link
-          to={`/org/checklists/${event.id}`}
-          className="underline decoration-ink/30 underline-offset-2"
-        >
-          Confirm {progress.notConfirmed} remaining item
-          {progress.notConfirmed === 1 ? "" : "s"}
-        </Link>
-      );
+    return true;
+  });
+
+  const jurisdictions = [...new Set(orgEvents.map((event) => event.jur))];
+
+  const nextStep = (status: OrgEventStatus) => {
+    if (status === "submitted") return "Track application";
+    if (status === "confirm-items") {
+      return `Confirm ${progress.notConfirmed} remaining item${
+        progress.notConfirmed === 1 ? "" : "s"
+      }`;
     }
-    if (event.status === "awaiting-compliance") {
-      return <span className="text-muted">Nothing to do · compliance is verifying</span>;
+    if (status === "awaiting-compliance") {
+      return "Nothing to do · compliance is verifying";
     }
-    if (event.id === orgChecklist.eventId) {
-      return (
-        <Link
-          to={`/org/checklists/${event.id}`}
-          className="underline decoration-ink/30 underline-offset-2"
-        >
-          View approval record
-        </Link>
-      );
-    }
-    return <span className="text-muted">View approval record</span>;
+    return "View approval record";
   };
 
   return (
@@ -80,72 +88,139 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
         </Button>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <section>
-          <h2 className="text-[18px] font-semibold">Events</h2>
-          <div className="mt-3 border border-ink">
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-ink bg-wash text-left">
-                  {["Event", "Date", "Jurisdiction", "Submitted by", "Status", "What to do next"].map(
-                    (heading) => (
-                      <th
-                        key={heading}
-                        className="px-3 py-2.5 text-[12px] font-semibold"
+      <Tabs
+        items={TABS.map((item) => ({
+          key: item.key,
+          label: (
+            <>
+              {item.label} <Count value={counts[item.key] ?? 0} />
+            </>
+          ),
+        }))}
+        active={tab}
+        onChange={(key) => setTab(key as (typeof TABS)[number]["key"])}
+        className="mt-6"
+      />
+
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <TextInput
+          label="Search events"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Name, reference, submitter or council…"
+          fieldClassName="min-w-[260px] flex-1"
+          className="h-10"
+        />
+        <SelectField
+          label="Jurisdiction"
+          value={jur}
+          onChange={(event) => setJur(event.target.value)}
+          fieldClassName="w-[240px]"
+          className="h-10"
+        >
+          <option value="all">All councils</option>
+          {jurisdictions.map((value) => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </SelectField>
+      </div>
+
+      <div className="mt-5 border border-ink">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-ink bg-wash text-left">
+              {[
+                "Event",
+                "Reference",
+                "Date",
+                "Jurisdiction",
+                "Submitted by",
+                "Status",
+                "What to do next",
+                "Actions",
+              ].map((heading) => (
+                <th key={heading} className="px-3 py-2.5 text-[12px] font-semibold">
+                  {heading}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="px-3 py-10 text-center text-muted">
+                  No events match the filters.
+                </td>
+              </tr>
+            ) : (
+              rows.map((event) => {
+                const meta = ORG_STATUS_META[event.status];
+                return (
+                  <tr
+                    key={event.id}
+                    className="border-b border-ink/10 last:border-b-0"
+                  >
+                    <td className="px-3 py-3">
+                      <Link
+                        to={`/org/events/${event.id}`}
+                        className="font-medium underline decoration-ink/30 underline-offset-2"
                       >
-                        {heading}
-                      </th>
-                    ),
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {events.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-3 py-10 text-center text-muted">
-                      No events match your search.
+                        {event.name}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-3">{event.appId}</td>
+                    <td className="px-3 py-3">{event.date}</td>
+                    <td className="px-3 py-3">{event.jur}</td>
+                    <td className="px-3 py-3">{event.submittedBy}</td>
+                    <td className="px-3 py-3">
+                      <Chip tone={meta.solid ? "solid" : "default"} dashed={meta.dashed}>
+                        <Icon icon={meta.icon} className="h-3 w-3" />
+                        {meta.label}
+                      </Chip>
+                    </td>
+                    <td
+                      className={`px-3 py-3 text-[12px] ${
+                        event.status === "awaiting-compliance" ? "text-muted" : ""
+                      }`}
+                    >
+                      {nextStep(event.status)}
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="flex gap-1.5">
+                        <Button
+                          className="h-8 px-3 text-[12px]"
+                          onClick={() => navigate(`/org/events/${event.id}`)}
+                        >
+                          <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                        </Button>
+                        {event.id === orgChecklist.eventId && (
+                          <Button
+                            className="h-8 px-3 text-[12px]"
+                            onClick={() => navigate(`/org/checklists/${event.id}`)}
+                          >
+                            <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" />
+                            Checklist
+                          </Button>
+                        )}
+                      </div>
                     </td>
                   </tr>
-                ) : (
-                  events.map((event) => (
-                    <tr
-                      key={event.id}
-                      className="border-b border-ink/10 last:border-b-0"
-                    >
-                      <td className="px-3 py-3">
-                        <div className="font-medium">{event.name}</div>
-                        <div className="text-[11px] text-muted">{event.appId}</div>
-                      </td>
-                      <td className="px-3 py-3">{event.date}</td>
-                      <td className="px-3 py-3">{event.jur}</td>
-                      <td className="px-3 py-3">{event.submittedBy}</td>
-                      <td className="px-3 py-3">
-                        <Chip
-                          tone={ORG_STATUS_META[event.status].solid ? "solid" : "default"}
-                          dashed={ORG_STATUS_META[event.status].dashed}
-                        >
-                          <Icon
-                            icon={ORG_STATUS_META[event.status].icon}
-                            className="h-3 w-3"
-                          />
-                          {ORG_STATUS_META[event.status].label}
-                        </Chip>
-                      </td>
-                      <td className="px-3 py-3 text-[12px]">
-                        {nextAction(event.id)}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <div id="application-tracker" className="scroll-mt-6">
-          {trackerEvent && <ApplicationTracker event={trackerEvent} />}
-        </div>
+                );
+              })
+            )}
+          </tbody>
+        </table>
       </div>
+
+      {rows.length > 0 && (
+        <Alert variant="info" className="mt-4">
+          Applications are reviewed by the content team, usually within 24 hours. When your
+          checklist is assigned, confirm each item once your team has it in place; the
+          Compliance Officer verifies them.
+        </Alert>
+      )}
 
       <Modal
         open={submitOpen}

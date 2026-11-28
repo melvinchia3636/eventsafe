@@ -64,7 +64,14 @@ export const ROLES: Record<Role, RoleConfig> = {
       { label: "Upload evidence", icon: "lucide:upload" },
       { label: "Track review status", icon: "lucide:circle-check" },
     ],
-    nav: [{ label: "My Events", to: "/org", icon: "lucide:calendar-days" }],
+    nav: [
+      {
+        label: "My Events",
+        to: "/org",
+        icon: "lucide:calendar-days",
+        match: (pathname) => pathname.startsWith("/org"),
+      },
+    ],
     implemented: true,
   },
   co: {
