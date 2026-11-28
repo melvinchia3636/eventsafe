@@ -122,6 +122,7 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
   const { orgEvents, confirmOrgItem } = useStore();
   const progress = orgProgress(checklist);
   const event = orgEvents.find((row) => row.id === checklist.eventId);
+  const cleared = progress.total > 0 && progress.verified === progress.total;
 
   return (
     <>
@@ -223,8 +224,17 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
         <div className="mt-4 flex items-start gap-2 border-t border-dashed border-ink/40 pt-3 text-[12px] leading-5">
           <Icon icon="lucide:lock" className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            <b>Not cleared yet:</b> {progress.notConfirmed} items need your confirmation,{" "}
-            {progress.awaitingCompliance} need compliance verification.
+            {cleared ? (
+              <>
+                <b>Cleared for release:</b> every item is confirmed by you and verified
+                by compliance.
+              </>
+            ) : (
+              <>
+                <b>Not cleared yet:</b> {progress.notConfirmed} items need your
+                confirmation, {progress.awaitingCompliance} need compliance verification.
+              </>
+            )}
           </span>
         </div>
       </section>
