@@ -125,9 +125,14 @@ function loadState(): SeedState {
           );
           const mergeItem = (item: (typeof seed.orgChecklist.sections)[number]["items"][number]) => {
             const base = seedItems.get(item.id);
+            const text =
+              base?.code && item.text.startsWith(`${base.code} `)
+                ? base.text
+                : item.text;
             return {
               ...(base ?? {}),
               ...item,
+              text,
               type: item.type ?? base?.type ?? "CHECKBOX",
               options: item.options ?? base?.options,
             };

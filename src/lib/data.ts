@@ -130,6 +130,7 @@ export interface OrgChecklistItem {
   help?: string;
   weight?: number;
   type: string;
+  code?: string;
   options?: string[];
   response?: string;
   state: OrgItemState;
@@ -458,19 +459,19 @@ const ORG_CHECKLIST: OrgChecklist = {
   ],
   customRiskItems: [
     {
-      id: "o-r1", type: "NUMBER", response: "12",
-      text: "CRC-1 At least 12 extra crowd marshals between km 3 and km 5.",
+      id: "o-r1", type: "NUMBER", response: "12", code: "CRC-1",
+      text: "At least 12 extra crowd marshals between km 3 and km 5.",
       state: "confirmed",
       confirmedBy: "D. Ong · 6 Nov 10:20",
     },
     {
-      id: "o-r2", type: "YES/NO",
-      text: "CRC-2 The event must end and the route reopen by 23:00.",
+      id: "o-r2", type: "YES/NO", code: "CRC-2",
+      text: "The event must end and the route reopen by 23:00.",
       state: "not-confirmed",
     },
     {
-      id: "o-r3", type: "CHECKBOX", response: "Yes",
-      text: "CRC-3 A paramedic team at the finish line for the whole event.",
+      id: "o-r3", type: "CHECKBOX", response: "Yes", code: "CRC-3",
+      text: "A paramedic team at the finish line for the whole event.",
       state: "verified",
       confirmedBy: "D. Ong · 5 Nov 10:30",
       verifiedBy: "A. Rahman · 5 Nov 15:50",

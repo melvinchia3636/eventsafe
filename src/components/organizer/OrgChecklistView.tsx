@@ -73,9 +73,11 @@ function ItemStatus({
 
 function ItemRow({
   item,
+  reference,
   onConfirm,
 }: {
   item: OrgChecklistItem;
+  reference?: string;
   onConfirm: (response: string) => void;
 }) {
   const [response, setResponse] = useState(item.response ?? "");
@@ -84,6 +86,7 @@ function ItemRow({
   return (
     <div className="flex items-start justify-between gap-4 border-b border-ink/10 px-4 py-3 last:border-b-0">
       <div className="min-w-0 flex-1">
+        {reference && <div className="text-[11px] text-muted">{reference}</div>}
         <div className="text-[13px] font-medium">{item.text}</div>
         <div className="text-[11px] text-muted">
           {item.help}
@@ -117,8 +120,9 @@ function ItemRow({
 }
 
 export function OrgChecklistView() {
-  const { orgChecklist, confirmOrgItem } = useStore();
+  const { orgChecklist, orgEvents, confirmOrgItem } = useStore();
   const progress = orgProgress(orgChecklist);
+  const event = orgEvents.find((row) => row.id === orgChecklist.eventId);
 
   return (
     <>
@@ -189,6 +193,11 @@ export function OrgChecklistView() {
             <ItemRow
               key={item.id}
               item={item}
+              reference={
+                item.code
+                  ? `${event?.reference ? `${event.reference}-` : ""}${item.code}`
+                  : undefined
+              }
               onConfirm={(response) => confirmOrgItem(item.id, response)}
             />
           ))}
