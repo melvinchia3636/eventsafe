@@ -693,7 +693,98 @@ const SUBMITTED_CHECKLISTS: Record<string, OrgChecklist> = {
   },
 };
 
-const ORG_CHECKLISTS: OrgChecklist[] = [ORG_CHECKLIST, WATERFRONT_CHECKLIST];
+
+const KIDS_CHECKLIST: OrgChecklist = {
+  eventId: "org-4",
+  checklistName: "Standard Road Event",
+  version: "v1.0",
+  jur: "Northgate Council (AU)",
+  eventDate: "Sun 8 Nov 2026, 09:00 MYT",
+  sections: [
+    {
+      id: "kc1",
+      name: "Crowd & Route",
+      items: [
+        {
+          id: "k-c1",
+          type: "YES/NO",
+          response: "Yes",
+          text: "Crowd barriers placed at all choke points",
+          help: "Start and finish chutes",
+          weight: 8,
+          state: "verified",
+          confirmedBy: "D. Ong · 4 Nov 10:10",
+          verifiedBy: "A. Rahman · 5 Nov 09:20",
+        },
+        {
+          id: "k-c2",
+          type: "YES/NO",
+          response: "Yes",
+          text: "Route marshals briefed before the start",
+          help: "12 marshals across the 2 km course",
+          weight: 7,
+          state: "verified",
+          confirmedBy: "D. Ong · 4 Nov 10:15",
+          verifiedBy: "A. Rahman · 5 Nov 09:24",
+        },
+        {
+          id: "k-c3",
+          type: "FILE",
+          response: "kids-fun-run-permit.pdf",
+          text: "Road closure permit attached",
+          help: "Northgate Council permit",
+          weight: 9,
+          state: "verified",
+          confirmedBy: "D. Ong · 4 Nov 10:20",
+          verifiedBy: "A. Rahman · 5 Nov 09:30",
+        },
+      ],
+    },
+    {
+      id: "kc2",
+      name: "Medical",
+      items: [
+        {
+          id: "k-m1",
+          type: "NUMBER",
+          response: "2",
+          text: "First-aid staff on site",
+          help: "Start and finish",
+          weight: 6,
+          state: "verified",
+          confirmedBy: "D. Ong · 4 Nov 10:25",
+          verifiedBy: "A. Rahman · 5 Nov 09:35",
+        },
+        {
+          id: "k-m2",
+          type: "TEXT",
+          response: "Daniel Ong · +60 12-345 6789",
+          text: "Emergency contact for the event day",
+          help: "Name and mobile number",
+          weight: 4,
+          state: "verified",
+          confirmedBy: "D. Ong · 4 Nov 10:28",
+          verifiedBy: "A. Rahman · 5 Nov 09:38",
+        },
+      ],
+    },
+  ],
+  customRiskItems: [
+    {
+      id: "k-r1",
+      type: "YES/NO",
+      response: "Yes",
+      code: "CRC-1",
+      text: "Route reopens before school pickup traffic starts.",
+      state: "verified",
+      confirmedBy: "D. Ong · 4 Nov 10:30",
+      verifiedBy: "A. Rahman · 5 Nov 09:42",
+    },
+  ],
+};
+
+const ORG_CHECKLISTS: OrgChecklist[] = [ORG_CHECKLIST, WATERFRONT_CHECKLIST, KIDS_CHECKLIST];
+
 
 export const createSeed = (): SeedState => ({
   role: null,
