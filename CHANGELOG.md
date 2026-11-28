@@ -3,7 +3,9 @@
 All notable changes to this prototype are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-01
+
+Sprint 4 — Event Organizer workflow.
 
 ### Added
 
@@ -20,7 +22,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Organizer checklist confirmation flow for checklist and custom risk items, including progress and rejection states.
 - Composite checklist progress bar showing verified, confirmed, rejected and unconfirmed items.
 - Demo checklist includes every field type: yes/no, text, number, dropdown, file upload and map pin.
-- Checklist items render field-type inputs (checkbox, yes/no, number, text, dropdown, file, map pin); a response is required before an organizer can confirm.
+- Checklist items render field-type inputs (yes/no, number, text, dropdown, file, map pin); a response is required before an organizer can confirm.
 
 ### Changed
 
