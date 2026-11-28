@@ -82,9 +82,14 @@ export function ApplicationTracker({ event }: { event: OrgEvent }) {
       </ol>
 
       <Alert variant="info" className="mt-3">
-        {complete
-          ? "All steps complete · cleared for release."
-          : `Step ${current + 1} of 5 · we notify you in-app and by email at each step.`}
+        {complete ? (
+          "All steps complete · cleared for release."
+        ) : (
+          <>
+            <b>Step {current + 1} of 5:</b> we notify you in-app and by email at each
+            step.
+          </>
+        )}
       </Alert>
     </section>
   );
