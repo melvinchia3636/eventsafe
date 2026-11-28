@@ -55,6 +55,10 @@ export default function App() {
                 path="events/:eventId/checklist"
                 element={<EventDetailPage tab="checklist" />}
               />
+              <Route
+                path="events/:eventId/approval"
+                element={<EventDetailPage tab="approval" />}
+              />
               <Route path="submit" element={<MyEventsPage submitOpen />} />
             </>
           )}

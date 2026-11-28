@@ -215,6 +215,15 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                             Checklist
                           </Button>
                         )}
+                        {event.status === "cleared" && (
+                          <Button
+                            className="h-8 px-3 text-[12px]"
+                            onClick={() => navigate(`/events/${event.id}/approval`)}
+                          >
+                            <Icon icon="lucide:badge-check" className="h-3.5 w-3.5" />
+                            Certificate
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>

@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { ApplicationTracker } from "../../components/organizer/ApplicationTracker";
+import { ApprovalCertificate } from "../../components/organizer/ApprovalCertificate";
 import { OrgChecklistView } from "../../components/organizer/OrgChecklistView";
 import {
   BackLink,
@@ -15,7 +16,11 @@ import {
 import { ORG_STATUS_META, orgProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
 
-export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "checklist" }) {
+export function EventDetailPage({
+  tab = "overview",
+}: {
+  tab?: "overview" | "checklist" | "approval";
+}) {
   const { eventId } = useParams();
   const { orgEvents, orgChecklists, notify } = useStore();
   const navigate = useNavigate();
@@ -63,6 +68,18 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
         </span>
       ),
     },
+    ...(event.status === "cleared"
+      ? [
+          {
+            key: "approval",
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                <Icon icon="lucide:badge-check" className="h-3.5 w-3.5" /> Approval
+              </span>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -86,12 +103,30 @@ export function EventDetailPage({ tab = "overview" }: { tab?: "overview" | "chec
         items={tabs}
         active={tab}
         onChange={(key) =>
-          navigate(key === "checklist" ? `${base}/checklist` : base)
+          navigate(
+            key === "checklist"
+              ? `${base}/checklist`
+              : key === "approval"
+                ? `${base}/approval`
+                : base,
+          )
         }
         className="mt-4"
       />
 
-      {tab === "overview" ? (
+      {tab === "approval" ? (
+        <div className="mt-6">
+          {checklist && event.status === "cleared" ? (
+            <ApprovalCertificate event={event} checklist={checklist} />
+          ) : (
+            <EmptyState
+              icon={<Icon icon="lucide:badge-check" className="h-8 w-8" />}
+              title="Certificate not available"
+              body="The release certificate appears once the event is cleared."
+            />
+          )}
+        </div>
+      ) : tab === "overview" ? (
         <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="flex flex-col gap-5">
             <section className="border border-ink p-5">

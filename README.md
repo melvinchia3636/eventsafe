@@ -54,6 +54,7 @@ Event Organizer:
 
 - `/events/:eventId` — event overview: application, submitted documents, checklist summary and tracker
 - `/events/:eventId/checklist` — checklist tab: confirm checklist and custom risk items
+- `/events/:eventId/approval` — release certificate for cleared events
 - `/submit` — submit an event application (modal over the dashboard)
 
 Legacy `/cs/*`, `/org/*` and `/co/*` URLs redirect to their root equivalents.
