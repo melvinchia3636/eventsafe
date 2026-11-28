@@ -3,6 +3,14 @@
 All notable changes to this prototype are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Introduced a central role registry (`src/lib/roles.ts`) for role metadata, navigation, home paths and planned capabilities.
+- App shell, sidebar, redirects and document titles are now role-aware.
+- Content Specialist screens moved under `src/pages/content/`; Organizer and Compliance Officer workspaces are scaffolded inside the shared shell.
+
 ## [0.5.0] - 2026-12-01
 
 Sprint 3 — Queue and checklist workflows.

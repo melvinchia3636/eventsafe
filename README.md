@@ -34,7 +34,7 @@ The login page lists the demo accounts; clicking one fills the form. Any passwor
 | Event Organizer | daniel.ong@paceevents.com.my |
 | Compliance Officer | aisha.rahman@civicagov.com |
 
-Only the Content Specialist experience is implemented; Organizer and Compliance Officer accounts show an empty-state screen.
+Only the Content Specialist workflow is implemented end to end. Organizer and Compliance Officer accounts land in scaffolded role workspaces that describe their planned capabilities inside the same shell.
 
 ## Routes
 
@@ -43,8 +43,24 @@ Only the Content Specialist experience is implemented; Organizer and Compliance 
 - `/cs/checklists` — checklist list
 - `/cs/checklists/:name` — checklist builder
 - `/cs/checklists/:name/history` — version history
-- `/org`, `/co` — role empty states
+- `/org` — Event Organizer workspace (scaffold)
+- `/org/*` — Organizer sections (scaffold)
+- `/co` — Compliance Officer workspace (scaffold)
+- `/co/*` — Compliance sections (scaffold)
+
+## Role architecture
+
+All roles share one shell (`AppLayout`) and one role guard (`RoleGuard`). Role metadata — display name, base path, navigation items and planned capabilities — lives in `src/lib/roles.ts`, so a new role is added by extending `ROLES` and wiring its routes; the sidebar, redirects and placeholders pick it up automatically.
+
+Role-owned screens live in feature folders:
+
+```text
+src/pages/content/     # Content Specialist screens
+src/pages/RoleWorkspacePage.tsx  # shared scaffold for not-yet-built roles
+```
+
+`/cs` routes are the only fully implemented feature set today; `/org` and `/co` render the shared workspace scaffold for every sub-route.
 
 ## Notes
 
-Prototype data is seeded in `src/lib/data.ts` and persisted to `localStorage` under `eventsafe-v2`.
+Prototype data is seeded in `src/lib/data.ts` and persisted to `localStorage` under `eventsafe-v2`. Domain data is currently shaped around the Content Specialist flow; when Organizer and Compliance flows are implemented, their collections should be added to `SeedState` alongside the existing application and checklist data.

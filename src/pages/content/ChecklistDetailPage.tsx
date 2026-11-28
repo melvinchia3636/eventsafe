@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useStore } from "../lib/store";
-import { ItemEditorModal } from "../components/ItemEditorModal";
+import { useStore } from "../../lib/store";
+import { ItemEditorModal } from "../../components/ItemEditorModal";
 import {
   Alert,
   BackLink,
@@ -16,7 +16,7 @@ import {
   Tabs,
   TextInput,
   Tooltip,
-} from "../components/ui";
+} from "../../components/ui";
 
 const typeIcon = (type: string) =>
   FIELD_TYPES.find((field) => field.type === type)?.icon ?? "lucide:box";

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useStore } from "../lib/store";
-import { Alert, BackLink, Button, Chip, Count, Icon, Modal, TextInput } from "../components/ui";
+import { useStore } from "../../lib/store";
+import { Alert, BackLink, Button, Chip, Count, Icon, Modal, TextInput } from "../../components/ui";
 
 export function AppDetailPage() {
   const { id } = useParams();
