@@ -9,7 +9,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 - Event Organizer "My Events" dashboard with status, next actions and an application tracker.
 - Submit-event-application modal with validation, required event plan and supporting documents.
-- Organizer event details page with application tracker and checklist progress.
+- Organizer event details page with Overview and Checklist tabs, application tracker, submitted documents and checklist progress.
 - Organizer checklist confirmation flow for checklist and custom risk items, including progress and rejection states.
 
 ### Changed

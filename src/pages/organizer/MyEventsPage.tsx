@@ -107,7 +107,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
           label="Search events"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Name, reference, submitter or council…"
+          placeholder="Name, event ID, submitter or council…"
           fieldClassName="min-w-[260px] flex-1"
           className="h-10"
         />
@@ -133,7 +133,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
             <tr className="border-b border-ink bg-wash text-left">
               {[
                 "Event",
-                "Reference",
+                "Event ID",
                 "Date",
                 "Jurisdiction",
                 "Submitted by",
@@ -170,7 +170,11 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                         {event.name}
                       </Link>
                     </td>
-                    <td className="px-3 py-3">{event.appId}</td>
+                    <td className="px-3 py-3">
+                      <Chip tone="muted" className="font-mono tracking-tight">
+                        {event.appId}
+                      </Chip>
+                    </td>
                     <td className="px-3 py-3">{event.date}</td>
                     <td className="px-3 py-3">{event.jur}</td>
                     <td className="px-3 py-3">{event.submittedBy}</td>
@@ -198,7 +202,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                         {event.id === orgChecklist.eventId && (
                           <Button
                             className="h-8 px-3 text-[12px]"
-                            onClick={() => navigate(`/org/checklists/${event.id}`)}
+                            onClick={() => navigate(`/org/events/${event.id}/checklist`)}
                           >
                             <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" />
                             Checklist

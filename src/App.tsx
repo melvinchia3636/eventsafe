@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { AppLayout } from "./components/AppLayout";
 import { RoleGuard } from "./components/RoleGuard";
 import { roleHome } from "./lib/roles";
@@ -8,14 +8,18 @@ import { ChecklistDetailPage } from "./pages/content/ChecklistDetailPage";
 import { ChecklistsPage } from "./pages/content/ChecklistsPage";
 import { QueuePage } from "./pages/content/QueuePage";
 import { LoginPage } from "./pages/LoginPage";
-import { EventChecklistPage } from "./pages/organizer/EventChecklistPage";
 import { EventDetailPage } from "./pages/organizer/EventDetailPage";
 import { MyEventsPage } from "./pages/organizer/MyEventsPage";
 import { RoleWorkspacePage } from "./pages/RoleWorkspacePage";
 
 function OrgChecklistsRedirect() {
   const { orgChecklist } = useStore();
-  return <Navigate to={`/org/checklists/${orgChecklist.eventId}`} replace />;
+  return <Navigate to={`/org/events/${orgChecklist.eventId}/checklist`} replace />;
+}
+
+function EventChecklistRedirect() {
+  const { eventId } = useParams();
+  return <Navigate to={`/org/events/${eventId}/checklist`} replace />;
 }
 
 function Fallback() {
@@ -54,9 +58,13 @@ export default function App() {
       >
         <Route index element={<MyEventsPage />} />
         <Route path="events/:eventId" element={<EventDetailPage />} />
+        <Route
+          path="events/:eventId/checklist"
+          element={<EventDetailPage tab="checklist" />}
+        />
         <Route path="submit" element={<MyEventsPage submitOpen />} />
         <Route path="checklists" element={<OrgChecklistsRedirect />} />
-        <Route path="checklists/:eventId" element={<EventChecklistPage />} />
+        <Route path="checklists/:eventId" element={<EventChecklistRedirect />} />
         <Route path="*" element={<Navigate to="/org" replace />} />
       </Route>
 

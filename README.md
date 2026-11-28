@@ -44,10 +44,10 @@ The Content Specialist and Event Organizer workflows are implemented end to end.
 - `/cs/checklists/:name` — checklist builder
 - `/cs/checklists/:name/history` — version history
 - `/org` — Event Organizer "My Events" dashboard
-- `/org/events/:eventId` — event details, application tracker and checklist progress
+- `/org/events/:eventId` — event overview: application, submitted documents, checklist summary and tracker
+- `/org/events/:eventId/checklist` — checklist tab: confirm checklist and custom risk items
 - `/org/submit` — submit an event application (modal over the dashboard)
-- `/org/checklists` — redirects to the assigned event checklist
-- `/org/checklists/:eventId` — confirm checklist and custom risk items
+- `/org/checklists` — redirects to the assigned checklist tab
 - `/co` — Compliance Officer workspace (scaffold)
 - `/co/*` — Compliance sections (scaffold)
 

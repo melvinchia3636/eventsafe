@@ -94,6 +94,15 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
       date: formatEventDate(startsAt),
       jur: jurisdiction,
       submittedBy: USERS.org.name,
+      documents: [
+        ...(planFile
+          ? [{ name: planFile.name, meta: `Event plan · required · ${planFile.size}` }]
+          : []),
+        ...docs.map((doc) => ({
+          name: doc.name,
+          meta: `Supporting document · ${doc.size}`,
+        })),
+      ],
     });
     onSubmitted();
   };
