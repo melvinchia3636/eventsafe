@@ -1,0 +1,253 @@
+export type Role = "cs" | "org" | "co";
+
+export interface User {
+  email: string;
+  initials: string;
+  name: string;
+  role: string;
+  roleName: string;
+  company?: string;
+}
+
+export type AppStage = "new" | "assigning" | "awaiting" | "published";
+
+export interface AppRow {
+  id: string;
+  type: string;
+  name: string;
+  company: string;
+  jur: string;
+  submitted: string;
+  docs: number;
+  stage: AppStage;
+  wait: number;
+  assignee: string | null;
+  done?: string;
+}
+
+export interface DocRow {
+  name: string;
+  meta: string;
+}
+
+export interface Suggestion {
+  id: string;
+  name: string;
+  meta: string;
+  why: string;
+}
+
+export interface RiskItem {
+  id: string;
+  text: string;
+  weight: number;
+  reason: string;
+}
+
+export interface AppDetail {
+  by: string;
+  when: string;
+  details: [string, string][];
+  docs: DocRow[];
+  suggestions: Suggestion[];
+  choice: string;
+  crc: RiskItem[];
+}
+
+export interface Condition {
+  field: string;
+  op: string;
+  val: string;
+}
+
+export interface DraftItem {
+  id: string;
+  type: string;
+  text: string;
+  help: string;
+  req: boolean;
+  weight: number | null;
+  rule: string;
+  effect: string;
+  cond: Condition | null;
+}
+
+export interface BuilderSection {
+  id: string;
+  name: string;
+  items: DraftItem[];
+}
+
+export type BuilderStatus = "DRAFT" | "PENDING" | "APPROVED";
+
+export interface Builder {
+  name: string;
+  eventType: string;
+  jur: string;
+  version: string;
+  status: BuilderStatus;
+  selected: string | null;
+  sections: BuilderSection[];
+}
+
+export type VersionStatus =
+  | "Draft"
+  | "Effective"
+  | "Pending approval"
+  | "Rejected"
+  | "Superseded";
+
+export interface Version {
+  id: string;
+  name: string;
+  type: string;
+  jur: string;
+  ver: string;
+  status: VersionStatus;
+  decision: string;
+}
+
+export interface SeedState {
+  role: Role | null;
+  apps: AppRow[];
+  appDetail: AppDetail;
+  builder: Builder;
+  versions: Version[];
+  notifications: Record<Role, string[]>;
+}
+
+export const USERS: Record<Role, User> = {
+  cs: {
+    email: "priya.lim@civicagov.com",
+    initials: "PL",
+    name: "Priya Lim",
+    role: "CONTENT SPECIALIST",
+    roleName: "Content Specialist",
+  },
+  org: {
+    email: "daniel.ong@paceevents.com.my",
+    initials: "DO",
+    name: "Daniel Ong",
+    role: "EVENT ORGANIZER",
+    roleName: "Event Organizer",
+    company: "Pace Events Sdn Bhd",
+  },
+  co: {
+    email: "aisha.rahman@civicagov.com",
+    initials: "AR",
+    name: "Aisha Rahman",
+    role: "COMPLIANCE OFFICER",
+    roleName: "Compliance Officer",
+  },
+};
+
+const APPS: AppRow[] = [
+  { id: "APP-2041", type: "Street marathon", name: "Harbour City Night Run", company: "Pace Events Sdn Bhd", jur: "Harbour City Council (MY)", submitted: "Tue 3 Nov, 09:12", docs: 4, stage: "new", wait: 2, assignee: null },
+  { id: "APP-2042", type: "Night market", name: "Riverside Friday Market", company: "Kaur Markets Ltd", jur: "Riverside Shire (UK)", submitted: "Fri 6 Nov, 07:40", docs: 3, stage: "new", wait: 3, assignee: null },
+  { id: "APP-2043", type: "Festival", name: "Lantern Walk 2026", company: "Lantern Trust", jur: "Northgate Council (AU)", submitted: "Fri 6 Nov, 10:05", docs: 2, stage: "new", wait: 1, assignee: null },
+  { id: "APP-2031", type: "Festival", name: "Bayfront Music Festival", company: "Sound Co. Sdn Bhd", jur: "Harbour City Council (MY)", submitted: "Thu 5 Nov, 08:30", docs: 6, stage: "assigning", wait: 26, assignee: "PL" },
+  { id: "APP-2036", type: "Night market", name: "Old Town Night Market", company: "M. Hassan Events", jur: "Northgate Council (AU)", submitted: "Thu 5 Nov, 19:10", docs: 3, stage: "assigning", wait: 15, assignee: "JW" },
+  { id: "APP-2038", type: "Parade", name: "Community Day Parade", company: "Rotary Club", jur: "Riverside Shire (UK)", submitted: "Fri 6 Nov, 01:20", docs: 2, stage: "assigning", wait: 9, assignee: "PL" },
+  { id: "APP-2027", type: "Street marathon", name: "City Half Marathon", company: "RunWell Ltd", jur: "Northgate Council (AU)", submitted: "Thu 5 Nov, 13:00", docs: 5, stage: "awaiting", wait: 21, assignee: "AR" },
+  { id: "APP-2029", type: "Festival", name: "Spring Food Fair", company: "Eat Local", jur: "Riverside Shire (UK)", submitted: "Thu 5 Nov, 18:45", docs: 4, stage: "awaiting", wait: 16, assignee: "AR" },
+  { id: "APP-2019", type: "Night market", name: "Harbour Lights Market", company: "K. Lee Trading", jur: "Harbour City Council (MY)", submitted: "Wed 4 Nov, 10:00", docs: 3, stage: "published", wait: 15, assignee: "JW", done: "Done in 15h · v2.1" },
+  { id: "APP-2022", type: "Fun run", name: "Kids Fun Run", company: "Northgate School PTA", jur: "Northgate Council (AU)", submitted: "Wed 4 Nov, 14:30", docs: 2, stage: "published", wait: 20, assignee: "PL", done: "Done in 20h · v1.0" },
+];
+
+const DETAIL: AppDetail = {
+  by: "Daniel Ong",
+  when: "Tue 3 Nov 2026, 09:12 MYT",
+  details: [
+    ["Event type", "Street marathon (10 km)"],
+    ["Date and time", "Sat 14 Nov 2026, 18:00–23:00 MYT"],
+    ["Venue / route", "Waterfront loop, Harbour City"],
+    ["Expected attendance", "6,500 at peak"],
+    ["Jurisdiction", "Harbour City Council · Malaysia"],
+    ["Organizer notes", "Route crosses a live tram line at km 4; event ends after dark."],
+  ],
+  docs: [
+    { name: "event-plan-harbour-night-run.pdf", meta: "Event plan · required · 3.1 MB" },
+    { name: "route-map-10km.pdf", meta: "Site map / route · 1.8 MB" },
+    { name: "crowd-management-plan-v2.pdf", meta: "Supporting document · 2.4 MB" },
+    { name: "public-liability-insurance.pdf", meta: "Supporting document · 0.6 MB" },
+  ],
+  suggestions: [
+    { id: "sm-hc", name: "Street Marathon – Harbour City", meta: "v1.0 · EFFECTIVE · Harbour City Council", why: "Same event type and jurisdiction" },
+    { id: "sre", name: "Standard Road Event", meta: "v4.2 · EFFECTIVE · all councils", why: "Same event type, general version" },
+  ],
+  choice: "Street Marathon – Harbour City",
+  crc: [
+    { id: "CRC-1", text: "At least 12 extra crowd marshals between km 3 and km 5.", weight: 8, reason: "tram crossing at km 4" },
+    { id: "CRC-2", text: "Event must end and the route reopen by 23:00.", weight: 6, reason: "road closure limit" },
+    { id: "CRC-3", text: "Paramedic team at the finish line for the whole event.", weight: 9, reason: "crowd over 5,000" },
+  ],
+};
+
+const BUILDER: Builder = {
+  name: "Street Marathon – Harbour City",
+  eventType: "Street marathon",
+  jur: "Harbour City Council (MY)",
+  version: "v1.1",
+  status: "DRAFT",
+  selected: "i2",
+  sections: [
+    {
+      id: "s1",
+      name: "Crowd Density",
+      items: [
+        { id: "i1", type: "NUMBER", text: "Expected peak crowd at any one time", help: "", req: true, weight: 6, rule: "No", effect: "add full weight to risk score", cond: null },
+        { id: "i2", type: "YES/NO", text: "Crowd barriers placed at all choke points", help: "Includes the bridge at km 4 and the finish chute.", req: true, weight: 8, rule: "No", effect: "add full weight to risk score", cond: { field: "Expected attendance", op: "is more than", val: "5,000" } },
+        { id: "i3", type: "FILE", text: "Upload crowd management plan", help: "", req: true, weight: 7, rule: "No", effect: "add full weight to risk score", cond: null },
+        { id: "i4", type: "YES/NO", text: "Marshal briefing held before gates open", help: "At least 30 minutes before start.", req: true, weight: null, rule: "No", effect: "add full weight to risk score", cond: null },
+      ],
+    },
+    {
+      id: "s2",
+      name: "Fire Safety",
+      items: [
+        { id: "i5", type: "FILE", text: "Site map with extinguisher locations", help: "", req: true, weight: 7, rule: "No", effect: "add full weight to risk score", cond: null },
+        { id: "i6", type: "YES/NO", text: "Gas cylinders used by vendors", help: "", req: true, weight: null, rule: "Yes", effect: "add full weight to risk score", cond: null },
+        { id: "i7", type: "TEXT", text: "Name of on-site fire warden", help: "", req: false, weight: 3, rule: "No", effect: "add full weight to risk score", cond: null },
+      ],
+    },
+    {
+      id: "s3",
+      name: "Traffic Control",
+      items: [
+        { id: "i8", type: "FILE", text: "Road closure permit", help: "", req: true, weight: 9, rule: "No", effect: "add full weight to risk score", cond: null },
+        { id: "i9", type: "CHECKBOX", text: "Traffic management plan agreed with police", help: "", req: true, weight: 8, rule: "No", effect: "add full weight to risk score", cond: null },
+        { id: "i10", type: "MAP PIN", text: "Location of detour signage", help: "", req: false, weight: 2, rule: "No", effect: "add full weight to risk score", cond: null },
+      ],
+    },
+  ],
+};
+
+const VERSIONS: Version[] = [
+  { id: "v1", name: "Street Marathon – Harbour City", type: "Street marathon", jur: "Harbour City Council (MY)", ver: "v1.1", status: "Draft", decision: "—" },
+  { id: "v2", name: "Street Marathon – Harbour City", type: "Street marathon", jur: "Harbour City Council (MY)", ver: "v1.0", status: "Effective", decision: "Approved · A. Rahman · 3 Nov 14:30 MYT" },
+  { id: "v3", name: "Street Marathon – Harbour City", type: "Street marathon", jur: "Harbour City Council (MY)", ver: "v0.9", status: "Superseded", decision: "Approved · A. Rahman · 12 Oct" },
+  { id: "v4", name: "City Half Marathon", type: "Street marathon", jur: "Northgate Council (AU)", ver: "v1.0", status: "Pending approval", decision: "Submitted 5 Nov 13:40 MYT" },
+  { id: "v5", name: "Spring Food Fair", type: "Festival", jur: "Riverside Shire (UK)", ver: "v1.0", status: "Pending approval", decision: "Submitted 5 Nov 19:05 MYT" },
+  { id: "v6", name: "Night Market – Open Flame Vendors", type: "Night market", jur: "Riverside Shire (UK)", ver: "v2.2", status: "Rejected", decision: "Rejected · “Gas cylinder limit missing”" },
+  { id: "v7", name: "Night Market – Open Flame Vendors", type: "Night market", jur: "Riverside Shire (UK)", ver: "v2.1", status: "Effective", decision: "Approved · A. Rahman · 28 Sep" },
+  { id: "v8", name: "Standard Road Event", type: "Street marathon", jur: "All councils", ver: "v4.2", status: "Effective", decision: "Approved · S. Tan · 2 Oct" },
+  { id: "v9", name: "Outdoor Festival over 10,000", type: "Festival", jur: "All councils", ver: "v3.0", status: "Effective", decision: "Approved · S. Tan · 15 Sep" },
+  { id: "v10", name: "Riverside Street Festival", type: "Festival", jur: "Riverside Shire (UK)", ver: "v1.0", status: "Rejected", decision: "Rejected · “Missing fire safety plan”" },
+];
+
+export const createSeed = (): SeedState => ({
+  role: null,
+  apps: structuredClone(APPS),
+  appDetail: structuredClone(DETAIL),
+  builder: structuredClone(BUILDER),
+  versions: structuredClone(VERSIONS),
+  notifications: {
+    cs: [
+      "APP-2031 Bayfront Music Festival is over the 24h target",
+      "A. Rahman rejected “Night Market – Open Flame Vendors” v2.2",
+      "New application APP-2043 Lantern Walk 2026",
+    ],
+    org: [],
+    co: [],
+  },
+});
