@@ -4,12 +4,16 @@ import { useStore } from "../lib/store";
 import { Icon, cn } from "./ui";
 
 export function Sidebar() {
-  const { role, complianceReviews, orgChecklists } = useStore();
+  const { role, complianceReviews, checklistAssignments, orgChecklists } =
+    useStore();
   const { pathname } = useLocation();
   if (!role) return null;
 
   const queueCount =
     complianceReviews.filter((review) => review.status === "pending").length +
+    checklistAssignments.filter(
+      (assignment) => assignment.status === "pending",
+    ).length +
     orgChecklists.reduce(
       (total, checklist) =>
         total +

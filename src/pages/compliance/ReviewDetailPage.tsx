@@ -5,7 +5,6 @@ import {
   BackLink,
   Button,
   Chip,
-  Count,
   EmptyState,
   Icon,
   Modal,
@@ -37,9 +36,10 @@ export function ReviewDetailPage() {
   }
 
   const pending = review.status === "pending";
-  const totalItems =
-    review.sections.reduce((total, section) => total + section.items.length, 0) +
-    review.customItems.length;
+  const totalItems = review.sections.reduce(
+    (total, section) => total + section.items.length,
+    0,
+  );
 
   return (
     <div>
@@ -59,7 +59,8 @@ export function ReviewDetailPage() {
             {review.name}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {review.version} · {review.jur} · {review.submittedBy}
+            {review.version} · {review.jur} · {review.submittedBy} ·{" "}
+            {review.sections.length} sections · {totalItems} items
           </p>
         </div>
         <Chip
@@ -92,12 +93,6 @@ export function ReviewDetailPage() {
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-5">
           <section className="border border-ink">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-wash px-4 py-3">
-              <h2 className="text-[16px] font-semibold">Proposed checklist</h2>
-              <span className="text-[11px] text-muted">
-                {review.sections.length} sections · {totalItems} items
-              </span>
-            </div>
             {review.sections.map((section) => (
               <section key={section.id} className="border-b border-ink last:border-b-0">
                 <header className="flex items-center justify-between gap-2 bg-wash/60 px-4 py-2">
@@ -142,44 +137,6 @@ export function ReviewDetailPage() {
                 ))}
               </section>
             ))}
-          </section>
-
-          <section className="border border-ink">
-            <div className="flex items-center gap-2 border-b border-ink bg-wash px-4 py-3">
-              <h2 className="flex items-center gap-1 text-[16px] font-semibold">
-                <Icon icon="lucide:shield-alert" className="h-4 w-4" />
-                Custom risk items
-                <Count value={review.customItems.length} />
-              </h2>
-            </div>
-            {review.customItems.length === 0 ? (
-              <p className="px-4 py-3 text-sm text-muted">
-                No custom risk items for this version.
-              </p>
-            ) : (
-              review.customItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="border-b border-ink/10 px-4 py-3 last:border-b-0"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Chip tone="warning" className="text-[10px]">
-                      {item.code ?? item.id}
-                    </Chip>
-                    <FieldTypeChip type={item.type} />
-                    <span className="text-[11px] text-muted">
-                      weight {item.weight ?? "—"}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-[13px] font-medium">{item.text}</div>
-                  {item.reason ? (
-                    <div className="text-[11px] text-muted">
-                      Reason: {item.reason}
-                    </div>
-                  ) : null}
-                </div>
-              ))
-            )}
           </section>
         </div>
 

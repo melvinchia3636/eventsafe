@@ -215,6 +215,22 @@ export interface ComplianceReview {
   status: ReviewStatus;
   decision?: string;
   sections: ReviewSection[];
+}
+
+export interface ChecklistAssignment {
+  id: string;
+  appId: string;
+  eventName: string;
+  company: string;
+  eventDate?: string;
+  jur: string;
+  checklistName: string;
+  checklistVersion: string;
+  submittedBy: string;
+  submittedAt: string;
+  waitingHours: number;
+  status: ReviewStatus;
+  decision?: string;
   customItems: ReviewItem[];
 }
 
@@ -240,6 +256,7 @@ export interface SeedState {
   eventAuditLogs: Record<string, AuditEntry[]>;
   checklistAuditLogs: Record<string, AuditEntry[]>;
   complianceReviews: ComplianceReview[];
+  checklistAssignments: ChecklistAssignment[];
   auditAlerts: AuditAlert[];
   notifications: Record<Role, string[]>;
 }
@@ -1411,8 +1428,8 @@ const COMPLIANCE_REVIEWS: ComplianceReview[] = [
     jur: "Northgate Council (AU)",
     version: "v1.0",
     scope: "City Half Marathon",
-    summary: "New checklist + 2 custom risk items",
-    changedItems: 7,
+    summary: "New checklist",
+    changedItems: 5,
     submittedBy: "Priya Lim",
     submittedAt: "5 Nov 2026, 13:40 MYT",
     waitingHours: 21,
@@ -1468,24 +1485,6 @@ const COMPLIANCE_REVIEWS: ComplianceReview[] = [
         ],
       },
     ],
-    customItems: [
-      {
-        id: "chr-crc-1",
-        type: "YES/NO",
-        code: "CRC-1",
-        text: "Extra marshals stationed at the river bridge turn.",
-        weight: 8,
-        reason: "tight turn on the 10 km course",
-      },
-      {
-        id: "chr-crc-2",
-        type: "YES/NO",
-        code: "CRC-2",
-        text: "Ambulance access via the north gate kept clear at all times.",
-        weight: 7,
-        reason: "single access road",
-      },
-    ],
   },
   {
     id: "cr-2",
@@ -1494,8 +1493,8 @@ const COMPLIANCE_REVIEWS: ComplianceReview[] = [
     jur: "Riverside Shire (UK)",
     version: "v1.0",
     scope: "Spring Food Fair",
-    summary: "New checklist + 1 custom risk item",
-    changedItems: 6,
+    summary: "New checklist",
+    changedItems: 5,
     submittedBy: "J. Wong",
     submittedAt: "5 Nov 2026, 19:05 MYT",
     waitingHours: 16,
@@ -1551,16 +1550,6 @@ const COMPLIANCE_REVIEWS: ComplianceReview[] = [
         ],
       },
     ],
-    customItems: [
-      {
-        id: "sff-crc-1",
-        type: "YES/NO",
-        code: "CRC-1",
-        text: "Open-flame cooking only in the designated zone.",
-        weight: 8,
-        reason: "covered market stalls",
-      },
-    ],
   },
   {
     id: "cr-3",
@@ -1587,14 +1576,65 @@ const COMPLIANCE_REVIEWS: ComplianceReview[] = [
         req: item.req,
       })),
     })),
-    customItems: DETAIL.crc.map((item) => ({
-      id: item.id,
-      type: "YES/NO",
-      code: item.id,
-      text: item.text,
-      weight: item.weight,
-      reason: item.reason,
-    })),
+  },
+];
+
+const CHECKLIST_ASSIGNMENTS: ChecklistAssignment[] = [
+  {
+    id: "asg-1",
+    appId: "EVT-2026-0027",
+    eventName: "City Half Marathon",
+    company: "RunWell Ltd",
+    eventDate: "Sat 21 Nov 2026",
+    jur: "Northgate Council (AU)",
+    checklistName: "Standard Road Event",
+    checklistVersion: "v4.2",
+    submittedBy: "Priya Lim",
+    submittedAt: "5 Nov 2026, 13:40 MYT",
+    waitingHours: 21,
+    status: "pending",
+    customItems: [
+      {
+        id: "asg-1-crc-1",
+        type: "YES/NO",
+        code: "CRC-1",
+        text: "Extra marshals stationed at the river bridge turn.",
+        weight: 8,
+        reason: "tight turn on the 10 km course",
+      },
+      {
+        id: "asg-1-crc-2",
+        type: "YES/NO",
+        code: "CRC-2",
+        text: "Ambulance access via the north gate kept clear at all times.",
+        weight: 7,
+        reason: "single access road",
+      },
+    ],
+  },
+  {
+    id: "asg-2",
+    appId: "EVT-2026-0029",
+    eventName: "Spring Food Fair",
+    company: "Eat Local",
+    eventDate: "Sun 22 Nov 2026",
+    jur: "Riverside Shire (UK)",
+    checklistName: "Outdoor Festival over 10,000",
+    checklistVersion: "v3.0",
+    submittedBy: "J. Wong",
+    submittedAt: "5 Nov 2026, 19:05 MYT",
+    waitingHours: 16,
+    status: "pending",
+    customItems: [
+      {
+        id: "asg-2-crc-1",
+        type: "YES/NO",
+        code: "CRC-1",
+        text: "Open-flame cooking only in the designated zone.",
+        weight: 8,
+        reason: "covered market stalls",
+      },
+    ],
   },
 ];
 
@@ -1612,6 +1652,7 @@ export const createSeed = (): SeedState => ({
   eventAuditLogs: buildEventAuditLogs(),
   checklistAuditLogs: buildChecklistAuditLogs(),
   complianceReviews: structuredClone(COMPLIANCE_REVIEWS),
+  checklistAssignments: structuredClone(CHECKLIST_ASSIGNMENTS),
   auditAlerts: structuredClone(AUDIT_ALERTS),
   notifications: {
     cs: [

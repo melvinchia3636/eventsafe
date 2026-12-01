@@ -92,6 +92,7 @@ export const ROLES: Record<Role, RoleConfig> = {
         match: (pathname) =>
           pathname === "/" ||
           pathname.startsWith("/review") ||
+          pathname.startsWith("/assignment") ||
           pathname.startsWith("/verify"),
       },
       {
