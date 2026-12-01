@@ -1,0 +1,58 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam dpi 320
+skinparam defaultFontName "DM Sans"
+skinparam ArrowColor #607D8B
+skinparam ArrowThickness 1.5
+skinparam nodesep 30
+skinparam ranksep 40
+
+rectangle "**Client Devices**\n<size:12><color:#4B5563>EventSafe user roles</color></size>" as Client #E3F2FD;line:1565C0;text:0D47A1
+cloud "**Cloudflare Global Network**\n<size:12><color:#4B5563>DNS, CDN, WAF, DDoS, TLS</color></size>" as Edge #FFF3E0;line:F48120;text:7A3E00
+rectangle "**Web Frontend**\n<size:12><color:#4B5563>Cloudflare Pages</color></size>" as Web #E0F2F1;line:00897B;text:004D40
+
+package "Cloudflare Workers (Application)" as Workers #FFFDF7;line:F48120 {
+  rectangle "**Identity and Access Control**\n<size:12><color:#4B5563>RBAC, tenant isolation, sessions</color></size>" as Auth #FFF8E1;line:F48120;text:6D4C00
+  rectangle "**Content Authoring and Versioning**\n<size:12><color:#4B5563>Drafting, validation, versions</color></size>" as Author #FFF8E1;line:F48120;text:6D4C00
+  rectangle "**Content Approval**\n<size:12><color:#4B5563>Review queue, approval status</color></size>" as ContentApprove #FFF8E1;line:F48120;text:6D4C00
+  rectangle "**Dual Approval Engine**\n<size:12><color:#4B5563>Organizer + compliance signatures</color></size>" as Approve #FFF8E1;line:F48120;text:6D4C00
+  rectangle "**Audit Service**\n<size:12><color:#4B5563>Append-only event capture</color></size>" as Audit #FFF8E1;line:F48120;text:6D4C00
+  rectangle "**Audit Export and Integrity**\n<size:12><color:#4B5563>PDF/CSV export, tamper checks</color></size>" as Export #FFF8E1;line:F48120;text:6D4C00
+}
+
+package "Cache and Queue Services" as Cache #FFF7FA;line:C2185B {
+  database "**Session and Config Cache**\n<size:12><color:#4B5563>Cloudflare KV</color></size>" as KV #FCE4EC;line:C2185B;text:880E4F
+  queue "**Async Audit Events**\n<size:12><color:#4B5563>Cloudflare Queues</color></size>" as Queue #FCE4EC;line:C2185B;text:880E4F
+}
+
+package "Cloudflare D1 Databases" as D1 #F7FCF4;line:2E7D32 {
+  database "**Content and Version Repository**\n<size:12><color:#4B5563>Cloudflare D1, SQLite</color></size>" as Content #E8F5E9;line:2E7D32;text:1B5E20
+  database "**Append-only Audit Store**\n<size:12><color:#4B5563>Cloudflare D1, SQLite</color></size>" as AuditDB #E8F5E9;line:2E7D32;text:1B5E20
+}
+
+package "Cloudflare R2 Object Storage" as Object #F2FCFD;line:00838F {
+  database "**Documents and Reports**\n<size:12><color:#4B5563>Cloudflare R2 bucket</color></size>" as R2 #E0F7FA;line:00838F;text:006064
+}
+
+package "Cloudflare R2 Backup Storage" as Backup #F7F9FA;line:455A64 {
+  database "**Encrypted Backups**\n<size:12><color:#4B5563>R2 Infrequent Access</color></size>" as R2IA #ECEFF1;line:455A64;text:263238
+}
+
+Client -down-> Edge
+Edge -down-> Web
+Web -down-> Auth
+Auth -right-> Author
+Auth -down-> ContentApprove
+ContentApprove -right-> Approve
+Author -down-> Audit
+ContentApprove -down-> Audit
+Approve -down-> Audit
+Audit -right-> Export
+Author -down-> Content
+Audit -down-> AuditDB
+Audit -down-> Queue
+Export -right-> R2
+R2 -down-> R2IA
+@enduml

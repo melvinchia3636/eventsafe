@@ -1,0 +1,45 @@
+usecase-beta
+direction LR
+actor CS("Content Specialist")
+actor CO("Compliance Officer")
+actor EO("Event Organizer")
+
+systemBoundary SYS["EventSafe Custom Checklist Management"]
+  UC1("Create/Edit Checklist")
+  UC2("Configure Dynamic Checklist Schema")
+  UC3("Publish and Version Management")
+  UC4("Track Event Applications")
+  UC5("View Applicable Checklist")
+  UC6("Confirm Checklist Items")
+  UC7("Review Pending Checklist Items")
+  UC8("Record Compliance Signature and Release")
+  UC9("Reject and Resubmit")
+  UC10("View and Record Audit Log")
+  UC11("Export Audit Report")
+  UC12("Integrity Check")
+  UC13("Review and Approve Checklist")
+  UC14("Recommend Matching Checklists")
+  UC15("Submit Event Application")
+end
+
+CS -- UC1
+CS -- UC2
+CS -- UC3
+CS -- UC4
+EO -- UC5
+EO -- UC6
+CS -- UC14
+EO -- UC15
+CO -- UC7
+CO -- UC8
+CO -- UC9
+CO -- UC10
+CO -- UC11
+CO -- UC12
+CO -- UC13
+
+UC6 ..> : include UC10
+UC8 ..> : include UC10
+UC11 ..> : include UC10
+UC12 ..> : include UC10
+UC13 ..> : include UC10
