@@ -38,6 +38,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Section reordering now shows the same horizontal insertion line used by item drops.
 - Removed the focus outline and ring from the builder danger-ghost delete control.
 - Checklist item rows no longer show a focus outline, ring or selected border.
+- Editing the checklist name no longer drops the builder into the read-only empty state; the builder route now uses a stable name.
+- Removed the version/status chip beside the checklist title.
 - Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
 - Dashboard number cards no longer use square brackets.

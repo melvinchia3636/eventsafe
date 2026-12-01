@@ -40,11 +40,12 @@ export function ChecklistDetailPage({
   const { name = "" } = useParams();
   const navigate = useNavigate();
   const { builder, versionsFor, checklistAuditLogs } = useStore();
-  const isMain = decodeURIComponent(name) === builder.name;
-  const versions = versionsFor(decodeURIComponent(name));
+  const decodedName = decodeURIComponent(name);
+  const isMain = decodedName === builder.routeName;
+  const versions = versionsFor(decodedName);
   const activeVersion = versions.find((version) => version.ver === builder.version) ?? versions[0];
   const items = builder.sections.flatMap((section) => section.items);
-  const base = `/checklists/${encodeURIComponent(decodeURIComponent(name))}`;
+  const base = `/checklists/${encodeURIComponent(decodedName)}`;
 
   const tabs = [
     { key: "builder", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:hammer" className="h-3.5 w-3.5" /> Builder</span> },
@@ -59,11 +60,8 @@ export function ChecklistDetailPage({
       </BackLink>
       <div className="flex flex-wrap items-start gap-3">
         <h1 className="text-[30px] font-semibold leading-tight">
-          {decodeURIComponent(name)}
+          {isMain ? builder.name : decodedName}
         </h1>
-        <Chip dashed className="mt-1 px-2.5 py-1">
-          {isMain ? `${builder.version} · ${builder.status}` : activeVersion?.status ?? "—"}
-        </Chip>
       </div>
       <p className="mt-1 text-[12px] text-muted">
         Checklist {isMain ? builder.version : activeVersion?.ver ?? "—"} ·{" "}
@@ -88,7 +86,7 @@ export function ChecklistDetailPage({
 
       <div className="mt-5">
         {tab === "audit" ? (
-          <AuditLog entries={checklistAuditLogs[decodeURIComponent(name)] ?? []} />
+          <AuditLog entries={checklistAuditLogs[decodedName] ?? []} />
         ) : !isMain ? (
           <EmptyState
             title={tab === "history" ? "No editor for this checklist" : "This checklist is read-only in this prototype"}
@@ -101,7 +99,7 @@ export function ChecklistDetailPage({
               <Button
                 variant="primary"
                 className="h-11"
-                onClick={() => navigate(`/checklists/${encodeURIComponent(builder.name)}`)}
+                onClick={() => navigate(`/checklists/${encodeURIComponent(builder.routeName)}`)}
               >
                 <Icon icon="lucide:arrow-right" className="h-4 w-4" />
                 Open Street Marathon – Harbour City
@@ -109,7 +107,7 @@ export function ChecklistDetailPage({
             }
           />
         ) : tab === "history" ? (
-          <HistoryView checklistName={builder.name} />
+          <HistoryView checklistName={decodedName} />
         ) : (
           <BuilderView />
         )}
