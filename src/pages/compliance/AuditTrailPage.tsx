@@ -8,7 +8,6 @@ import {
   EmptyState,
   EventIdBadge,
   Icon,
-  StatCard,
   TextInput,
 } from "../../components/ui";
 import type { AuditEntry, OrgEvent } from "../../lib/data";
@@ -88,11 +87,12 @@ export function AuditTrailPage() {
         </p>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard label="Audit entries" value={totalEntries} size="md" />
-        <StatCard label="Trails covered" value={groups.length} size="md" />
-        <StatCard label="Open integrity alerts" value={openAlerts.length} size="md" />
-      </div>
+      {openAlerts.length === 0 ? (
+        <Alert variant="success" className="mt-4" title="All audit chains intact">
+          {groups.length} trails and {totalEntries} entries verified. No integrity alerts
+          are open.
+        </Alert>
+      ) : null}
 
       {openAlerts.map((alert) => (
         <Alert
