@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ChecklistItemType } from "../../components/checklist/ChecklistItemType";
+import { FieldTypeChip } from "../../components/checklist/FieldTypeChip";
 import {
   BackLink,
   Button,
@@ -129,7 +129,7 @@ export function ReviewDetailPage() {
                         <div className="text-[11px] text-muted">{item.help}</div>
                       ) : null}
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted">
-                        <ChecklistItemType type={item.type} />
+                        <FieldTypeChip type={item.type} />
                       </div>
                     </div>
                     <div className="shrink-0 text-right text-[11px] text-muted">
@@ -166,7 +166,7 @@ export function ReviewDetailPage() {
                     <Chip tone="warning" className="text-[10px]">
                       {item.code ?? item.id}
                     </Chip>
-                    <ChecklistItemType type={item.type} />
+                    <FieldTypeChip type={item.type} />
                     <span className="text-[11px] text-muted">
                       weight {item.weight ?? "—"}
                     </span>

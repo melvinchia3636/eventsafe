@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ChecklistItemType } from "../../components/checklist/ChecklistItemType";
+import { FieldTypeChip } from "../../components/checklist/FieldTypeChip";
 import {
   BackLink,
   Button,
@@ -105,7 +105,7 @@ export function VerifyItemPage() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h2 className="text-[16px] font-semibold">Organizer response</h2>
               <div className="flex flex-wrap items-center gap-2">
-                <ChecklistItemType type={item.type} />
+                <FieldTypeChip type={item.type} />
                 {item.weight ? (
                   <span className="text-[11px] text-muted">
                     weight {item.weight}/10

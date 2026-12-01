@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { OrgItemField } from "./OrgItemField";
+import { FieldTypeChip } from "../checklist/FieldTypeChip";
 import { Button, ChecklistProgressBar, Count, Icon } from "../ui";
 import type { OrgChecklist, OrgChecklistItem } from "../../lib/data";
-import { FIELD_TYPE_LABEL, orgProgress, sectionProgress } from "../../lib/org";
+import { orgProgress, sectionProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
 
 function ItemStatus({
@@ -97,17 +98,17 @@ function ItemRow({
       <div className="min-w-0 flex-1">
         {reference && <div className="text-[11px] text-muted">{reference}</div>}
         <div className="text-[13px] font-medium">{item.text}</div>
-        <div className="text-[11px] text-muted">
-          {item.help}
-          {item.help && item.weight ? " · " : ""}
-          {item.weight ? `weight ${item.weight}/10` : ""}
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted">
+          <FieldTypeChip type={item.type} />
+          <span>
+            {item.help}
+            {item.help && item.weight ? " · " : ""}
+            {item.weight ? `weight ${item.weight}/10` : ""}
+          </span>
         </div>
 
         {(item.state === "not-confirmed" || item.state === "rejected") && (
           <div className="mt-2">
-            <div className="mb-1 text-[10px] font-medium uppercase tracking-wide text-muted">
-              {FIELD_TYPE_LABEL[item.type] ?? item.type}
-            </div>
             <OrgItemField item={item} value={response} onChange={setResponse} />
           </div>
         )}

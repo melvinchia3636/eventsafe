@@ -7,6 +7,6 @@ export const FIELD_TYPES: { label: string; type: string; icon: string }[] = [
   { label: "Map pin (custom)", type: "MAP PIN", icon: "lucide:map-pin" },
 ];
 
-export function checklistItemTypeMeta(type: string) {
+export function fieldTypeMeta(type: string) {
   return FIELD_TYPES.find((field) => field.type === type);
 }

@@ -1,7 +1,7 @@
-import { checklistItemTypeMeta } from "../../lib/itemTypes";
+import { fieldTypeMeta } from "../../lib/itemTypes";
 import { Chip, Icon, cn } from "../ui";
 
-export function ChecklistItemType({
+export function FieldTypeChip({
   type,
   className,
   showLabel = true,
@@ -10,7 +10,7 @@ export function ChecklistItemType({
   className?: string;
   showLabel?: boolean;
 }) {
-  const meta = checklistItemTypeMeta(type);
+  const meta = fieldTypeMeta(type);
   return (
     <Chip className={cn("text-[10px]", className)}>
       <Icon icon={meta?.icon ?? "lucide:box"} className="h-3 w-3" />

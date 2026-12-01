@@ -4,7 +4,7 @@ import { useStore } from "../../lib/store";
 import { usePagination } from "../../lib/usePagination";
 import { AuditLog } from "../../components/AuditLog";
 import { ItemEditorModal } from "../../components/ItemEditorModal";
-import { ChecklistItemType } from "../../components/checklist/ChecklistItemType";
+import { FieldTypeChip } from "../../components/checklist/FieldTypeChip";
 import { FIELD_TYPES } from "../../lib/itemTypes";
 import {
   Alert,
@@ -386,7 +386,7 @@ function BuilderView() {
                         } ${dragOver === item.id ? "border-t-2 border-t-ink bg-wash" : ""}`}
                       >
                         <Icon icon="lucide:grip-vertical" className="h-4 w-4 cursor-grab text-muted" />
-                        <ChecklistItemType type={item.type} />
+                        <FieldTypeChip type={item.type} />
                         <span className="min-w-0 flex-1 text-sm">
                           {item.text || <span className="text-faint">Untitled item</span>}
                           {item.req && <span className="text-danger" aria-hidden="true"> *</span>}
