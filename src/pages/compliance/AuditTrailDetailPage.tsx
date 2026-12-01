@@ -107,9 +107,6 @@ export function AuditTrailDetailPage({
                     Checklist
                   </Chip>
                 )}
-                <Chip tone="muted">
-                  {kind === "event" ? "Event trail" : "Checklist trail"}
-                </Chip>
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <h1 className="text-[30px] font-semibold leading-tight">
