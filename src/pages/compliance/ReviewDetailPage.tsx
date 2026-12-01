@@ -107,28 +107,24 @@ export function ReviewDetailPage() {
                     key={item.id}
                     className="flex items-start justify-between gap-4 border-b border-ink/10 px-3 py-3 last:border-b-0"
                   >
-                    <div className="flex min-w-0 flex-1 items-start gap-2">
-                      <div className="shrink-0 pt-0.5">
-                        <FieldTypeChip type={item.type} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[13px] font-medium">
-                          {item.text}
-                          {item.req ? (
-                            <span
-                              className="text-danger"
-                              aria-label="Required"
-                              title="Required"
-                            >
-                              {" "}
-                              *
-                            </span>
-                          ) : null}
-                        </div>
-                        {item.help ? (
-                          <div className="text-[11px] text-muted">{item.help}</div>
+                    <div className="min-w-0 flex-1">
+                      <FieldTypeChip type={item.type} />
+                      <div className="mt-1 text-[13px] font-medium">
+                        {item.text}
+                        {item.req ? (
+                          <span
+                            className="text-danger"
+                            aria-label="Required"
+                            title="Required"
+                          >
+                            {" "}
+                            *
+                          </span>
                         ) : null}
                       </div>
+                      {item.help ? (
+                        <div className="text-[11px] text-muted">{item.help}</div>
+                      ) : null}
                     </div>
                     <div className="shrink-0 text-right text-[11px] text-muted">
                       Weight
