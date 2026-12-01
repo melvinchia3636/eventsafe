@@ -319,7 +319,7 @@ function BuilderView() {
                     disabled={locked}
                     onClick={() => setDeletingSection(section.id)}
                     aria-label={`Delete section ${section.name}`}
-                    className="h-7 w-7 px-0"
+                    className="h-7 w-7 shrink-0 gap-0 px-0!"
                   >
                     <Icon icon="lucide:trash-2" className="h-4 w-4" />
                   </Button>
