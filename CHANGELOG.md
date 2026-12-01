@@ -5,6 +5,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-01
+
+Sprint 5 — Compliance Officer workflow.
+
 ### Added
 
 - Compliance Officer workflow: Review Queues dashboard with checklist-template, event-checklist and event-item tabs.
@@ -21,10 +25,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Audit log tabs for organizer events and checklist details, grouped by event and checklist, with live entries for submissions and confirmations.
 - Every checklist version has a full lifecycle audit trail: created, edited, submitted, reviewed, approved/published, rejected or superseded.
 - Audit logs are ordered newest-first and presented as a tamper-evident hash chain with per-entry hashes and an integrity check.
-- Removed the redundant “What happens next” checklist footer; the actionable clearance status now sits above the checklist items.
 
 ### Changed
 
+- Removed the redundant “What happens next” checklist footer; the actionable clearance status now sits above the checklist items.
 - Review Queues presents checklist versions and event items as tabs rather than stacked sections.
 - The checklist publication warning is now a dismissible alert on the Checklist versions tab.
 - Required checklist items in version review use a red asterisk instead of a “Required” label.
