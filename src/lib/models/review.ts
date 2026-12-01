@@ -319,7 +319,7 @@ export class ChecklistReview {
         notifications: {
           ...state.notifications,
           CONTENT_SPECIALIST: [
-            `${APPROVER} rejected “${review.name}” ${review.version} — revise required`,
+            `${APPROVER} rejected “${review.name}” ${review.version} — ${reason}`,
             ...state.notifications.CONTENT_SPECIALIST,
           ],
         },
