@@ -8,7 +8,11 @@ import { QueuePage } from "./pages/content/QueuePage";
 import { LoginPage } from "./pages/LoginPage";
 import { EventDetailPage } from "./pages/organizer/EventDetailPage";
 import { MyEventsPage } from "./pages/organizer/MyEventsPage";
-import { RoleWorkspacePage } from "./pages/RoleWorkspacePage";
+import { AuditReportsPage } from "./pages/compliance/AuditReportsPage";
+import { AuditTrailPage } from "./pages/compliance/AuditTrailPage";
+import { ReviewDetailPage } from "./pages/compliance/ReviewDetailPage";
+import { ReviewQueuesPage } from "./pages/compliance/ReviewQueuesPage";
+import { VerifyItemPage } from "./pages/compliance/VerifyItemPage";
 
 function Fallback() {
   const { role } = useStore();
@@ -73,8 +77,14 @@ export default function App() {
 
           {role === "co" && (
             <>
-              <Route index element={<RoleWorkspacePage role="co" />} />
-              <Route path="*" element={<RoleWorkspacePage role="co" />} />
+              <Route index element={<ReviewQueuesPage />} />
+              <Route path="review/:reviewId" element={<ReviewDetailPage />} />
+              <Route
+                path="verify/:eventId/:itemId"
+                element={<VerifyItemPage />}
+              />
+              <Route path="audit" element={<AuditTrailPage />} />
+              <Route path="audit/reports" element={<AuditReportsPage />} />
             </>
           )}
         </Route>

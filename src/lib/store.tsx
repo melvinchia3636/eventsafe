@@ -16,6 +16,7 @@ import {
   type AppRow,
   type Builder,
   type AuditEntry,
+  type ComplianceReview,
   type DocRow,
   type DraftItem,
   type OrgChecklist,
@@ -53,6 +54,11 @@ interface StoreValue extends SeedState {
   assignApp: (id: string) => void;
   setChoice: (choice: string) => void;
   confirmOrgItem: (id: string, response: string) => void;
+  approveReview: (id: string) => void;
+  rejectReview: (id: string, reason: string) => void;
+  verifyOrgItem: (eventId: string, itemId: string) => void;
+  rejectOrgItem: (eventId: string, itemId: string, reason: string) => void;
+  resolveAuditAlert: (id: string) => void;
   submitOrgApplication: (input: {
     name: string;
     description: string;
@@ -77,6 +83,36 @@ interface StoreValue extends SeedState {
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
+
+function allChecklistItems(checklist: OrgChecklist) {
+  return [
+    ...checklist.sections.flatMap((section) => section.items),
+    ...checklist.customRiskItems,
+  ];
+}
+
+function patchChecklistItem(
+  checklist: OrgChecklist,
+  itemId: string,
+  patch: Partial<OrgChecklistItem>,
+): OrgChecklist {
+  return {
+    ...checklist,
+    sections: checklist.sections.map((section) => ({
+      ...section,
+      items: section.items.map((item) =>
+        item.id === itemId ? { ...item, ...patch } : item,
+      ),
+    })),
+    customRiskItems: checklist.customRiskItems.map((item) =>
+      item.id === itemId ? { ...item, ...patch } : item,
+    ),
+  };
+}
+
+function certificateIdFor(reference: string) {
+  return reference.replace(/^EVT-/, "CERT-");
+}
 
 function loadState(): SeedState {
   try {
@@ -178,6 +214,30 @@ function loadState(): SeedState {
           seed.checklistAuditLogs,
           parsed.checklistAuditLogs ?? {},
         );
+        if (!parsed.complianceReviews) {
+          parsed.complianceReviews = seed.complianceReviews;
+        } else {
+          const knownReviews = new Set(
+            parsed.complianceReviews.map((review) => review.id),
+          );
+          parsed.complianceReviews = [
+            ...parsed.complianceReviews,
+            ...seed.complianceReviews.filter(
+              (review) => !knownReviews.has(review.id),
+            ),
+          ];
+        }
+        if (!parsed.auditAlerts) {
+          parsed.auditAlerts = seed.auditAlerts;
+        } else {
+          const knownAlerts = new Set(
+            parsed.auditAlerts.map((alert) => alert.id),
+          );
+          parsed.auditAlerts = [
+            ...parsed.auditAlerts,
+            ...seed.auditAlerts.filter((alert) => !knownAlerts.has(alert.id)),
+          ];
+        }
         if (!parsed.submittedChecklists) {
           parsed.submittedChecklists = seed.submittedChecklists;
         } else {
@@ -489,39 +549,90 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       );
       return { ok: false, missing: missing.length };
     }
-    setState((prev) => ({
-      ...prev,
-      builder: { ...prev.builder, status: "PENDING" },
-      versions: prev.versions.map((version) =>
-        version.name === prev.builder.name && version.ver === prev.builder.version
-          ? {
-              ...version,
-              status: "Pending approval",
-              decision: "Submitted 6 Nov 2026, 10:30 MYT",
-            }
-          : version,
-      ),
-      checklistAuditLogs: {
-        ...prev.checklistAuditLogs,
-        [prev.builder.name]: [
-          ...(prev.checklistAuditLogs[prev.builder.name] ?? []),
-          {
-            id: `audit-${Date.now()}`,
-            at: orgNowStamp(),
-            actor: "Priya Lim",
-            action: `Version ${prev.builder.version} submitted for approval`,
-            detail: "Sent to the Compliance Officer for review.",
-            kind: "submit",
-          },
-        ],
-      },
-    }));
+    const stamp = orgNowStamp();
+    setState((prev) => {
+      const sections = prev.builder.sections.map((section) => ({
+        id: section.id,
+        name: section.name,
+        items: section.items.map((item) => ({
+          id: item.id,
+          type: item.type,
+          text: item.text,
+          help: item.help,
+          weight: item.weight ?? undefined,
+          req: item.req,
+        })),
+      }));
+      const existing = prev.complianceReviews.find(
+        (review) =>
+          review.name === prev.builder.name &&
+          review.version === prev.builder.version,
+      );
+      const nextReview: ComplianceReview = {
+        id: `cr-${Date.now()}`,
+        name: prev.builder.name,
+        type: prev.builder.eventType,
+        jur: prev.builder.jur,
+        version: prev.builder.version,
+        scope: "All events of this type",
+        summary: "Revision submitted for approval",
+        changedItems: 0,
+        submittedBy: "Priya Lim",
+        submittedAt: stamp,
+        waitingHours: 0,
+        status: "pending",
+        sections,
+        customItems: [],
+      };
+      return {
+        ...prev,
+        builder: { ...prev.builder, status: "PENDING" },
+        versions: prev.versions.map((version) =>
+          version.name === prev.builder.name &&
+          version.ver === prev.builder.version
+            ? {
+                ...version,
+                status: "Pending approval",
+                decision: `Submitted ${stamp}`,
+              }
+            : version,
+        ),
+        complianceReviews: existing
+          ? prev.complianceReviews.map((review) =>
+              review.id === existing.id
+                ? {
+                    ...review,
+                    status: "pending",
+                    decision: undefined,
+                    submittedAt: stamp,
+                    waitingHours: 0,
+                    sections,
+                  }
+                : review,
+            )
+          : [nextReview, ...prev.complianceReviews],
+        checklistAuditLogs: {
+          ...prev.checklistAuditLogs,
+          [prev.builder.name]: [
+            ...(prev.checklistAuditLogs[prev.builder.name] ?? []),
+            {
+              id: `audit-${Date.now()}`,
+              at: stamp,
+              actor: "Priya Lim",
+              action: `Version ${prev.builder.version} submitted for approval`,
+              detail: "Sent to the Compliance Officer for review.",
+              kind: "submit",
+            },
+          ],
+        },
+      };
+    });
     notify(
       `${state.builder.version} submitted for compliance approval`,
       "success",
     );
     return { ok: true, missing: 0 };
-  }, [missingWeights, notify, state.builder.name, state.builder.version]);
+  }, [missingWeights, notify, state.builder.version]);
 
   const assignApp = useCallback(
     (id: string) => {
@@ -618,6 +729,366 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [notify, state.orgChecklists],
   );
 
+  const approveReview = useCallback(
+    (id: string) => {
+      const stamp = orgNowStamp();
+      const review = state.complianceReviews.find((row) => row.id === id);
+      if (!review) return;
+      setState((prev) => {
+        const superseded = prev.versions.filter(
+          (version) =>
+            version.name === review.name &&
+            version.status === "Effective" &&
+            version.ver !== review.version,
+        );
+        const versions = prev.versions.map((version) => {
+          if (version.name !== review.name) return version;
+          if (version.ver === review.version) {
+            return {
+              ...version,
+              status: "Effective" as const,
+              decision: `Approved · A. Rahman · ${stamp}`,
+            };
+          }
+          if (version.status === "Effective") {
+            return {
+              ...version,
+              status: "Superseded" as const,
+              decision: `Superseded by ${review.version} · ${stamp}`,
+            };
+          }
+          return version;
+        });
+        if (
+          !versions.some(
+            (version) =>
+              version.name === review.name && version.ver === review.version,
+          )
+        ) {
+          versions.push({
+            id: `v-${Date.now()}`,
+            name: review.name,
+            type: review.type,
+            jur: review.jur,
+            ver: review.version,
+            status: "Effective",
+            decision: `Approved · A. Rahman · ${stamp}`,
+          });
+        }
+        const entries: AuditEntry[] = [
+          {
+            id: `audit-${Date.now()}-approved`,
+            at: stamp,
+            actor: "A. Rahman",
+            action: `Version ${review.version} approved`,
+            detail: review.summary,
+            kind: "approve",
+          },
+          {
+            id: `audit-${Date.now()}-published`,
+            at: stamp,
+            actor: "A. Rahman",
+            action: `Version ${review.version} published`,
+            detail: "Effective version published to organizers.",
+            kind: "publish",
+          },
+          ...superseded.map((version, index) => ({
+            id: `audit-${Date.now()}-superseded-${index}`,
+            at: stamp,
+            actor: "EventSafe",
+            action: `Version ${version.ver} superseded`,
+            detail: `Replaced by ${review.version}.`,
+            kind: "update" as const,
+          })),
+        ];
+        return {
+          ...prev,
+          complianceReviews: prev.complianceReviews.map((row) =>
+            row.id === id
+              ? {
+                  ...row,
+                  status: "approved" as const,
+                  decision: `Approved · A. Rahman · ${stamp}`,
+                }
+              : row,
+          ),
+          versions,
+          builder:
+            prev.builder.name === review.name &&
+            prev.builder.version === review.version
+              ? { ...prev.builder, status: "APPROVED" as const }
+              : prev.builder,
+          checklistAuditLogs: {
+            ...prev.checklistAuditLogs,
+            [review.name]: [
+              ...(prev.checklistAuditLogs[review.name] ?? []),
+              ...entries,
+            ],
+          },
+          notifications: {
+            ...prev.notifications,
+            cs: [
+              `A. Rahman approved “${review.name}” ${review.version}`,
+              ...prev.notifications.cs,
+            ],
+            org: [
+              `“${review.name}” ${review.version} is now effective`,
+              ...prev.notifications.org,
+            ],
+          },
+        };
+      });
+      notify(
+        `Approved and published ${review.name} ${review.version}`,
+        "success",
+      );
+    },
+    [notify, state.complianceReviews],
+  );
+
+  const rejectReview = useCallback(
+    (id: string, reason: string) => {
+      const stamp = orgNowStamp();
+      const review = state.complianceReviews.find((row) => row.id === id);
+      if (!review) return;
+      setState((prev) => ({
+        ...prev,
+        complianceReviews: prev.complianceReviews.map((row) =>
+          row.id === id
+            ? {
+                ...row,
+                status: "rejected" as const,
+                decision: `Rejected · “${reason}”`,
+              }
+            : row,
+        ),
+        versions: prev.versions.map((version) =>
+          version.name === review.name && version.ver === review.version
+            ? {
+                ...version,
+                status: "Rejected" as const,
+                decision: `Rejected · “${reason}”`,
+              }
+            : version,
+        ),
+        builder:
+          prev.builder.name === review.name &&
+          prev.builder.version === review.version
+            ? { ...prev.builder, status: "DRAFT" as const }
+            : prev.builder,
+        checklistAuditLogs: {
+          ...prev.checklistAuditLogs,
+          [review.name]: [
+            ...(prev.checklistAuditLogs[review.name] ?? []),
+            {
+              id: `audit-${Date.now()}`,
+              at: stamp,
+              actor: "A. Rahman",
+              action: `Version ${review.version} rejected`,
+              detail: reason,
+              kind: "reject",
+            },
+          ],
+        },
+        notifications: {
+          ...prev.notifications,
+          cs: [
+            `A. Rahman rejected “${review.name}” ${review.version} — revise required`,
+            ...prev.notifications.cs,
+          ],
+        },
+      }));
+      notify(`Rejected ${review.name} ${review.version}`, "warning");
+    },
+    [notify, state.complianceReviews],
+  );
+
+  const verifyOrgItem = useCallback(
+    (eventId: string, itemId: string) => {
+      const stamp = orgNowStamp();
+      setState((prev) => {
+        const event = prev.orgEvents.find((row) => row.id === eventId);
+        const checklist = prev.orgChecklists.find(
+          (row) => row.eventId === eventId,
+        );
+        if (!event || !checklist) return prev;
+        const source = allChecklistItems(checklist).find(
+          (item) => item.id === itemId,
+        );
+        if (!source) return prev;
+        const updated = patchChecklistItem(checklist, itemId, {
+          state: "verified",
+          verifiedBy: `A. Rahman · ${stamp}`,
+          rejectedBy: undefined,
+          reason: undefined,
+        });
+        const items = allChecklistItems(updated);
+        const cleared = items.every((item) => item.state === "verified");
+        const awaiting = items.every(
+          (item) =>
+            item.state !== "not-confirmed" && item.state !== "rejected",
+        );
+        const entries: AuditEntry[] = [
+          {
+            id: `audit-${Date.now()}-verified`,
+            at: stamp,
+            actor: "A. Rahman",
+            action: "Checklist item verified",
+            detail: source.text,
+            kind: "verify",
+          },
+        ];
+        if (cleared) {
+          entries.push(
+            {
+              id: `audit-${Date.now()}-approved`,
+              at: stamp,
+              actor: "A. Rahman",
+              action: "Checklist approved",
+              detail: "All checklist items verified by compliance.",
+              kind: "approve",
+            },
+            {
+              id: `audit-${Date.now()}-certificate`,
+              at: stamp,
+              actor: "EventSafe",
+              action: "Release certificate issued",
+              detail: event.certificateId ?? certificateIdFor(event.reference),
+              kind: "certificate",
+            },
+          );
+        }
+        return {
+          ...prev,
+          orgChecklists: prev.orgChecklists.map((row) =>
+            row.eventId === eventId ? updated : row,
+          ),
+          orgEvents: prev.orgEvents.map((row) =>
+            row.id === eventId
+              ? {
+                  ...row,
+                  status: cleared
+                    ? "cleared"
+                    : awaiting
+                      ? "awaiting-compliance"
+                      : row.status,
+                  ...(cleared
+                    ? {
+                        approvedAt: stamp,
+                        approvedBy: "A. Rahman",
+                        organizerSignedAt: row.organizerSignedAt ?? stamp,
+                        certificateId:
+                          row.certificateId ?? certificateIdFor(row.reference),
+                      }
+                    : {}),
+                }
+              : row,
+          ),
+          eventAuditLogs: {
+            ...prev.eventAuditLogs,
+            [eventId]: [
+              ...(prev.eventAuditLogs[eventId] ?? []),
+              ...entries,
+            ],
+          },
+          notifications: {
+            ...prev.notifications,
+            org: [
+              cleared
+                ? `${event.name} is cleared for release`
+                : `Compliance verified “${source.text}”`,
+              ...prev.notifications.org,
+            ],
+          },
+        };
+      });
+      notify(
+        state.orgChecklists.some(
+          (checklist) =>
+            allChecklistItems(checklist).some((item) => item.id === itemId) &&
+            allChecklistItems(checklist).every(
+              (row) => row.id === itemId || row.state === "verified",
+            ),
+        )
+          ? "Item verified — event cleared for release"
+          : "Checklist item verified",
+        "success",
+      );
+    },
+    [notify, state.orgChecklists],
+  );
+
+  const rejectOrgItem = useCallback(
+    (eventId: string, itemId: string, reason: string) => {
+      const stamp = orgNowStamp();
+      setState((prev) => {
+        const event = prev.orgEvents.find((row) => row.id === eventId);
+        const checklist = prev.orgChecklists.find(
+          (row) => row.eventId === eventId,
+        );
+        if (!event || !checklist) return prev;
+        const source = allChecklistItems(checklist).find(
+          (item) => item.id === itemId,
+        );
+        if (!source) return prev;
+        const updated = patchChecklistItem(checklist, itemId, {
+          state: "rejected",
+          rejectedBy: `A. Rahman · ${stamp}`,
+          reason,
+          verifiedBy: undefined,
+        });
+        return {
+          ...prev,
+          orgChecklists: prev.orgChecklists.map((row) =>
+            row.eventId === eventId ? updated : row,
+          ),
+          orgEvents: prev.orgEvents.map((row) =>
+            row.id === eventId && row.status !== "cleared"
+              ? { ...row, status: "confirm-items" }
+              : row,
+          ),
+          eventAuditLogs: {
+            ...prev.eventAuditLogs,
+            [eventId]: [
+              ...(prev.eventAuditLogs[eventId] ?? []),
+              {
+                id: `audit-${Date.now()}-rejected`,
+                at: stamp,
+                actor: "A. Rahman",
+                action: "Checklist item rejected",
+                detail: `${source.text} — ${reason}`,
+                kind: "reject",
+              },
+            ],
+          },
+          notifications: {
+            ...prev.notifications,
+            org: [
+              `“${source.text}” was rejected — revise and resubmit`,
+              ...prev.notifications.org,
+            ],
+          },
+        };
+      });
+      notify("Checklist item rejected — organizer notified", "warning");
+    },
+    [notify],
+  );
+
+  const resolveAuditAlert = useCallback(
+    (id: string) => {
+      const stamp = orgNowStamp();
+      setState((prev) => ({
+        ...prev,
+        auditAlerts: prev.auditAlerts.map((alert) =>
+          alert.id === id ? { ...alert, resolvedAt: stamp } : alert,
+        ),
+      }));
+      notify("Audit alert reviewed and closed", "success");
+    },
+    [notify],
+  );
+
   const submitOrgApplication = useCallback(
     (input: {
       name: string;
@@ -672,10 +1143,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const clearNotifications = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      notifications: { ...prev.notifications, cs: [] },
-    }));
+    setState((prev) =>
+      prev.role
+        ? {
+            ...prev,
+            notifications: { ...prev.notifications, [prev.role]: [] },
+          }
+        : prev,
+    );
   }, []);
 
   const versionsFor = useCallback(
@@ -742,6 +1217,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       assignApp,
       setChoice,
       confirmOrgItem,
+      approveReview,
+      rejectReview,
+      verifyOrgItem,
+      rejectOrgItem,
+      resolveAuditAlert,
       submitOrgApplication,
       clearNotifications,
       allItems,
@@ -771,6 +1251,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       assignApp,
       setChoice,
       confirmOrgItem,
+      approveReview,
+      rejectReview,
+      verifyOrgItem,
+      rejectOrgItem,
+      resolveAuditAlert,
       submitOrgApplication,
       clearNotifications,
       allItems,

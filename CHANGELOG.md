@@ -7,10 +7,25 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Compliance Officer workflow: Review Queues dashboard with version-approval and event-item-verification tabs.
+- Checklist version review page with approve-and-publish or reject-with-reason actions; approval supersedes the previous effective version and writes to the checklist audit trail.
+- Event item verification page with verify or reject decisions; verifying the last outstanding item clears the event and issues its release certificate.
+- Compliance audit trail page with selectable event and checklist trails, integrity alerts and live hash-chain status.
+- Audit Reports page with compliance decision, event clearance, publication history and integrity attestation exports.
+- Global header search across events, checklists, applications and organizers, plus a demo role switcher.
+- Shared `StatCard` component used by the Content Specialist queue and Compliance dashboards.
 - Audit log tabs for organizer events and checklist details, grouped by event and checklist, with live entries for submissions and confirmations.
 - Every checklist version has a full lifecycle audit trail: created, edited, submitted, reviewed, approved/published, rejected or superseded.
 - Audit logs are ordered newest-first and presented as a tamper-evident hash chain with per-entry hashes and an integrity check.
 - Removed the redundant “What happens next” checklist footer; the actionable clearance status now sits above the checklist items.
+
+### Changed
+
+- Review Queues presents checklist versions and event items as tabs rather than stacked sections.
+- Dashboard number cards no longer use square brackets.
+- Audit trail hashing helpers moved to `src/lib/audit.ts` for reuse by reports.
+- Widened the sidebar and added a live Review Queues count for the Compliance Officer.
+- Notifications can now be cleared for the signed-in role instead of always clearing the Content Specialist list.
 
 ## [0.6.0] - 2026-12-01
 
