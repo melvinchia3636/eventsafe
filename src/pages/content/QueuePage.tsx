@@ -1,7 +1,7 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../../lib/store";
-import { Chip, Count, EmptyState, EventIdBadge, Icon, SelectField, TextInput } from "../../components/ui";
+import { Chip, Count, EmptyState, EventIdBadge, Icon, SelectField, StatCard, TextInput } from "../../components/ui";
 import type { AppRow, AppStage } from "../../lib/data";
 
 const LANES: { key: string; stages: AppStage[]; title: string; blurb: string }[] = [
@@ -76,15 +76,16 @@ export function QueuePage() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Pending applications" value={open.length + 3} icon={<Icon icon="lucide:inbox" className="h-4 w-4" />} />
-        <Stat label="Average processing time (7 days)" value="16.5h" icon={<Icon icon="lucide:timer" className="h-4 w-4" />} />
-        <Stat
+        <StatCard label="Pending applications" value={open.length + 3} icon={<Icon icon="lucide:inbox" className="h-4 w-4" />} mono={false} />
+        <StatCard label="Average processing time (7 days)" value="16.5h" icon={<Icon icon="lucide:timer" className="h-4 w-4" />} mono={false} />
+        <StatCard
           label="Waiting over 24h"
           value={over}
           icon={<Icon icon="lucide:triangle-alert" className="h-4 w-4" />}
-          highlight={over > 0}
+          tone={over > 0 ? "danger" : "default"}
+          mono={false}
         />
-        <Stat label="Awaiting compliance approval" value={awaiting} icon={<Icon icon="lucide:shield-check" className="h-4 w-4" />} />
+        <StatCard label="Awaiting compliance approval" value={awaiting} icon={<Icon icon="lucide:shield-check" className="h-4 w-4" />} mono={false} />
       </div>
 
       <div className="mt-6 flex flex-wrap items-end gap-3">
@@ -259,28 +260,6 @@ export function QueuePage() {
           </table>
         </div>
       )}
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  icon,
-  highlight,
-}: {
-  label: string;
-  value: number | string;
-  icon?: ReactNode;
-  highlight?: boolean;
-}) {
-  return (
-    <div className={`border p-4 ${highlight ? "border-2 border-danger" : "border-ink"}`}>
-      <div className="flex items-center gap-1.5 text-[12px]">
-        {icon}
-        {label}
-      </div>
-      <div className={`mt-1 text-[34px] font-semibold leading-none ${highlight ? "text-danger" : ""}`}>{value}</div>
     </div>
   );
 }

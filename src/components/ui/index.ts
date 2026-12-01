@@ -15,6 +15,7 @@ export { CodeInput } from "./CodeInput";
 export { Count } from "./Count";
 export { Tabs } from "./Tabs";
 export { StatusPill } from "./StatusPill";
+export { StatCard } from "./StatCard";
 export { Tooltip } from "./Tooltip";
 export { EmptyState } from "./EmptyState";
 export { EventIdBadge } from "./EventIdBadge";

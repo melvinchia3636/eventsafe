@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { USERS } from "../lib/data";
 import { useStore } from "../lib/store";
+import { GlobalSearch } from "./GlobalSearch";
 import { Icon, Logo, Chip, cn } from "./ui";
 
+const SWITCHABLE = [USERS.cs, USERS.org, USERS.co];
+
 export function AppHeader() {
-  const { user, role, notifications, clearNotifications, logout } = useStore();
-  const [open, setOpen] = useState<"bell" | "user" | null>(null);
+  const { user, role, notifications, clearNotifications, logout, login } =
+    useStore();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState<"bell" | "user" | "role" | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -22,6 +29,7 @@ export function AppHeader() {
   return (
     <header className="flex h-[70px] shrink-0 items-center border-b border-ink bg-white px-6">
       <Logo />
+      <GlobalSearch />
       <div ref={rootRef} className="ml-auto flex items-center gap-4">
         <span className="hidden items-center gap-1.5 text-[12px] text-muted sm:flex">
           <Icon icon="lucide:globe" className="h-3.5 w-3.5" />
@@ -71,6 +79,54 @@ export function AppHeader() {
                   Mark all as read
                 </button>
               )}
+            </div>
+          )}
+        </div>
+
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setOpen(open === "role" ? null : "role")}
+            className="hidden h-11 cursor-pointer items-center gap-2 border border-ink px-3 text-[13px] font-medium hover:bg-wash sm:flex"
+          >
+            <Icon icon="lucide:repeat-2" className="h-4 w-4" />
+            Switch role
+            <Icon icon="lucide:chevron-down" className="h-3.5 w-3.5 text-muted" />
+          </button>
+          {open === "role" && (
+            <div className="absolute right-0 top-12 z-40 w-72 border border-ink bg-white shadow-lg">
+              <div className="border-b border-ink px-4 py-3 text-[12px] font-semibold uppercase tracking-wide">
+                Switch demo role
+              </div>
+              {SWITCHABLE.map((account) => {
+                const active = account.role === user.role;
+                return (
+                  <button
+                    key={account.email}
+                    type="button"
+                    onClick={() => {
+                      login(account.email);
+                      setOpen(null);
+                      navigate("/");
+                    }}
+                    className="flex w-full items-start gap-2 border-b border-ink/10 px-4 py-3 text-left last:border-b-0 hover:bg-wash"
+                  >
+                    <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border border-ink">
+                      {active ? (
+                        <Icon icon="lucide:check" className="h-3 w-3" />
+                      ) : null}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[12px] font-medium">
+                        {account.roleName}
+                      </span>
+                      <span className="block truncate text-[11px] text-muted">
+                        {account.name} · {account.email}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

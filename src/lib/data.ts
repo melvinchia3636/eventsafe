@@ -181,6 +181,53 @@ export interface AuditEntry {
   kind: AuditKind;
 }
 
+export interface ReviewItem {
+  id: string;
+  type: string;
+  text: string;
+  help?: string;
+  weight?: number;
+  req?: boolean;
+  code?: string;
+  reason?: string;
+}
+
+export interface ReviewSection {
+  id: string;
+  name: string;
+  items: ReviewItem[];
+}
+
+export type ReviewStatus = "pending" | "approved" | "rejected";
+
+export interface ComplianceReview {
+  id: string;
+  name: string;
+  type: string;
+  jur: string;
+  version: string;
+  scope: string;
+  summary: string;
+  changedItems: number;
+  submittedBy: string;
+  submittedAt: string;
+  waitingHours: number;
+  status: ReviewStatus;
+  decision?: string;
+  sections: ReviewSection[];
+  customItems: ReviewItem[];
+}
+
+export interface AuditAlert {
+  id: string;
+  title: string;
+  detail: string;
+  entity: string;
+  group: string;
+  at: string;
+  resolvedAt?: string;
+}
+
 export interface SeedState {
   role: Role | null;
   apps: AppRow[];
@@ -192,6 +239,8 @@ export interface SeedState {
   submittedChecklists: Record<string, OrgChecklist>;
   eventAuditLogs: Record<string, AuditEntry[]>;
   checklistAuditLogs: Record<string, AuditEntry[]>;
+  complianceReviews: ComplianceReview[];
+  auditAlerts: AuditAlert[];
   notifications: Record<Role, string[]>;
 }
 
@@ -578,7 +627,7 @@ const ORG_CHECKLIST: OrgChecklist = {
   ],
   customRiskItems: [
     {
-      id: "o-r1", type: "NUMBER", response: "12", code: "CRC-1",
+      id: "o-r1", type: "NUMBER", response: "12", code: "CRC-1", weight: 8,
       text: "At least 12 extra crowd marshals between km 3 and km 5.",
       state: "confirmed",
       confirmedBy: "D. Ong · 6 Nov 10:20",
@@ -915,8 +964,9 @@ const BOTANIC_CHECKLIST: OrgChecklist = {
           text: "Road closure permit attached",
           help: "Northgate Council permit",
           weight: 9,
-          state: "confirmed",
-          confirmedBy: "D. Ong · 18 Nov 10:05",
+          state: "rejected",
+          rejectedBy: "A. Rahman · 21 Nov 11:05",
+          reason: "Permit expired on 31 Oct; upload the renewed permit.",
         },
         {
           id: "b-t2",
@@ -1353,6 +1403,213 @@ function buildChecklistAuditLogs(): Record<string, AuditEntry[]> {
   return logs;
 }
 
+const COMPLIANCE_REVIEWS: ComplianceReview[] = [
+  {
+    id: "cr-1",
+    name: "City Half Marathon",
+    type: "Street marathon",
+    jur: "Northgate Council (AU)",
+    version: "v1.0",
+    scope: "City Half Marathon",
+    summary: "New checklist + 2 custom risk items",
+    changedItems: 7,
+    submittedBy: "Priya Lim",
+    submittedAt: "5 Nov 2026, 13:40 MYT",
+    waitingHours: 21,
+    status: "pending",
+    sections: [
+      {
+        id: "chr-s1",
+        name: "Crowd Management",
+        items: [
+          {
+            id: "chr-1",
+            type: "NUMBER",
+            text: "Expected peak crowd at any one time",
+            weight: 6,
+            req: true,
+          },
+          {
+            id: "chr-2",
+            type: "YES/NO",
+            text: "Crowd barriers placed at all choke points",
+            help: "Includes the river bridge turn and finish chute.",
+            weight: 8,
+            req: true,
+          },
+          {
+            id: "chr-3",
+            type: "TEXT",
+            text: "Marshal briefing completed",
+            help: "Before gates open",
+            weight: 5,
+            req: true,
+          },
+        ],
+      },
+      {
+        id: "chr-s2",
+        name: "Traffic Control",
+        items: [
+          {
+            id: "chr-4",
+            type: "FILE",
+            text: "Road closure permit attached",
+            weight: 9,
+            req: true,
+          },
+          {
+            id: "chr-5",
+            type: "YES/NO",
+            text: "Traffic management plan agreed with police",
+            weight: 8,
+            req: true,
+          },
+        ],
+      },
+    ],
+    customItems: [
+      {
+        id: "chr-crc-1",
+        type: "YES/NO",
+        code: "CRC-1",
+        text: "Extra marshals stationed at the river bridge turn.",
+        weight: 8,
+        reason: "tight turn on the 10 km course",
+      },
+      {
+        id: "chr-crc-2",
+        type: "YES/NO",
+        code: "CRC-2",
+        text: "Ambulance access via the north gate kept clear at all times.",
+        weight: 7,
+        reason: "single access road",
+      },
+    ],
+  },
+  {
+    id: "cr-2",
+    name: "Spring Food Fair",
+    type: "Festival",
+    jur: "Riverside Shire (UK)",
+    version: "v1.0",
+    scope: "Spring Food Fair",
+    summary: "New checklist + 1 custom risk item",
+    changedItems: 6,
+    submittedBy: "J. Wong",
+    submittedAt: "5 Nov 2026, 19:05 MYT",
+    waitingHours: 16,
+    status: "pending",
+    sections: [
+      {
+        id: "sff-s1",
+        name: "Fire Safety",
+        items: [
+          {
+            id: "sff-1",
+            type: "FILE",
+            text: "Fire safety plan attached",
+            help: "Includes gas cylinder storage",
+            weight: 9,
+            req: true,
+          },
+          {
+            id: "sff-2",
+            type: "YES/NO",
+            text: "Extinguishers at every cooking stall",
+            weight: 8,
+            req: true,
+          },
+          {
+            id: "sff-3",
+            type: "NUMBER",
+            text: "Maximum gas cylinders per stall",
+            weight: 7,
+            req: true,
+          },
+        ],
+      },
+      {
+        id: "sff-s2",
+        name: "Crowd & Site",
+        items: [
+          {
+            id: "sff-4",
+            type: "NUMBER",
+            text: "Minimum aisle width between stalls",
+            help: "Metres",
+            weight: 6,
+            req: true,
+          },
+          {
+            id: "sff-5",
+            type: "YES/NO",
+            text: "First-aid point staffed for the whole event",
+            weight: 7,
+            req: true,
+          },
+        ],
+      },
+    ],
+    customItems: [
+      {
+        id: "sff-crc-1",
+        type: "YES/NO",
+        code: "CRC-1",
+        text: "Open-flame cooking only in the designated zone.",
+        weight: 8,
+        reason: "covered market stalls",
+      },
+    ],
+  },
+  {
+    id: "cr-3",
+    name: "Street Marathon – Harbour City",
+    type: "Street marathon",
+    jur: "Harbour City Council (MY)",
+    version: "v1.1",
+    scope: "All events of this type",
+    summary: "Revision of effective v1.0 · 2 items changed",
+    changedItems: 2,
+    submittedBy: "Priya Lim",
+    submittedAt: "6 Nov 2026, 10:35 MYT",
+    waitingHours: 1,
+    status: "pending",
+    sections: BUILDER.sections.map((section) => ({
+      id: section.id,
+      name: section.name,
+      items: section.items.map((item) => ({
+        id: item.id,
+        type: item.type,
+        text: item.text,
+        help: item.help,
+        weight: item.weight ?? undefined,
+        req: item.req,
+      })),
+    })),
+    customItems: DETAIL.crc.map((item) => ({
+      id: item.id,
+      type: "YES/NO",
+      code: item.id,
+      text: item.text,
+      weight: item.weight,
+      reason: item.reason,
+    })),
+  },
+];
+
+const AUDIT_ALERTS: AuditAlert[] = [
+  {
+    id: "alert-1",
+    title: "Out-of-order audit timestamp",
+    detail:
+      "An entry in the “Street Marathon – Harbour City” trail was recorded four minutes before its predecessor. The hash chain is intact; the timestamp needs review.",
+    entity: "Street Marathon – Harbour City",
+    group: "checklist",
+    at: "6 Nov 2026, 10:42 MYT",
+  },
+];
+
 export const createSeed = (): SeedState => ({
   role: null,
   apps: structuredClone(APPS),
@@ -1364,6 +1621,8 @@ export const createSeed = (): SeedState => ({
   submittedChecklists: structuredClone(SUBMITTED_CHECKLISTS),
   eventAuditLogs: buildEventAuditLogs(),
   checklistAuditLogs: buildChecklistAuditLogs(),
+  complianceReviews: structuredClone(COMPLIANCE_REVIEWS),
+  auditAlerts: structuredClone(AUDIT_ALERTS),
   notifications: {
     cs: [
       "EVT-2026-0031 Bayfront Music Festival is over the 24h target",
@@ -1371,6 +1630,12 @@ export const createSeed = (): SeedState => ({
       "New application EVT-2026-0043 Lantern Walk 2026",
     ],
     org: [],
-    co: [],
+    co: [
+      "Street Marathon – Harbour City v1.1 is waiting for approval",
+      "3 event items were confirmed by Pace Events",
+      "1 rejected item is awaiting organizer resubmission",
+      "Audit timestamp alert raised for Street Marathon – Harbour City",
+      "Spring Food Fair v1.0 has been waiting 16h",
+    ],
   },
 });

@@ -1,3 +1,4 @@
+import { entryHash } from "../lib/audit";
 import type { AuditEntry, AuditKind } from "../lib/data";
 import { useStore } from "../lib/store";
 import { Icon } from "./ui";
@@ -14,24 +15,12 @@ const KIND_ICON: Record<AuditKind, string> = {
   certificate: "lucide:shield-check",
 };
 
-/** Small deterministic hash for the prototype's hash-chain display. */
-function shortHash(input: string) {
-  let hash = 2166136261;
-  for (let index = 0; index < input.length; index += 1) {
-    hash ^= input.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(16).padStart(8, "0");
-}
-
 export function AuditLog({ entries }: { entries: AuditEntry[] }) {
   const { notify } = useStore();
 
   let previous = "00000000";
   const chained = entries.map((entry, index) => {
-    const hash = shortHash(
-      `${previous}|${entry.id}|${entry.at}|${entry.actor}|${entry.action}`,
-    );
+    const hash = entryHash(previous, entry);
     const item = { ...entry, hash, previous, sequence: index + 1 };
     previous = hash;
     return item;

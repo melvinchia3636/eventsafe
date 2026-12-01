@@ -34,14 +34,14 @@ The login page lists the demo accounts; clicking one fills the form. Any passwor
 | Event Organizer | daniel.ong@paceevents.com.my |
 | Compliance Officer | aisha.rahman@civicagov.com |
 
-The Content Specialist and Event Organizer workflows are implemented end to end. The Compliance Officer account lands in a scaffolded role workspace that describes its planned capabilities inside the same shell.
+The Content Specialist, Event Organizer and Compliance Officer workflows are implemented end to end.
 
 ## Routes
 
 URLs carry no role prefix. The app mounts the route table for the signed-in role at the root.
 
 - `/login` — sign in
-- `/` — role home: Content Specialist queue, Organizer My Events (board or list), or Compliance workspace
+- `/` — role home: Content Specialist queue, Organizer My Events (board or list), or Compliance Review Queues
 
 Content Specialist:
 
@@ -59,6 +59,14 @@ Event Organizer:
 - `/events/:eventId/audit` — event audit log
 - `/submit` — submit an event application (modal over the dashboard)
 
+Compliance Officer:
+
+- `/` — Review Queues: checklist versions awaiting publication approval and confirmed event items awaiting verification
+- `/review/:reviewId` — checklist version review with approve-and-publish or reject-with-reason actions
+- `/verify/:eventId/:itemId` — verify or reject one confirmed event checklist item
+- `/audit` — cross-entity audit trail with integrity alerts and hash-chain status
+- `/audit/reports` — exportable decision, clearance, publication and integrity reports
+
 Legacy `/cs/*`, `/org/*` and `/co/*` URLs redirect to their root equivalents.
 
 ## Role architecture
@@ -70,11 +78,11 @@ Role-owned screens live in feature folders:
 ```text
 src/pages/content/      # Content Specialist screens
 src/pages/organizer/    # Event Organizer screens
-src/pages/RoleWorkspacePage.tsx  # shared scaffold for not-yet-built roles
+src/pages/compliance/   # Compliance Officer screens
 ```
 
-Content Specialist and Event Organizer routes are implemented; Compliance still renders the shared workspace scaffold for every sub-route.
+All three role route tables are implemented. `RoleWorkspacePage` remains as a fallback scaffold for roles added later.
 
 ## Notes
 
-Prototype data is seeded in `src/lib/data.ts` and persisted to `localStorage` under `eventsafe-v2`. `SeedState` currently holds the Content Specialist application/checklist collections and the Event Organizer events and per-event checklist collection; add Compliance collections alongside them when that workflow is implemented.
+Prototype data is seeded in `src/lib/data.ts` and persisted to `localStorage` under `eventsafe-v2`. `SeedState` holds the Content Specialist application/checklist collections, the Event Organizer events and per-event checklists, and the Compliance review queue, audit logs and integrity alerts.
