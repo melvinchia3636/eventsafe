@@ -92,16 +92,7 @@ export function ChecklistDetailPage({
 
       <div className="mt-5">
         {tab === "audit" ? (
-          <section className="border border-ink">
-            <div className="border-b border-ink bg-wash px-4 py-3">
-              <h2 className="text-[16px] font-semibold">Audit log</h2>
-            </div>
-            <div className="p-5">
-              <AuditLog
-                entries={checklistAuditLogs[decodeURIComponent(name)] ?? []}
-              />
-            </div>
-          </section>
+          <AuditLog entries={checklistAuditLogs[decodeURIComponent(name)] ?? []} />
         ) : !isMain ? (
           <EmptyState
             title={tab === "history" ? "No editor for this checklist" : "This checklist is read-only in this prototype"}

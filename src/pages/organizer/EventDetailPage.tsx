@@ -127,14 +127,7 @@ export function EventDetailPage({
 
       {tab === "audit" ? (
         <div className="mt-5">
-          <section className="border border-ink">
-            <div className="border-b border-ink bg-wash px-4 py-3">
-              <h2 className="text-[16px] font-semibold">Audit log</h2>
-            </div>
-            <div className="p-5">
-              <AuditLog entries={eventAuditLogs[event.id] ?? []} />
-            </div>
-          </section>
+          <AuditLog entries={eventAuditLogs[event.id] ?? []} />
         </div>
       ) : tab === "approval" ? (
         <div className="mt-6">
