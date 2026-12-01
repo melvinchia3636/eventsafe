@@ -1,0 +1,69 @@
+%%{init: {"theme": "base", "themeCSS": ".node.enum .outer-path path{fill:#EEF2FF !important;stroke:#6366F1 !important}.node .divider path{stroke:#E2E8F0 !important}.node .label text,.node .label span{fill:#1F2937 !important;color:#1F2937 !important;font-size:15px !important}g.classGroup text{font-size:15px !important}.cluster rect{fill:none !important;stroke:none !important}.cluster-label{display:none !important}.edgePaths path{stroke:transparent !important}marker{display:none !important} marker path{fill:transparent !important}"}}%%
+classDiagram
+  namespace Row1 {
+  class Role:::enum {
+    <<enumeration>>
+    CONTENT_SPECIALIST
+    EVENT_ORGANIZER
+    COMPLIANCE_OFFICER
+  }
+  class AppStage:::enum {
+    <<enumeration>>
+    NEW
+    ASSIGNING
+    AWAITING
+    PUBLISHED
+  }
+  class BuilderStatus:::enum {
+    <<enumeration>>
+    DRAFT
+    PENDING
+    APPROVED
+  }
+  class VersionStatus:::enum {
+    <<enumeration>>
+    DRAFT
+    EFFECTIVE
+    PENDING_APPROVAL
+    REJECTED
+    SUPERSEDED
+  }
+  }
+  namespace Row2 {
+  class OrgEventStatus:::enum {
+    <<enumeration>>
+    SUBMITTED
+    CONFIRM_ITEMS
+    AWAITING_COMPLIANCE
+    CLEARED
+  }
+  class OrgItemState:::enum {
+    <<enumeration>>
+    NOT_CONFIRMED
+    CONFIRMED
+    VERIFIED
+    REJECTED
+  }
+  class ReviewStatus:::enum {
+    <<enumeration>>
+    PENDING
+    APPROVED
+    REJECTED
+  }
+  class AuditKind:::enum {
+    <<enumeration>>
+    SUBMIT
+    ASSIGN
+    CONFIRM
+    VERIFY
+    REJECT
+    APPROVE
+    PUBLISH
+    UPDATE
+    CERTIFICATE
+  }
+  }
+  AppStage --> OrgItemState
+  Role --> ReviewStatus
+  BuilderStatus --> AuditKind
+  VersionStatus --> OrgEventStatus

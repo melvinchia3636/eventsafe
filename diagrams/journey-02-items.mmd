@@ -1,0 +1,25 @@
+---
+title: "Step 2 of 3 — Confirm and verify your items"
+---
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "DM Sans", "fontSize": "16px", "primaryColor": "#EEF2FF", "primaryBorderColor": "#6366F1", "primaryTextColor": "#1F2937", "lineColor": "#64748B"}, "flowchart": {"curve": "basis", "nodeSpacing": 45, "rankSpacing": 55, "padding": 12}}}%%
+flowchart TB
+  S(["Checklist sent to organizer"]) --> A("<b>Event Organizer</b><br/>1. Opens the event checklist")
+  A --> B("<b>Event Organizer</b><br/>2. Confirms each item and its risk")
+  B --> C("<b>Compliance Officer</b><br/>3. Verifies the item")
+  C --> D{"Item verified?"}
+  D -- "Verified" --> E{"Any items left?"}
+  E -- "Yes, next item" --> B
+  E -- "No, all done" --> F("<b>EventSafe System</b><br/>Marks all items verified")
+  D -- "Needs changes" --> G("<b>Event Organizer</b><br/>Revises the item")
+  G --> B
+  F --> T(["Ready for clearance"])
+  classDef organizer fill:#EEF2FF,stroke:#6366F1,color:#1F2937
+  classDef compliance fill:#FFF7ED,stroke:#F59E0B,color:#7C2D12
+  classDef system fill:#ECFEFF,stroke:#06B6D4,color:#164E63
+  classDef decision fill:#FFFBEB,stroke:#F59E0B,color:#7C2D12
+  classDef startend fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class A,B,G organizer
+  class C compliance
+  class F system
+  class D,E decision
+  class S,T startend

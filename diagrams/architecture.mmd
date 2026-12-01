@@ -1,21 +1,21 @@
 flowchart LR
   subgraph CLIENT["Client Devices"]
-    USERS["<b>EventSafe User Roles</b><br/><span style='font-size:12px;color:#4B5563'>Organizer · Content Specialist · Compliance Officer</span>"]
+    USERS["<b>EventSafe User Roles</b><br/><span style='font-size:12px;color:#4B5563'>Organizer • Content Specialist • Compliance Officer</span>"]
   end
 
-  EDGE@{ shape: cloud, label: "<b>Cloudflare Global Network</b><br/><span style='font-size:12px;color:#4B5563'>DNS · CDN · WAF · DDoS · TLS</span>" }
+  EDGE@{ shape: cloud, label: "<b>Cloudflare Global Network</b><br/><span style='font-size:12px;color:#4B5563'>DNS • CDN • WAF • DDoS • TLS</span>" }
 
   subgraph FRONT["Cloudflare Pages (Presentation)"]
-    WEB["<b>Web Frontend</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare Pages · role-based interface</span>"]
+    WEB["<b>Web Frontend</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare Pages • role-based interface</span>"]
   end
 
   subgraph WORKERS["Cloudflare Workers (Application)"]
-    AUTH["<b>Identity and Access Control</b><br/><span style='font-size:12px;color:#4B5563'>RBAC · tenant isolation · sessions</span>"]
-    AUTHOR["<b>Content Authoring and Versioning</b><br/><span style='font-size:12px;color:#4B5563'>Drafting · schema validation · versions</span>"]
-    CONTENTAPPROVE["<b>Content Approval</b><br/><span style='font-size:12px;color:#4B5563'>Review queue · approval status</span>"]
+    AUTH["<b>Identity and Access Control</b><br/><span style='font-size:12px;color:#4B5563'>RBAC • tenant isolation • sessions</span>"]
+    AUTHOR["<b>Content Authoring and Versioning</b><br/><span style='font-size:12px;color:#4B5563'>Drafting • schema validation • versions</span>"]
+    CONTENTAPPROVE["<b>Content Approval</b><br/><span style='font-size:12px;color:#4B5563'>Review queue • approval status</span>"]
     APPROVE["<b>Dual Approval Engine</b><br/><span style='font-size:12px;color:#4B5563'>Organizer + compliance signatures</span>"]
     AUDIT["<b>Audit Service</b><br/><span style='font-size:12px;color:#4B5563'>Append-only event capture</span>"]
-    EXPORT["<b>Audit Export and Integrity</b><br/><span style='font-size:12px;color:#4B5563'>PDF/CSV export · tamper checks</span>"]
+    EXPORT["<b>Audit Export and Integrity</b><br/><span style='font-size:12px;color:#4B5563'>PDF/CSV export • tamper checks</span>"]
   end
 
   subgraph MANAGED["Cache and Queue Services"]
@@ -24,8 +24,8 @@ flowchart LR
   end
 
   subgraph D1["Cloudflare D1 Databases"]
-    CONTENT[("<b>Content and Version Repository</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare D1 · SQLite</span>")]
-    AUDITDB[("<b>Append-only Audit Store</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare D1 · SQLite</span>")]
+    CONTENT[("<b>Content and Version Repository</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare D1 • SQLite</span>")]
+    AUDITDB[("<b>Append-only Audit Store</b><br/><span style='font-size:12px;color:#4B5563'>Cloudflare D1 • SQLite</span>")]
   end
 
   subgraph OBJECT["Cloudflare R2 Object Storage"]

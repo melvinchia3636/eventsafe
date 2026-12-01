@@ -1,0 +1,42 @@
+%%{init: {"theme": "base", "layout": "elk", "themeCSS": ".node.neutral .outer-path path{fill:#FFFFFF !important;stroke:#94A3B8 !important}.node.approval .outer-path path{fill:#FFF7ED !important;stroke:#F59E0B !important}.node.audit .outer-path path{fill:#ECFEFF !important;stroke:#06B6D4 !important}.node.actor .outer-path path{fill:#EEF2FF !important;stroke:#6366F1 !important}.node.runtime .outer-path path{fill:#ECFDF5 !important;stroke:#10B981 !important}.node .divider path{stroke:#E2E8F0 !important}.node .label text,.node .label span{fill:#1F2937 !important;color:#1F2937 !important;font-size:13px !important}g.classGroup text{font-size:13px !important}"}}%%
+classDiagram
+  class AuditEntry:::audit {
+    - id : String
+    - at : String
+    - actor : String
+    - action : String
+    - detail : String?
+    - kind : AuditKind
+  }
+  class ChainedAuditEntry:::audit {
+    - entry : AuditEntry
+    - hash : String
+    - previous : String
+    - sequence : Number
+  }
+  class AuditChain:::audit {
+    - previous : String
+    - sequence : Number
+    +head : String
+    +length : Number
+    +headFor(entries) String
+    -shortHash(input) String
+    -entryHash(previous, entry) String
+    +append(entry) ChainedAuditEntry
+    +verifyIntegrity(entries) Boolean
+  }
+  class AuditAlert:::audit {
+    - id : String
+    - title : String
+    - detail : String
+    - entity : String
+    - group : String
+    - at : String
+    - resolvedAt : String?
+    +resolve(stamp) AuditAlert
+    +resolveAlert(state, id, stamp)
+  }
+
+  AuditChain *-- ChainedAuditEntry : append
+  ChainedAuditEntry --> AuditEntry : entry
+  AuditChain ..> AuditEntry : hashes

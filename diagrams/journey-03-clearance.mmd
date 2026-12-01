@@ -1,0 +1,15 @@
+---
+title: "Step 3 of 3 — Clear your event"
+---
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "DM Sans", "fontSize": "16px", "primaryColor": "#EEF2FF", "primaryBorderColor": "#6366F1", "primaryTextColor": "#1F2937", "lineColor": "#64748B"}, "flowchart": {"curve": "basis", "nodeSpacing": 45, "rankSpacing": 55, "padding": 12}}}%%
+flowchart TB
+  S(["All items verified"]) --> A("<b>EventSafe System</b><br/>1. Clears the event")
+  A --> B("<b>EventSafe System</b><br/>2. Issues the certificate")
+  B --> C("<b>Event Organizer</b><br/>3. Ready to run the event")
+  C --> T(["Done"])
+  classDef organizer fill:#EEF2FF,stroke:#6366F1,color:#1F2937
+  classDef system fill:#ECFEFF,stroke:#06B6D4,color:#164E63
+  classDef startend fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class A,B system
+  class C organizer
+  class S,T startend

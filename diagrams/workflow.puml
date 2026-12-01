@@ -1,0 +1,90 @@
+@startuml
+skinparam style strictuml
+skinparam shadowing false
+skinparam dpi 175
+skinparam defaultFontSize 24
+skinparam defaultFontName "DM Sans"
+skinparam ArrowColor #1F2937
+skinparam ActivityBorderColor #1F2937
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #F3F4F6
+skinparam swimlaneTitleFontStyle bold
+skinparam wrapWidth 140
+
+|#F7F2FF|Event Organizer|
+|#EAF7F2|Content Specialist|
+|#FFF6E8|Compliance Officer|
+|#E8F5FF|EventSafe System|
+|#F7F2FF|Event Organizer|
+start
+:Submit application, plan and documents;
+fork
+  |#EAF7F2|Content Specialist|
+  :Review application;
+fork again
+  |#E8F5FF|EventSafe System|
+  :Audit: application submitted;
+end fork
+|#EAF7F2|Content Specialist|
+:Assign approved checklist version and risk items;
+:Submit assignment for approval;
+fork
+  |#FFF6E8|Compliance Officer|
+  :Review assignment;
+fork again
+  |#E8F5FF|EventSafe System|
+  :Audit: assignment submitted;
+end fork
+|#FFF6E8|Compliance Officer|
+if (Assignment compliant?) then (yes)
+  :Approve assignment;
+  fork
+    |#E8F5FF|EventSafe System|
+    :Publish checklist to organizer;
+  fork again
+    |#E8F5FF|EventSafe System|
+    :Audit: assignment approved;
+  end fork
+else (no)
+  fork
+    |#E8F5FF|EventSafe System|
+    :Audit: assignment rejected;
+  fork again
+    |#EAF7F2|Content Specialist|
+    :Revise event checklist assignment;
+  end merge
+  stop
+endif
+|#F7F2FF|Event Organizer|
+:Confirm checklist and risk items;
+fork
+  |#FFF6E8|Compliance Officer|
+  :Review confirmed item;
+fork again
+  |#E8F5FF|EventSafe System|
+  :Audit: item confirmed;
+end fork
+|#FFF6E8|Compliance Officer|
+if (Event item compliant?) then (yes)
+  :Mark item as verified;
+  fork
+    |#E8F5FF|EventSafe System|
+    :Clear event after all items verified;
+  fork again
+    |#E8F5FF|EventSafe System|
+    :Audit: item verified;
+  end fork
+  |#E8F5FF|EventSafe System|
+  :Audit: event cleared and certificate issued;
+  stop
+else (no)
+  fork
+    |#E8F5FF|EventSafe System|
+    :Audit: item rejected;
+  fork again
+    |#F7F2FF|Event Organizer|
+    :Revise rejected item;
+  end merge
+  stop
+endif
+@enduml
