@@ -104,12 +104,6 @@ export const ROLES: Record<Role, RoleConfig> = {
           pathname.startsWith("/audit/event") ||
           pathname.startsWith("/audit/checklist"),
       },
-      {
-        label: "Audit Reports",
-        to: "/audit/reports",
-        icon: "lucide:file-bar-chart",
-        match: (pathname) => pathname.startsWith("/audit/reports"),
-      },
     ],
     implemented: true,
   },

@@ -68,7 +68,6 @@ Compliance Officer:
 - `/audit` — audit trail master list of event and checklist trails
 - `/audit/event/:eventId` — event audit trail detail
 - `/audit/checklist/:name` — checklist audit trail detail
-- `/audit/reports` — exportable decision, clearance, publication and integrity reports
 
 Legacy `/cs/*`, `/org/*` and `/co/*` URLs redirect to their root equivalents.
 

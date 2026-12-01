@@ -14,7 +14,6 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Checklist version review page with approve-and-publish or reject-with-reason actions; approval supersedes the previous effective version and writes to the checklist audit trail.
 - Event item verification page with verify or reject decisions; verifying the last outstanding item clears the event and issues its release certificate.
 - Compliance audit trail page with selectable event and checklist trails, integrity alerts and live hash-chain status.
-- Audit Reports page with compliance decision, event clearance, publication history and integrity attestation exports.
 - Global header search across events, checklists, applications and organizers.
 - Shared `StatCard` component used by the Content Specialist queue and Compliance dashboards.
 - Shared `FieldTypeChip` component for field-type chips across checklist templates, event-specific checklists, version review and item verification.
@@ -47,6 +46,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Added search and jurisdiction/type/event filters to all three Review Queues tabs.
 - Replaced the Event items sort select with sortable table headers.
 - Added sortable column headers to the Review Queues, Checklists, application list, organizer event list, audit trail and checklist version history tables.
+- Removed the standalone Audit Reports page; each audit trail now exports its own CSV and integrity report.
 - Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
 - Dashboard number cards no longer use square brackets.
