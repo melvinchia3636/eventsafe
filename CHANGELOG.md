@@ -33,6 +33,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Removed the redundant “Proposed checklist” header from the version review; section and item counts now sit in the subtitle.
 - Removed the redundant “Section ·” prefix from builder section headers, keeping only the item count.
 - Added a danger-ghost button variant with a red foreground and transparent background; the builder section delete icon uses it.
+- Builder drag targets now accept only their matching payload, so sections can no longer be dropped into item rows.
 - Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
 - Dashboard number cards no longer use square brackets.
