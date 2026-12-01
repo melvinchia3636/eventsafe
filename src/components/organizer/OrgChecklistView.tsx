@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { OrgItemField } from "./OrgItemField";
-import { Button, ChecklistProgressBar, Count, Icon } from "../ui";
+import { Alert, Button, ChecklistProgressBar, Count, Icon } from "../ui";
 import type { OrgChecklist, OrgChecklistItem } from "../../lib/data";
 import { FIELD_TYPE_LABEL, orgProgress, sectionProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
@@ -162,6 +162,25 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
         </div>
       </section>
 
+      <Alert variant={cleared ? "success" : "info"} className="mt-4">
+        {cleared ? (
+          <>
+            <b>Cleared for release:</b> every item is confirmed by you and verified by
+            compliance.
+          </>
+        ) : (
+          <>
+            <b>Not cleared yet:</b> {progress.notConfirmed} items need your confirmation
+            {progress.rejected > 0
+              ? `, ${progress.rejected} rejected item${
+                  progress.rejected === 1 ? "" : "s"
+                } to revise`
+              : ""}
+            , {progress.awaitingCompliance} need compliance verification.
+          </>
+        )}
+      </Alert>
+
       <div className="mt-4 flex flex-col gap-4">
         {checklist.sections.map((section) => {
           const counts = sectionProgress(section);
@@ -214,40 +233,6 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
         </section>
       </div>
 
-      <section className="mt-5 border border-ink p-5">
-        <h2 className="text-[16px] font-semibold">What happens next</h2>
-        <ol className="mt-3 flex list-decimal flex-col gap-1 pl-5 text-[13px] leading-6">
-          <li>
-            {progress.notConfirmed > 0
-              ? `You confirm every item (${progress.notConfirmed} left${
-                  progress.rejected > 0
-                    ? ", plus the revised permit item when it returns"
-                    : ""
-                }).`
-              : "You have confirmed every item."}
-          </li>
-          <li>The Compliance Officer verifies each confirmed item.</li>
-          <li>
-            When both sign-offs exist for every item, the event is cleared for release.
-          </li>
-        </ol>
-        <div className="mt-4 flex items-start gap-2 border-t border-dashed border-ink/40 pt-3 text-[12px] leading-5">
-          <Icon icon="lucide:lock" className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            {cleared ? (
-              <>
-                <b>Cleared for release:</b> every item is confirmed by you and verified
-                by compliance.
-              </>
-            ) : (
-              <>
-                <b>Not cleared yet:</b> {progress.notConfirmed} items need your
-                confirmation, {progress.awaitingCompliance} need compliance verification.
-              </>
-            )}
-          </span>
-        </div>
-      </section>
     </>
   );
 }
