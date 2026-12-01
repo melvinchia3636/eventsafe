@@ -22,9 +22,11 @@ export function AuditLog({ entries }: { entries: AuditEntry[] }) {
     );
   }
 
+  const ordered = [...entries].reverse();
+
   return (
     <ol className="relative ml-2 flex flex-col gap-5 border-l border-ink/20 pl-5">
-      {entries.map((entry) => {
+      {ordered.map((entry) => {
         const rejected = entry.kind === "reject";
         return (
           <li key={entry.id} className="relative">
