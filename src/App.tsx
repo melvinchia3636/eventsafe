@@ -8,7 +8,12 @@ import { QueuePage } from "./pages/content/QueuePage";
 import { LoginPage } from "./pages/LoginPage";
 import { EventDetailPage } from "./pages/organizer/EventDetailPage";
 import { MyEventsPage } from "./pages/organizer/MyEventsPage";
-import { RoleWorkspacePage } from "./pages/RoleWorkspacePage";
+import { AuditTrailDetailPage } from "./pages/compliance/AuditTrailDetailPage";
+import { AuditTrailPage } from "./pages/compliance/AuditTrailPage";
+import { AssignmentDetailPage } from "./pages/compliance/AssignmentDetailPage";
+import { ReviewDetailPage } from "./pages/compliance/ReviewDetailPage";
+import { ReviewQueuesPage } from "./pages/compliance/ReviewQueuesPage";
+import { VerifyItemPage } from "./pages/compliance/VerifyItemPage";
 
 function Fallback() {
   const { role } = useStore();
@@ -44,6 +49,10 @@ export default function App() {
                 path="checklists/:name/history"
                 element={<ChecklistDetailPage tab="history" />}
               />
+              <Route
+                path="checklists/:name/audit"
+                element={<ChecklistDetailPage tab="audit" />}
+              />
             </>
           )}
 
@@ -59,14 +68,35 @@ export default function App() {
                 path="events/:eventId/approval"
                 element={<EventDetailPage tab="approval" />}
               />
+              <Route
+                path="events/:eventId/audit"
+                element={<EventDetailPage tab="audit" />}
+              />
               <Route path="submit" element={<MyEventsPage submitOpen />} />
             </>
           )}
 
           {role === "co" && (
             <>
-              <Route index element={<RoleWorkspacePage role="co" />} />
-              <Route path="*" element={<RoleWorkspacePage role="co" />} />
+              <Route index element={<ReviewQueuesPage />} />
+              <Route path="review/:reviewId" element={<ReviewDetailPage />} />
+              <Route
+                path="assignment/:assignmentId"
+                element={<AssignmentDetailPage />}
+              />
+              <Route
+                path="verify/:eventId/:itemId"
+                element={<VerifyItemPage />}
+              />
+              <Route path="audit" element={<AuditTrailPage />} />
+              <Route
+                path="audit/event/:eventId"
+                element={<AuditTrailDetailPage kind="event" />}
+              />
+              <Route
+                path="audit/checklist/:name"
+                element={<AuditTrailDetailPage kind="checklist" />}
+              />
             </>
           )}
         </Route>

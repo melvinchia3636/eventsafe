@@ -3,6 +3,65 @@
 All notable changes to this prototype are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [0.7.0] - 2026-12-01
+
+Sprint 5 — Compliance Officer workflow.
+
+### Added
+
+- Compliance Officer workflow: Review Queues dashboard with checklist-template, event-checklist and event-item tabs.
+- Event-specific checklist assignments and their custom risk items now require Compliance Officer approval before they are published to the organizer.
+- Event checklist assignment review page with approve-and-assign or reject-with-reason actions; approval moves the application to Published and rejection returns it to the Content Specialist.
+- Content Specialist “Submit for compliance approval” now creates a pending event checklist assignment from the selected checklist and custom risk items.
+- Checklist version review page with approve-and-publish or reject-with-reason actions; approval supersedes the previous effective version and writes to the checklist audit trail.
+- Event item verification page with verify or reject decisions; verifying the last outstanding item clears the event and issues its release certificate.
+- Compliance audit trail page with selectable event and checklist trails, integrity alerts and live hash-chain status.
+- Global header search across events, checklists, applications and organizers.
+- Shared `StatCard` component used by the Content Specialist queue and Compliance dashboards.
+- Shared `FieldTypeChip` component for field-type chips across checklist templates, event-specific checklists, version review and item verification.
+- Shared `Pagination` component and `usePagination` hook applied to application, checklist, event, version-history, review-queue, audit-trail and audit-chain list views.
+- Audit log tabs for organizer events and checklist details, grouped by event and checklist, with live entries for submissions and confirmations.
+- Every checklist version has a full lifecycle audit trail: created, edited, submitted, reviewed, approved/published, rejected or superseded.
+- Audit logs are ordered newest-first and presented as a tamper-evident hash chain with per-entry hashes and an integrity check.
+
+### Changed
+
+- Removed the redundant “What happens next” checklist footer; the actionable clearance status now sits above the checklist items.
+- Review Queues presents checklist versions and event items as tabs rather than stacked sections.
+- The checklist publication warning is now a dismissible alert on the Checklist versions tab.
+- Required checklist items in version review use a red asterisk instead of a “Required” label.
+- Checklist version reviews show only template items; custom risk items are reviewed with the event-specific checklist assignment.
+- Removed the redundant “Proposed checklist” header from the version review; section and item counts now sit in the subtitle.
+- Removed the redundant “Section ·” prefix from builder section headers, keeping only the item count.
+- Added a danger-ghost button variant with a red foreground and transparent background; the builder section delete icon uses it.
+- Builder drag targets now accept only their matching payload, so sections can no longer be dropped into item rows.
+- Builder items are draggable only from their grip handle; clicking the rest of the row opens the item editor.
+- Section reordering now shows the same horizontal insertion line used by item drops.
+- Removed the focus outline and ring from the builder danger-ghost delete control.
+- Checklist item rows no longer show a focus outline, ring or selected border.
+- Editing the checklist name no longer drops the builder into the read-only empty state; the builder route now uses a stable name.
+- Removed the version/status chip beside the checklist title.
+- Review checklist sections now match the builder styling, with separate bordered sections and the field-type badge above the item title.
+- Assignment custom risk items use event-scoped CRC IDs, secondary small text and a right-aligned weight, matching checklist items.
+- Moved the assigned checklist version from the section header to the checklist title.
+- Event checklist and event item helper text now uses dismissible info alerts, matching the checklist versions tab.
+- Added search and jurisdiction/type/event filters to all three Review Queues tabs.
+- Replaced the Event items sort select with sortable table headers.
+- Added sortable column headers to the Review Queues, Checklists, application list, organizer event list, audit trail and checklist version history tables.
+- Removed the standalone Audit Reports page; each audit trail now exports its own CSV and integrity report.
+- Moved the Verified badge beside the audit trail title and removed the duplicated event ID and trail-type badge from the header.
+- Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
+- Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
+- Dashboard number cards no longer use square brackets.
+- Audit trail hashing helpers moved to `src/lib/audit.ts` for reuse by reports.
+- Widened the sidebar and added a live Review Queues count for the Compliance Officer.
+- Removed the redundant Open action from audit trail rows; the trail name links to its detail page.
+- Removed the redundant “N items shown” labels now that pagination reports the range and total.
+- Removed the header role switcher; role changes happen through sign-in.
+- Notifications can now be cleared for the signed-in role instead of always clearing the Content Specialist list.
+
 ## [0.6.0] - 2026-12-01
 
 Sprint 4 — Event Organizer workflow.

@@ -4,6 +4,8 @@ export interface RoleNavItem {
   label: string;
   to: string;
   icon: string;
+  /** Optional live count source rendered after the label. */
+  badge?: "queue";
   /** Optional custom active-path check; defaults to the item path and its children. */
   match?: (pathname: string) => boolean;
 }
@@ -74,18 +76,36 @@ export const ROLES: Record<Role, RoleConfig> = {
     name: "Compliance Officer",
     shortName: "Compliance",
     description:
-      "Review submitted checklist versions and custom risk items, record decisions and publish the effective requirements.",
+      "Approve checklist versions before publication, verify the items organizers have confirmed, and keep the audit trail intact.",
     capabilities: [
-      { label: "Review submitted versions", icon: "lucide:shield-check" },
-      { label: "Approve or reject with reasons", icon: "lucide:gavel" },
-      { label: "Compare versions", icon: "lucide:git-compare" },
-      { label: "Publish effective checklists", icon: "lucide:badge-check" },
+      { label: "Approve checklist versions", icon: "lucide:badge-check" },
+      { label: "Verify confirmed event items", icon: "lucide:check-check" },
+      { label: "Reject with reasons", icon: "lucide:circle-x" },
+      { label: "Audit trail and reports", icon: "lucide:scroll-text" },
     ],
     nav: [
-      { label: "Review queue", to: "/", icon: "lucide:shield-check" },
-      { label: "Version decisions", to: "/decisions", icon: "lucide:gavel" },
+      {
+        label: "Review Queues",
+        to: "/",
+        icon: "lucide:shield-check",
+        badge: "queue",
+        match: (pathname) =>
+          pathname === "/" ||
+          pathname.startsWith("/review") ||
+          pathname.startsWith("/assignment") ||
+          pathname.startsWith("/verify"),
+      },
+      {
+        label: "Audit Trail",
+        to: "/audit",
+        icon: "lucide:scroll-text",
+        match: (pathname) =>
+          pathname === "/audit" ||
+          pathname.startsWith("/audit/event") ||
+          pathname.startsWith("/audit/checklist"),
+      },
     ],
-    implemented: false,
+    implemented: true,
   },
 };
 

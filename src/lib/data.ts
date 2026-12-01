@@ -81,6 +81,8 @@ export interface BuilderSection {
 export type BuilderStatus = "DRAFT" | "PENDING" | "APPROVED";
 
 export interface Builder {
+  /** Stable key used by the builder route, unaffected by renaming the display name. */
+  routeName: string;
   name: string;
   eventType: string;
   jur: string;
@@ -161,6 +163,89 @@ export interface OrgChecklist {
   customRiskItems: OrgChecklistItem[];
 }
 
+export type AuditKind =
+  | "submit"
+  | "assign"
+  | "confirm"
+  | "verify"
+  | "reject"
+  | "approve"
+  | "publish"
+  | "update"
+  | "certificate";
+
+export interface AuditEntry {
+  id: string;
+  at: string;
+  actor: string;
+  action: string;
+  detail?: string;
+  kind: AuditKind;
+}
+
+export interface ReviewItem {
+  id: string;
+  type: string;
+  text: string;
+  help?: string;
+  weight?: number;
+  req?: boolean;
+  code?: string;
+  reason?: string;
+}
+
+export interface ReviewSection {
+  id: string;
+  name: string;
+  items: ReviewItem[];
+}
+
+export type ReviewStatus = "pending" | "approved" | "rejected";
+
+export interface ComplianceReview {
+  id: string;
+  name: string;
+  type: string;
+  jur: string;
+  version: string;
+  scope: string;
+  summary: string;
+  changedItems: number;
+  submittedBy: string;
+  submittedAt: string;
+  waitingHours: number;
+  status: ReviewStatus;
+  decision?: string;
+  sections: ReviewSection[];
+}
+
+export interface ChecklistAssignment {
+  id: string;
+  appId: string;
+  eventName: string;
+  company: string;
+  eventDate?: string;
+  jur: string;
+  checklistName: string;
+  checklistVersion: string;
+  submittedBy: string;
+  submittedAt: string;
+  waitingHours: number;
+  status: ReviewStatus;
+  decision?: string;
+  customItems: ReviewItem[];
+}
+
+export interface AuditAlert {
+  id: string;
+  title: string;
+  detail: string;
+  entity: string;
+  group: string;
+  at: string;
+  resolvedAt?: string;
+}
+
 export interface SeedState {
   role: Role | null;
   apps: AppRow[];
@@ -170,6 +255,11 @@ export interface SeedState {
   orgEvents: OrgEvent[];
   orgChecklists: OrgChecklist[];
   submittedChecklists: Record<string, OrgChecklist>;
+  eventAuditLogs: Record<string, AuditEntry[]>;
+  checklistAuditLogs: Record<string, AuditEntry[]>;
+  complianceReviews: ComplianceReview[];
+  checklistAssignments: ChecklistAssignment[];
+  auditAlerts: AuditAlert[];
   notifications: Record<Role, string[]>;
 }
 
@@ -241,6 +331,7 @@ const DETAIL: AppDetail = {
 };
 
 const BUILDER: Builder = {
+  routeName: "Street Marathon – Harbour City",
   name: "Street Marathon – Harbour City",
   eventType: "Street marathon",
   jur: "Harbour City Council (MY)",
@@ -556,7 +647,7 @@ const ORG_CHECKLIST: OrgChecklist = {
   ],
   customRiskItems: [
     {
-      id: "o-r1", type: "NUMBER", response: "12", code: "CRC-1",
+      id: "o-r1", type: "NUMBER", response: "12", code: "CRC-1", weight: 8,
       text: "At least 12 extra crowd marshals between km 3 and km 5.",
       state: "confirmed",
       confirmedBy: "D. Ong · 6 Nov 10:20",
@@ -893,8 +984,9 @@ const BOTANIC_CHECKLIST: OrgChecklist = {
           text: "Road closure permit attached",
           help: "Northgate Council permit",
           weight: 9,
-          state: "confirmed",
-          confirmedBy: "D. Ong · 18 Nov 10:05",
+          state: "rejected",
+          rejectedBy: "A. Rahman · 21 Nov 11:05",
+          reason: "Permit expired on 31 Oct; upload the renewed permit.",
         },
         {
           id: "b-t2",
@@ -1109,6 +1201,448 @@ const ORG_CHECKLISTS: OrgChecklist[] = [
 
 
 
+
+function allChecklistItems(checklist: OrgChecklist) {
+  return [
+    ...checklist.sections.flatMap((section) => section.items),
+    ...checklist.customRiskItems,
+  ];
+}
+
+function buildEventAuditLogs(): Record<string, AuditEntry[]> {
+  const logs: Record<string, AuditEntry[]> = {};
+  ORG_EVENTS.forEach((event) => {
+    const checklist = ORG_CHECKLISTS.find((row) => row.eventId === event.id);
+    const entries: AuditEntry[] = [
+      {
+        id: `${event.id}-submitted`,
+        at: "Tue 3 Nov 2026, 09:00 MYT",
+        actor: event.submittedBy,
+        action: "Application submitted",
+        detail: `${event.reference} · ${event.description ?? event.name}`,
+        kind: "submit",
+      },
+    ];
+
+    if (event.status !== "submitted") {
+      entries.push({
+        id: `${event.id}-assigned`,
+        at: "Wed 4 Nov 2026, 10:05 MYT",
+        actor: "Priya Lim",
+        action: "Checklist assigned",
+        detail: checklist
+          ? `${checklist.checklistName} · ${checklist.version}`
+          : "Standard checklist assigned",
+        kind: "assign",
+      });
+    }
+
+    if (event.status === "confirm-items") {
+      entries.push({
+        id: `${event.id}-confirming`,
+        at: "Wed 4 Nov 2026, 11:00 MYT",
+        actor: event.submittedBy,
+        action: "Checklist confirmation started",
+        detail: "Organizer started confirming checklist items.",
+        kind: "confirm",
+      });
+    }
+
+    if (checklist) {
+      const items = allChecklistItems(checklist);
+      const rejected = items.find((item) => item.state === "rejected");
+      const verified = items.filter((item) => item.state === "verified").length;
+      if (rejected) {
+        entries.push({
+          id: `${event.id}-rejected`,
+          at: "6 Nov 2026, 09:20 MYT",
+          actor: "A. Rahman",
+          action: "Checklist item rejected",
+          detail: `${rejected.reason ?? rejected.text} — revised item required.`,
+          kind: "reject",
+        });
+      }
+      if (event.status === "awaiting-compliance" || event.status === "cleared") {
+        entries.push({
+          id: `${event.id}-compliance-submitted`,
+          at: "5 Nov 2026, 14:10 MYT",
+          actor: "Priya Lim",
+          action: "Checklist submitted for compliance review",
+          detail: `${items.length} checklist items sent for verification.`,
+          kind: "submit",
+        });
+        entries.push({
+          id: `${event.id}-verifying`,
+          at: "6 Nov 2026, 11:30 MYT",
+          actor: "A. Rahman",
+          action: "Compliance verification",
+          detail: `${verified} of ${items.length} items verified so far.`,
+          kind: "verify",
+        });
+      }
+    }
+
+    if (event.status === "cleared") {
+      entries.push({
+        id: `${event.id}-approved`,
+        at: event.approvedAt ?? `${event.date}, 16:20 MYT`,
+        actor: event.approvedBy ?? "A. Rahman",
+        action: "Checklist approved",
+        detail: "All checklist items verified by compliance.",
+        kind: "approve",
+      });
+      entries.push({
+        id: `${event.id}-certificate`,
+        at: event.approvedAt ?? `${event.date}, 16:20 MYT`,
+        actor: "EventSafe",
+        action: "Release certificate issued",
+        detail: event.certificateId,
+        kind: "certificate",
+      });
+    }
+
+    logs[event.id] = entries;
+  });
+  return logs;
+}
+
+function buildChecklistAuditLogs(): Record<string, AuditEntry[]> {
+  const logs: Record<string, AuditEntry[]> = {};
+  const grouped = new Map<string, Version[]>();
+  for (const version of VERSIONS) {
+    const list = grouped.get(version.name) ?? [];
+    list.push(version);
+    grouped.set(version.name, list);
+  }
+
+  for (const [name, versions] of grouped) {
+    type SortableEntry = AuditEntry & { sort: number };
+    const entries: SortableEntry[] = [
+      {
+        id: `${name}-created`,
+        at: "1 Oct 2026, 09:00 MYT",
+        actor: "Priya Lim",
+        action: "Checklist created",
+        detail: `${versions[0].type} · ${versions[0].jur}`,
+        kind: "update",
+        sort: 202610010900,
+      },
+    ];
+
+    const add = (
+      version: Version,
+      suffix: string,
+      at: string,
+      sort: number,
+      actor: string,
+      action: string,
+      kind: AuditKind,
+      detail?: string,
+    ) => {
+      entries.push({
+        id: `${version.id}-${suffix}`,
+        at,
+        actor,
+        action,
+        kind,
+        detail,
+        sort,
+      });
+    };
+
+    for (const version of versions) {
+      const draftDetail = "Initial structure drafted.";
+      const editDetail = "Sections, item wording and weights reviewed.";
+      const submitDetail = "Sent to the Compliance Officer for review.";
+
+      if (version.status === "Draft") {
+        add(version, "created", "5 Nov 2026, 09:00 MYT", 202611050900,
+          "Priya Lim", `Draft ${version.ver} created`, "update", draftDetail);
+        add(version, "edited", "6 Nov 2026, 10:00 MYT", 202611061000,
+          "Priya Lim", `Draft ${version.ver} edited`, "update", editDetail);
+        add(version, "saved", "6 Nov 2026, 10:30 MYT", 202611061030,
+          "Priya Lim", `Draft ${version.ver} saved`, "update",
+          "Not yet submitted for approval.");
+      } else if (version.status === "Pending approval") {
+        add(version, "created", "3 Nov 2026, 09:00 MYT", 202611030900,
+          "Priya Lim", `Draft ${version.ver} created`, "update", draftDetail);
+        add(version, "edited", "4 Nov 2026, 12:00 MYT", 202611041200,
+          "Priya Lim", `Draft ${version.ver} edited`, "update", editDetail);
+        add(version, "submitted", "5 Nov 2026, 13:40 MYT", 202611051340,
+          "Priya Lim", `Version ${version.ver} submitted for approval`, "submit", submitDetail);
+        add(version, "review", "5 Nov 2026, 14:10 MYT", 202611051410,
+          "A. Rahman", "Compliance review started", "verify",
+          "Compliance Officer opened the submitted version.");
+      } else if (version.status === "Effective") {
+        add(version, "created", "27 Oct 2026, 09:00 MYT", 202610270900,
+          "Priya Lim", `Draft ${version.ver} created`, "update", draftDetail);
+        add(version, "edited", "1 Nov 2026, 10:00 MYT", 202611011000,
+          "Priya Lim", `Draft ${version.ver} edited`, "update", editDetail);
+        add(version, "submitted", "2 Nov 2026, 09:30 MYT", 202611020930,
+          "Priya Lim", `Version ${version.ver} submitted for approval`, "submit", submitDetail);
+        add(version, "approved", "3 Nov 2026, 14:30 MYT", 202611031430,
+          "A. Rahman", `Version ${version.ver} approved`, "approve", version.decision);
+        add(version, "published", "3 Nov 2026, 14:45 MYT", 202611031445,
+          "Priya Lim", `Version ${version.ver} published`, "publish",
+          "Effective version published to organizers.");
+      } else if (version.status === "Rejected") {
+        add(version, "created", "3 Nov 2026, 09:00 MYT", 202611030900,
+          "Priya Lim", `Draft ${version.ver} created`, "update", draftDetail);
+        add(version, "edited", "4 Nov 2026, 10:00 MYT", 202611041000,
+          "Priya Lim", `Draft ${version.ver} edited`, "update", editDetail);
+        add(version, "submitted", "5 Nov 2026, 13:40 MYT", 202611051340,
+          "Priya Lim", `Version ${version.ver} submitted for approval`, "submit", submitDetail);
+        add(version, "review", "6 Nov 2026, 09:00 MYT", 202611060900,
+          "A. Rahman", "Compliance review started", "verify",
+          "Compliance Officer opened the submitted version.");
+        add(version, "rejected", "6 Nov 2026, 09:20 MYT", 202611060920,
+          "A. Rahman", `Version ${version.ver} rejected`, "reject", version.decision);
+      } else {
+        add(version, "created", "8 Oct 2026, 09:00 MYT", 202610080900,
+          "Priya Lim", `Draft ${version.ver} created`, "update", draftDetail);
+        add(version, "edited", "9 Oct 2026, 10:00 MYT", 202610091000,
+          "Priya Lim", `Draft ${version.ver} edited`, "update", editDetail);
+        add(version, "submitted", "10 Oct 2026, 09:00 MYT", 202610100900,
+          "Priya Lim", `Version ${version.ver} submitted for approval`, "submit", submitDetail);
+        add(version, "approved", "12 Oct 2026, 09:00 MYT", 202610120900,
+          "A. Rahman", `Version ${version.ver} approved`, "approve", version.decision);
+        add(version, "published", "12 Oct 2026, 09:30 MYT", 202610120930,
+          "Priya Lim", `Version ${version.ver} published`, "publish",
+          "Effective version published to organizers.");
+        add(version, "superseded", "3 Nov 2026, 14:50 MYT", 202611031450,
+          "EventSafe", `Version ${version.ver} superseded`, "update",
+          "Replaced by a newer effective version.");
+      }
+    }
+
+    logs[name] = entries
+      .sort((a, b) => a.sort - b.sort)
+      .map(({ sort: _sort, ...entry }) => entry);
+  }
+
+  return logs;
+}
+
+const COMPLIANCE_REVIEWS: ComplianceReview[] = [
+  {
+    id: "cr-1",
+    name: "City Half Marathon",
+    type: "Street marathon",
+    jur: "Northgate Council (AU)",
+    version: "v1.0",
+    scope: "City Half Marathon",
+    summary: "New checklist",
+    changedItems: 5,
+    submittedBy: "Priya Lim",
+    submittedAt: "5 Nov 2026, 13:40 MYT",
+    waitingHours: 21,
+    status: "pending",
+    sections: [
+      {
+        id: "chr-s1",
+        name: "Crowd Management",
+        items: [
+          {
+            id: "chr-1",
+            type: "NUMBER",
+            text: "Expected peak crowd at any one time",
+            weight: 6,
+            req: true,
+          },
+          {
+            id: "chr-2",
+            type: "YES/NO",
+            text: "Crowd barriers placed at all choke points",
+            help: "Includes the river bridge turn and finish chute.",
+            weight: 8,
+            req: true,
+          },
+          {
+            id: "chr-3",
+            type: "TEXT",
+            text: "Marshal briefing completed",
+            help: "Before gates open",
+            weight: 5,
+            req: true,
+          },
+        ],
+      },
+      {
+        id: "chr-s2",
+        name: "Traffic Control",
+        items: [
+          {
+            id: "chr-4",
+            type: "FILE",
+            text: "Road closure permit attached",
+            weight: 9,
+            req: true,
+          },
+          {
+            id: "chr-5",
+            type: "YES/NO",
+            text: "Traffic management plan agreed with police",
+            weight: 8,
+            req: true,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "cr-2",
+    name: "Spring Food Fair",
+    type: "Festival",
+    jur: "Riverside Shire (UK)",
+    version: "v1.0",
+    scope: "Spring Food Fair",
+    summary: "New checklist",
+    changedItems: 5,
+    submittedBy: "J. Wong",
+    submittedAt: "5 Nov 2026, 19:05 MYT",
+    waitingHours: 16,
+    status: "pending",
+    sections: [
+      {
+        id: "sff-s1",
+        name: "Fire Safety",
+        items: [
+          {
+            id: "sff-1",
+            type: "FILE",
+            text: "Fire safety plan attached",
+            help: "Includes gas cylinder storage",
+            weight: 9,
+            req: true,
+          },
+          {
+            id: "sff-2",
+            type: "YES/NO",
+            text: "Extinguishers at every cooking stall",
+            weight: 8,
+            req: true,
+          },
+          {
+            id: "sff-3",
+            type: "NUMBER",
+            text: "Maximum gas cylinders per stall",
+            weight: 7,
+            req: true,
+          },
+        ],
+      },
+      {
+        id: "sff-s2",
+        name: "Crowd & Site",
+        items: [
+          {
+            id: "sff-4",
+            type: "NUMBER",
+            text: "Minimum aisle width between stalls",
+            help: "Metres",
+            weight: 6,
+            req: true,
+          },
+          {
+            id: "sff-5",
+            type: "YES/NO",
+            text: "First-aid point staffed for the whole event",
+            weight: 7,
+            req: true,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "cr-3",
+    name: "Street Marathon – Harbour City",
+    type: "Street marathon",
+    jur: "Harbour City Council (MY)",
+    version: "v1.1",
+    scope: "All events of this type",
+    summary: "Revision of effective v1.0 · 2 items changed",
+    changedItems: 2,
+    submittedBy: "Priya Lim",
+    submittedAt: "6 Nov 2026, 10:35 MYT",
+    waitingHours: 1,
+    status: "pending",
+    sections: BUILDER.sections.map((section) => ({
+      id: section.id,
+      name: section.name,
+      items: section.items.map((item) => ({
+        id: item.id,
+        type: item.type,
+        text: item.text,
+        help: item.help,
+        weight: item.weight ?? undefined,
+        req: item.req,
+      })),
+    })),
+  },
+];
+
+const CHECKLIST_ASSIGNMENTS: ChecklistAssignment[] = [
+  {
+    id: "asg-1",
+    appId: "EVT-2026-0027",
+    eventName: "City Half Marathon",
+    company: "RunWell Ltd",
+    eventDate: "Sat 21 Nov 2026",
+    jur: "Northgate Council (AU)",
+    checklistName: "Standard Road Event",
+    checklistVersion: "v4.2",
+    submittedBy: "Priya Lim",
+    submittedAt: "5 Nov 2026, 13:40 MYT",
+    waitingHours: 21,
+    status: "pending",
+    customItems: [
+      {
+        id: "asg-1-crc-1",
+        type: "YES/NO",
+        code: "CRC-1",
+        text: "Extra marshals stationed at the river bridge turn.",
+        weight: 8,
+        reason: "tight turn on the 10 km course",
+      },
+      {
+        id: "asg-1-crc-2",
+        type: "YES/NO",
+        code: "CRC-2",
+        text: "Ambulance access via the north gate kept clear at all times.",
+        weight: 7,
+        reason: "single access road",
+      },
+    ],
+  },
+  {
+    id: "asg-2",
+    appId: "EVT-2026-0029",
+    eventName: "Spring Food Fair",
+    company: "Eat Local",
+    eventDate: "Sun 22 Nov 2026",
+    jur: "Riverside Shire (UK)",
+    checklistName: "Outdoor Festival over 10,000",
+    checklistVersion: "v3.0",
+    submittedBy: "J. Wong",
+    submittedAt: "5 Nov 2026, 19:05 MYT",
+    waitingHours: 16,
+    status: "pending",
+    customItems: [
+      {
+        id: "asg-2-crc-1",
+        type: "YES/NO",
+        code: "CRC-1",
+        text: "Open-flame cooking only in the designated zone.",
+        weight: 8,
+        reason: "covered market stalls",
+      },
+    ],
+  },
+];
+
+const AUDIT_ALERTS: AuditAlert[] = [];
+
 export const createSeed = (): SeedState => ({
   role: null,
   apps: structuredClone(APPS),
@@ -1118,6 +1652,11 @@ export const createSeed = (): SeedState => ({
   orgEvents: structuredClone(ORG_EVENTS),
   orgChecklists: structuredClone(ORG_CHECKLISTS),
   submittedChecklists: structuredClone(SUBMITTED_CHECKLISTS),
+  eventAuditLogs: buildEventAuditLogs(),
+  checklistAuditLogs: buildChecklistAuditLogs(),
+  complianceReviews: structuredClone(COMPLIANCE_REVIEWS),
+  checklistAssignments: structuredClone(CHECKLIST_ASSIGNMENTS),
+  auditAlerts: structuredClone(AUDIT_ALERTS),
   notifications: {
     cs: [
       "EVT-2026-0031 Bayfront Music Festival is over the 24h target",
@@ -1125,6 +1664,12 @@ export const createSeed = (): SeedState => ({
       "New application EVT-2026-0043 Lantern Walk 2026",
     ],
     org: [],
-    co: [],
+    co: [
+      "Street Marathon – Harbour City v1.1 is waiting for approval",
+      "3 event items were confirmed by Pace Events",
+      "1 rejected item is awaiting organizer resubmission",
+      "Audit timestamp alert raised for Street Marathon – Harbour City",
+      "Spring Food Fair v1.0 has been waiting 16h",
+    ],
   },
 });
