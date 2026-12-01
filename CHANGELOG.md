@@ -47,6 +47,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Replaced the Event items sort select with sortable table headers.
 - Added sortable column headers to the Review Queues, Checklists, application list, organizer event list, audit trail and checklist version history tables.
 - Removed the standalone Audit Reports page; each audit trail now exports its own CSV and integrity report.
+- Moved the Verified badge beside the audit trail title and removed the duplicated event ID from the metadata line.
 - Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
 - Dashboard number cards no longer use square brackets.

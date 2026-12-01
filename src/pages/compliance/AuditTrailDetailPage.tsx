@@ -111,20 +111,20 @@ export function AuditTrailDetailPage({
                   {kind === "event" ? "Event trail" : "Checklist trail"}
                 </Chip>
               </div>
-              <h1 className="mt-2 text-[30px] font-semibold leading-tight">
-                {label}
-              </h1>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <h1 className="text-[30px] font-semibold leading-tight">
+                  {label}
+                </h1>
+                <Chip tone="success">
+                  <Icon icon="lucide:shield-check" className="h-3 w-3" />
+                  Verified
+                </Chip>
+              </div>
               <p className="mt-1 text-sm text-muted">
-                {event
-                  ? `${event.reference} · ${event.date} · ${event.jur}`
-                  : "Checklist content trail"}
+                {event ? `${event.date} · ${event.jur}` : "Checklist content trail"}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Chip tone="success">
-                <Icon icon="lucide:shield-check" className="h-3 w-3" />
-                Verified
-              </Chip>
               <Button className="h-9 px-3 text-[12px]" onClick={exportCsv}>
                 <Icon icon="lucide:download" className="h-3.5 w-3.5" />
                 Export CSV
