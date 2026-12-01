@@ -89,8 +89,19 @@ export function ReviewQueuesPage() {
         <StatCard
           label="Audit integrity alerts"
           value={openAlerts.length}
-          icon={<Icon icon="lucide:triangle-alert" className="h-3.5 w-3.5" />}
-          emphasis
+          icon={
+            <Icon
+              icon={
+                openAlerts.length > 0
+                  ? "lucide:triangle-alert"
+                  : "lucide:shield-check"
+              }
+              className={`h-3.5 w-3.5 ${
+                openAlerts.length > 0 ? "" : "text-success"
+              }`}
+            />
+          }
+          emphasis={openAlerts.length > 0}
           footer={
             <div className="flex flex-col items-start gap-1">
               {alert ? (
@@ -102,7 +113,7 @@ export function ReviewQueuesPage() {
                   Mark reviewed
                 </button>
               ) : (
-                <p className="text-success">No open alerts</p>
+                <p className="text-success">All chains intact</p>
               )}
               <button
                 type="button"

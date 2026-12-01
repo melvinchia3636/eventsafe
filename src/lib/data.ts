@@ -1598,17 +1598,7 @@ const COMPLIANCE_REVIEWS: ComplianceReview[] = [
   },
 ];
 
-const AUDIT_ALERTS: AuditAlert[] = [
-  {
-    id: "alert-1",
-    title: "Backfilled audit entry",
-    detail:
-      "The October migration imported a legacy entry into the “Street Marathon – Harbour City” trail. Its recorded time is four minutes earlier than the preceding automated entry; the hash chain is intact, but the imported timestamp needs sign-off.",
-    entity: "Street Marathon – Harbour City",
-    group: "checklist",
-    at: "6 Nov 2026, 10:42 MYT",
-  },
-];
+const AUDIT_ALERTS: AuditAlert[] = [];
 
 export const createSeed = (): SeedState => ({
   role: null,

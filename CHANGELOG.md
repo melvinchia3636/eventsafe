@@ -22,6 +22,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Review Queues presents checklist versions and event items as tabs rather than stacked sections.
+- Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Dashboard number cards no longer use square brackets.
 - Audit trail hashing helpers moved to `src/lib/audit.ts` for reuse by reports.
 - Widened the sidebar and added a live Review Queues count for the Compliance Officer.

@@ -227,21 +227,7 @@ function loadState(): SeedState {
             ),
           ];
         }
-        if (!parsed.auditAlerts) {
-          parsed.auditAlerts = seed.auditAlerts;
-        } else {
-          const savedAlerts = parsed.auditAlerts;
-          const seededIds = new Set(seed.auditAlerts.map((alert) => alert.id));
-          parsed.auditAlerts = [
-            ...seed.auditAlerts.map((alert) => {
-              const saved = savedAlerts.find((row) => row.id === alert.id);
-              return saved
-                ? { ...alert, resolvedAt: saved.resolvedAt }
-                : alert;
-            }),
-            ...savedAlerts.filter((alert) => !seededIds.has(alert.id)),
-          ];
-        }
+        parsed.auditAlerts = seed.auditAlerts;
         if (!parsed.submittedChecklists) {
           parsed.submittedChecklists = seed.submittedChecklists;
         } else {
