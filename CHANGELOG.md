@@ -7,7 +7,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Compliance Officer workflow: Review Queues dashboard with version-approval and event-item-verification tabs.
+- Compliance Officer workflow: Review Queues dashboard with checklist-template, event-checklist and event-item tabs.
+- Event-specific checklist assignments and their custom risk items now require Compliance Officer approval before they are published to the organizer.
+- Event checklist assignment review page with approve-and-assign or reject-with-reason actions; approval moves the application to Published and rejection returns it to the Content Specialist.
+- Content Specialist “Submit for compliance approval” now creates a pending event checklist assignment from the selected checklist and custom risk items.
 - Checklist version review page with approve-and-publish or reject-with-reason actions; approval supersedes the previous effective version and writes to the checklist audit trail.
 - Event item verification page with verify or reject decisions; verifying the last outstanding item clears the event and issues its release certificate.
 - Compliance audit trail page with selectable event and checklist trails, integrity alerts and live hash-chain status.
@@ -26,6 +29,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Review Queues presents checklist versions and event items as tabs rather than stacked sections.
 - The checklist publication warning is now a dismissible alert on the Checklist versions tab.
 - Required checklist items in version review use a red asterisk instead of a “Required” label.
+- Checklist version reviews show only template items; custom risk items are reviewed with the event-specific checklist assignment.
+- Removed the redundant “Proposed checklist” header from the version review; section and item counts now sit in the subtitle.
 - Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
 - Dashboard number cards no longer use square brackets.

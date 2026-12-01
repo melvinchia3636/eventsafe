@@ -61,8 +61,9 @@ Event Organizer:
 
 Compliance Officer:
 
-- `/` — Review Queues: checklist versions awaiting publication approval and confirmed event items awaiting verification
-- `/review/:reviewId` — checklist version review with approve-and-publish or reject-with-reason actions
+- `/` — Review Queues: checklist templates, event checklist assignments and confirmed event items awaiting decisions
+- `/review/:reviewId` — checklist template version review with approve-and-publish or reject-with-reason actions
+- `/assignment/:assignmentId` — event-specific checklist assignment review with approve-and-assign or reject-with-reason actions
 - `/verify/:eventId/:itemId` — verify or reject one confirmed event checklist item
 - `/audit` — audit trail master list of event and checklist trails
 - `/audit/event/:eventId` — event audit trail detail

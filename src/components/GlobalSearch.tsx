@@ -20,6 +20,7 @@ export function GlobalSearch() {
     orgChecklists,
     versions,
     complianceReviews,
+    checklistAssignments,
   } = useStore();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -54,6 +55,27 @@ export function GlobalSearch() {
             meta: `Checklist version · ${review.status}`,
             icon: "lucide:list-checks",
             to: `/review/${review.id}`,
+          });
+        }
+      }
+      for (const assignment of checklistAssignments) {
+        if (
+          (assignment.status === "pending" ||
+            assignment.status === "rejected") &&
+          matches(
+            assignment.eventName,
+            assignment.appId,
+            assignment.company,
+            assignment.checklistName,
+            assignment.jur,
+          )
+        ) {
+          items.push({
+            key: `assignment-${assignment.id}`,
+            label: `${assignment.eventName} · ${assignment.checklistName}`,
+            meta: `Event checklist · ${assignment.status}`,
+            icon: "lucide:clipboard-check",
+            to: `/assignment/${assignment.id}`,
           });
         }
       }
@@ -132,6 +154,7 @@ export function GlobalSearch() {
     return items.slice(0, 7);
   }, [
     apps,
+    checklistAssignments,
     complianceReviews,
     orgChecklists,
     orgEvents,

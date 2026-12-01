@@ -11,6 +11,7 @@ import { MyEventsPage } from "./pages/organizer/MyEventsPage";
 import { AuditReportsPage } from "./pages/compliance/AuditReportsPage";
 import { AuditTrailDetailPage } from "./pages/compliance/AuditTrailDetailPage";
 import { AuditTrailPage } from "./pages/compliance/AuditTrailPage";
+import { AssignmentDetailPage } from "./pages/compliance/AssignmentDetailPage";
 import { ReviewDetailPage } from "./pages/compliance/ReviewDetailPage";
 import { ReviewQueuesPage } from "./pages/compliance/ReviewQueuesPage";
 import { VerifyItemPage } from "./pages/compliance/VerifyItemPage";
@@ -80,6 +81,10 @@ export default function App() {
             <>
               <Route index element={<ReviewQueuesPage />} />
               <Route path="review/:reviewId" element={<ReviewDetailPage />} />
+              <Route
+                path="assignment/:assignmentId"
+                element={<AssignmentDetailPage />}
+              />
               <Route
                 path="verify/:eventId/:itemId"
                 element={<VerifyItemPage />}

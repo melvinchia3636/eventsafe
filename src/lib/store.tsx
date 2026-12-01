@@ -16,12 +16,14 @@ import {
   type AppRow,
   type Builder,
   type AuditEntry,
+  type ChecklistAssignment,
   type ComplianceReview,
   type DocRow,
   type DraftItem,
   type OrgChecklist,
   type OrgChecklistItem,
   type OrgEvent,
+  type ReviewItem,
   type Role,
   type SeedState,
   type Version,
@@ -56,6 +58,8 @@ interface StoreValue extends SeedState {
   confirmOrgItem: (id: string, response: string) => void;
   approveReview: (id: string) => void;
   rejectReview: (id: string, reason: string) => void;
+  approveAssignment: (id: string) => void;
+  rejectAssignment: (id: string, reason: string) => void;
   verifyOrgItem: (eventId: string, itemId: string) => void;
   rejectOrgItem: (eventId: string, itemId: string, reason: string) => void;
   resolveAuditAlert: (id: string) => void;
@@ -217,15 +221,81 @@ function loadState(): SeedState {
         if (!parsed.complianceReviews) {
           parsed.complianceReviews = seed.complianceReviews;
         } else {
-          const knownReviews = new Set(
-            parsed.complianceReviews.map((review) => review.id),
+          const savedReviews = parsed.complianceReviews;
+          const seededReviewIds = new Set(
+            seed.complianceReviews.map((review) => review.id),
           );
           parsed.complianceReviews = [
-            ...parsed.complianceReviews,
-            ...seed.complianceReviews.filter(
-              (review) => !knownReviews.has(review.id),
+            ...seed.complianceReviews.map((review) => {
+              const saved = savedReviews.find((row) => row.id === review.id);
+              return saved
+                ? {
+                    ...review,
+                    status: saved.status,
+                    decision: saved.decision,
+                  }
+                : review;
+            }),
+            ...savedReviews.filter(
+              (review) => !seededReviewIds.has(review.id),
             ),
           ];
+        }
+        if (!parsed.checklistAssignments) {
+          parsed.checklistAssignments = seed.checklistAssignments;
+        } else {
+          const knownAssignments = new Set(
+            parsed.checklistAssignments.map((assignment) => assignment.id),
+          );
+          parsed.checklistAssignments = [
+            ...parsed.checklistAssignments,
+            ...seed.checklistAssignments.filter(
+              (assignment) => !knownAssignments.has(assignment.id),
+            ),
+          ];
+        }
+        const assignedAppIds = new Set(
+          parsed.checklistAssignments.map((assignment) => assignment.appId),
+        );
+        for (const app of parsed.apps.filter(
+          (row) => row.stage === "awaiting" && !assignedAppIds.has(row.id),
+        )) {
+          const suggestion = parsed.appDetail.suggestions.find(
+            (row) =>
+              row.id === parsed.appDetail.choice ||
+              row.name === parsed.appDetail.choice,
+          );
+          const checklistName = suggestion?.name ?? parsed.appDetail.choice;
+          const checklistVersion =
+            parsed.versions.find(
+              (version) =>
+                version.name === checklistName &&
+                version.status === "Effective",
+            )?.ver ?? "v1.0";
+          parsed.checklistAssignments.push({
+            id: `asg-backfill-${app.id}`,
+            appId: app.id,
+            eventName: app.name,
+            company: app.company,
+            eventDate: parsed.appDetail.details
+              .find(([label]) => label === "Date and time")?.[1]
+              ?.split(",")[0],
+            jur: app.jur,
+            checklistName,
+            checklistVersion,
+            submittedBy: "Priya Lim",
+            submittedAt: "5 Nov 2026, 13:40 MYT",
+            waitingHours: app.wait,
+            status: "pending",
+            customItems: parsed.appDetail.crc.map((item) => ({
+              id: item.id,
+              type: "YES/NO",
+              code: item.id,
+              text: item.text,
+              weight: item.weight,
+              reason: item.reason,
+            })),
+          });
         }
         parsed.auditAlerts = seed.auditAlerts;
         if (!parsed.submittedChecklists) {
@@ -572,7 +642,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         waitingHours: 0,
         status: "pending",
         sections,
-        customItems: [],
       };
       return {
         ...prev,
@@ -626,14 +695,62 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const assignApp = useCallback(
     (id: string) => {
-      setState((prev) => ({
-        ...prev,
-        apps: prev.apps.map((app) =>
-          app.id === id
-            ? { ...app, stage: "awaiting", assignee: "AR" }
-            : app,
-        ),
-      }));
+      const stamp = orgNowStamp();
+      setState((prev) => {
+        const app = prev.apps.find((row) => row.id === id);
+        if (!app) return prev;
+        const suggestion = prev.appDetail.suggestions.find(
+          (row) =>
+            row.id === prev.appDetail.choice ||
+            row.name === prev.appDetail.choice,
+        );
+        const checklistName = suggestion?.name ?? prev.appDetail.choice;
+        const checklistVersion =
+          prev.versions.find(
+            (version) =>
+              version.name === checklistName && version.status === "Effective",
+          )?.ver ?? "v1.0";
+        const eventDate = prev.appDetail.details
+          .find(([label]) => label === "Date and time")?.[1]
+          ?.split(",")[0];
+        const customItems: ReviewItem[] = prev.appDetail.crc.map((item) => ({
+          id: item.id,
+          type: "YES/NO",
+          code: item.id,
+          text: item.text,
+          weight: item.weight,
+          reason: item.reason,
+        }));
+        const assignment: ChecklistAssignment = {
+          id: `asg-${Date.now()}`,
+          appId: app.id,
+          eventName: app.name,
+          company: app.company,
+          eventDate,
+          jur: app.jur,
+          checklistName,
+          checklistVersion,
+          submittedBy: USERS.cs.name,
+          submittedAt: stamp,
+          waitingHours: 0,
+          status: "pending",
+          customItems,
+        };
+        const alreadyPending = prev.checklistAssignments.some(
+          (row) => row.appId === app.id && row.status === "pending",
+        );
+        return {
+          ...prev,
+          apps: prev.apps.map((row) =>
+            row.id === id
+              ? { ...row, stage: "awaiting", assignee: "AR" }
+              : row,
+          ),
+          checklistAssignments: alreadyPending
+            ? prev.checklistAssignments
+            : [assignment, ...prev.checklistAssignments],
+        };
+      });
       notify(`${id} sent to the Compliance Officer for approval`, "success");
     },
     [notify],
@@ -891,6 +1008,89 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       notify(`Rejected ${review.name} ${review.version}`, "warning");
     },
     [notify, state.complianceReviews],
+  );
+
+  const approveAssignment = useCallback(
+    (id: string) => {
+      const stamp = orgNowStamp();
+      const assignment = state.checklistAssignments.find((row) => row.id === id);
+      if (!assignment) return;
+      setState((prev) => ({
+        ...prev,
+        checklistAssignments: prev.checklistAssignments.map((row) =>
+          row.id === id
+            ? {
+                ...row,
+                status: "approved" as const,
+                decision: `Approved · A. Rahman · ${stamp}`,
+              }
+            : row,
+        ),
+        apps: prev.apps.map((app) =>
+          app.id === assignment.appId
+            ? {
+                ...app,
+                stage: "published" as const,
+                assignee: "AR",
+                done: `Done · ${assignment.checklistName} ${assignment.checklistVersion}`,
+              }
+            : app,
+        ),
+        notifications: {
+          ...prev.notifications,
+          cs: [
+            `A. Rahman approved the event checklist for ${assignment.eventName}`,
+            ...prev.notifications.cs,
+          ],
+          org: [
+            `A checklist was assigned to ${assignment.eventName}`,
+            ...prev.notifications.org,
+          ],
+        },
+      }));
+      notify(
+        `Event checklist approved for ${assignment.eventName}`,
+        "success",
+      );
+    },
+    [notify, state.checklistAssignments],
+  );
+
+  const rejectAssignment = useCallback(
+    (id: string, reason: string) => {
+      const stamp = orgNowStamp();
+      const assignment = state.checklistAssignments.find((row) => row.id === id);
+      if (!assignment) return;
+      setState((prev) => ({
+        ...prev,
+        checklistAssignments: prev.checklistAssignments.map((row) =>
+          row.id === id
+            ? {
+                ...row,
+                status: "rejected" as const,
+                decision: `Rejected · “${reason}” · ${stamp}`,
+              }
+            : row,
+        ),
+        apps: prev.apps.map((app) =>
+          app.id === assignment.appId
+            ? { ...app, stage: "assigning" as const, assignee: null }
+            : app,
+        ),
+        notifications: {
+          ...prev.notifications,
+          cs: [
+            `A. Rahman rejected the event checklist for ${assignment.eventName} — revise required`,
+            ...prev.notifications.cs,
+          ],
+        },
+      }));
+      notify(
+        `Event checklist rejected for ${assignment.eventName}`,
+        "warning",
+      );
+    },
+    [notify, state.checklistAssignments],
   );
 
   const verifyOrgItem = useCallback(
@@ -1209,6 +1409,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       confirmOrgItem,
       approveReview,
       rejectReview,
+      approveAssignment,
+      rejectAssignment,
       verifyOrgItem,
       rejectOrgItem,
       resolveAuditAlert,
@@ -1243,6 +1445,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       confirmOrgItem,
       approveReview,
       rejectReview,
+      approveAssignment,
+      rejectAssignment,
       verifyOrgItem,
       rejectOrgItem,
       resolveAuditAlert,
