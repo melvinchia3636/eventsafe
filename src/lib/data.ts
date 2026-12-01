@@ -1601,9 +1601,9 @@ const COMPLIANCE_REVIEWS: ComplianceReview[] = [
 const AUDIT_ALERTS: AuditAlert[] = [
   {
     id: "alert-1",
-    title: "Out-of-order audit timestamp",
+    title: "Backfilled audit entry",
     detail:
-      "An entry in the “Street Marathon – Harbour City” trail was recorded four minutes before its predecessor. The hash chain is intact; the timestamp needs review.",
+      "The October migration imported a legacy entry into the “Street Marathon – Harbour City” trail. Its recorded time is four minutes earlier than the preceding automated entry; the hash chain is intact, but the imported timestamp needs sign-off.",
     entity: "Street Marathon – Harbour City",
     group: "checklist",
     at: "6 Nov 2026, 10:42 MYT",
