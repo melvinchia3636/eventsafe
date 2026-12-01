@@ -4,10 +4,8 @@ import { useStore } from "../../lib/store";
 import { usePagination } from "../../lib/usePagination";
 import { AuditLog } from "../../components/AuditLog";
 import { ItemEditorModal } from "../../components/ItemEditorModal";
-import {
-  ChecklistItemType,
-  FIELD_TYPES,
-} from "../../components/checklist/ChecklistItemType";
+import { ChecklistItemType } from "../../components/checklist/ChecklistItemType";
+import { FIELD_TYPES } from "../../lib/itemTypes";
 import {
   Alert,
   BackLink,
