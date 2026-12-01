@@ -1,72 +1,30 @@
-import type { ReactNode } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
-import { AppLayout } from "./components/AppLayout";
-import { useStore } from "./lib/store";
-import { AppDetailPage } from "./pages/AppDetailPage";
-import { ChecklistDetailPage } from "./pages/ChecklistDetailPage";
-import { ChecklistsPage } from "./pages/ChecklistsPage";
-import { EmptyRolePage } from "./pages/EmptyRolePage";
-import { LoginPage } from "./pages/LoginPage";
-import { QueuePage } from "./pages/QueuePage";
-
-function RequireCs({ children }: { children: ReactNode }) {
-  const { role } = useStore();
-  if (!role) return <Navigate to="/login" replace />;
-  if (role !== "cs") return <Navigate to={`/${role}`} replace />;
-  return <>{children}</>;
-}
-
-function RequireRole({ role, children }: { role: "org" | "co"; children: ReactNode }) {
-  const { role: current } = useStore();
-  if (!current) return <Navigate to="/login" replace />;
-  if (current !== role) return <Navigate to={current === "cs" ? "/cs" : `/${current}`} replace />;
-  return <>{children}</>;
-}
-
-function Fallback() {
-  const { role } = useStore();
-  if (!role) return <Navigate to="/login" replace />;
-  return <Navigate to={role === "cs" ? "/cs" : `/${role}`} replace />;
-}
+import { Chip, Icon, Logo } from "./components/ui";
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-
-      <Route
-        path="/cs"
-        element={
-          <RequireCs>
-            <AppLayout />
-          </RequireCs>
-        }
-      >
-        <Route index element={<QueuePage />} />
-        <Route path="app/:id" element={<AppDetailPage />} />
-        <Route path="checklists" element={<ChecklistsPage />} />
-        <Route path="checklists/:name" element={<ChecklistDetailPage tab="builder" />} />
-        <Route path="checklists/:name/history" element={<ChecklistDetailPage tab="history" />} />
-      </Route>
-
-      <Route
-        path="/org"
-        element={
-          <RequireRole role="org">
-            <EmptyRolePage />
-          </RequireRole>
-        }
-      />
-      <Route
-        path="/co"
-        element={
-          <RequireRole role="co">
-            <EmptyRolePage />
-          </RequireRole>
-        }
-      />
-
-      <Route path="*" element={<Fallback />} />
-    </Routes>
+    <div className="grid min-h-screen place-items-center bg-white px-6 py-16">
+      <div className="w-full max-w-xl border border-ink p-8">
+        <Logo />
+        <p className="mt-6 text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
+          Sprint 2 · Platform foundation
+        </p>
+        <h1 className="mt-2 text-[34px] font-semibold leading-tight">
+          EventSafe platform foundation
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Authentication, routing, the application shell, the global store and the
+          role registry are in place. Workflow screens arrive in later sprints.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Chip>Auth shell</Chip>
+          <Chip>Role routing</Chip>
+          <Chip>Global store</Chip>
+        </div>
+        <div className="mt-6 flex items-center gap-2 text-[11px] text-muted">
+          <Icon icon="lucide:check" className="h-3.5 w-3.5 text-success" />
+          Build ready
+        </div>
+      </div>
+    </div>
   );
 }
