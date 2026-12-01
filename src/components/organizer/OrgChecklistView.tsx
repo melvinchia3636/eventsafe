@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { OrgItemField } from "./OrgItemField";
-import { Alert, Button, ChecklistProgressBar, Count, Icon } from "../ui";
+import { Button, ChecklistProgressBar, Count, Icon } from "../ui";
 import type { OrgChecklist, OrgChecklistItem } from "../../lib/data";
 import { FIELD_TYPE_LABEL, orgProgress, sectionProgress } from "../../lib/org";
 import { useStore } from "../../lib/store";
@@ -132,7 +132,6 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
   const { orgEvents, confirmOrgItem } = useStore();
   const progress = orgProgress(checklist);
   const event = orgEvents.find((row) => row.id === checklist.eventId);
-  const cleared = progress.total > 0 && progress.verified === progress.total;
 
   return (
     <>
@@ -162,24 +161,6 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
         </div>
       </section>
 
-      <Alert variant={cleared ? "success" : "info"} className="mt-4">
-        {cleared ? (
-          <>
-            <b>Cleared for release:</b> every item is confirmed by you and verified by
-            compliance.
-          </>
-        ) : (
-          <>
-            <b>Not cleared yet:</b> {progress.notConfirmed} items need your confirmation
-            {progress.rejected > 0
-              ? `, ${progress.rejected} rejected item${
-                  progress.rejected === 1 ? "" : "s"
-                } to revise`
-              : ""}
-            , {progress.awaitingCompliance} need compliance verification.
-          </>
-        )}
-      </Alert>
 
       <div className="mt-4 flex flex-col gap-4">
         {checklist.sections.map((section) => {
