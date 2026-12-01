@@ -77,7 +77,7 @@ export function GlobalSearch() {
             label: event.name,
             meta: `Event trail · ${event.reference}`,
             icon: "lucide:scroll-text",
-            to: `/audit?${new URLSearchParams({ group: `event:${event.id}` })}`,
+            to: `/audit/event/${event.id}`,
           });
         }
       }
@@ -88,7 +88,7 @@ export function GlobalSearch() {
             label: name,
             meta: "Checklist trail",
             icon: "lucide:list-checks",
-            to: `/audit?${new URLSearchParams({ group: `checklist:${name}` })}`,
+            to: `/audit/checklist/${encodeURIComponent(name)}`,
           });
         }
       }

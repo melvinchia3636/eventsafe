@@ -98,7 +98,10 @@ export const ROLES: Record<Role, RoleConfig> = {
         label: "Audit Trail",
         to: "/audit",
         icon: "lucide:scroll-text",
-        match: (pathname) => pathname === "/audit",
+        match: (pathname) =>
+          pathname === "/audit" ||
+          pathname.startsWith("/audit/event") ||
+          pathname.startsWith("/audit/checklist"),
       },
       {
         label: "Audit Reports",

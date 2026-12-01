@@ -64,7 +64,9 @@ Compliance Officer:
 - `/` — Review Queues: checklist versions awaiting publication approval and confirmed event items awaiting verification
 - `/review/:reviewId` — checklist version review with approve-and-publish or reject-with-reason actions
 - `/verify/:eventId/:itemId` — verify or reject one confirmed event checklist item
-- `/audit` — cross-entity audit trail with integrity alerts and hash-chain status
+- `/audit` — audit trail master list of event and checklist trails
+- `/audit/event/:eventId` — event audit trail detail
+- `/audit/checklist/:name` — checklist audit trail detail
 - `/audit/reports` — exportable decision, clearance, publication and integrity reports
 
 Legacy `/cs/*`, `/org/*` and `/co/*` URLs redirect to their root equivalents.
