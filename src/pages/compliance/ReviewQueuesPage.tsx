@@ -25,6 +25,12 @@ import { usePagination } from "../../lib/usePagination";
 
 type SortKey = "nearest" | "oldest" | "weight";
 
+const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: "nearest", label: "Event date ↑" },
+  { key: "oldest", label: "Longest waiting ↑" },
+  { key: "weight", label: "Highest weight ↓" },
+];
+
 export function ReviewQueuesPage() {
   const {
     complianceReviews,
@@ -542,17 +548,30 @@ export function ReviewQueuesPage() {
                 </option>
               ))}
             </SelectField>
-            <SelectField
-              label="Sort"
-              value={sort}
-              onChange={(event) => setSort(event.target.value as SortKey)}
-              fieldClassName="w-[190px]"
-              className="h-10"
-            >
-              <option value="nearest">Nearest event date ↑</option>
-              <option value="oldest">Longest waiting ↑</option>
-              <option value="weight">Highest weight ↓</option>
-            </SelectField>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2 text-[12px]">
+            <span className="text-muted">Sort</span>
+            <div className="inline-flex border border-ink">
+              {SORT_OPTIONS.map((option) => {
+                const active = sort === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSort(option.key)}
+                    className={`h-8 px-2.5 text-[11px] font-medium transition-colors ${
+                      active
+                        ? "bg-ink text-white"
+                        : "bg-white text-ink hover:bg-wash"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="mt-3 overflow-x-auto border border-ink">

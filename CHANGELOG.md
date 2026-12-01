@@ -45,6 +45,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Moved the assigned checklist version from the section header to the checklist title.
 - Event checklist and event item helper text now uses dismissible info alerts, matching the checklist versions tab.
 - Added search and jurisdiction/type/event filters to all three Review Queues tabs.
+- Replaced the Event items sort select with a segmented sort control above the table.
 - Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
 - Dashboard number cards no longer use square brackets.
