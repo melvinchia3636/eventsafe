@@ -9,6 +9,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { EventDetailPage } from "./pages/organizer/EventDetailPage";
 import { MyEventsPage } from "./pages/organizer/MyEventsPage";
 import { AuditReportsPage } from "./pages/compliance/AuditReportsPage";
+import { AuditTrailDetailPage } from "./pages/compliance/AuditTrailDetailPage";
 import { AuditTrailPage } from "./pages/compliance/AuditTrailPage";
 import { ReviewDetailPage } from "./pages/compliance/ReviewDetailPage";
 import { ReviewQueuesPage } from "./pages/compliance/ReviewQueuesPage";
@@ -84,6 +85,14 @@ export default function App() {
                 element={<VerifyItemPage />}
               />
               <Route path="audit" element={<AuditTrailPage />} />
+              <Route
+                path="audit/event/:eventId"
+                element={<AuditTrailDetailPage kind="event" />}
+              />
+              <Route
+                path="audit/checklist/:name"
+                element={<AuditTrailDetailPage kind="checklist" />}
+              />
               <Route path="audit/reports" element={<AuditReportsPage />} />
             </>
           )}

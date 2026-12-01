@@ -1,36 +1,39 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { AuditLog } from "../../components/AuditLog";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Alert,
   Button,
   Chip,
-  EmptyState,
-  EventIdBadge,
+  Count,
   Icon,
+  Tabs,
   TextInput,
 } from "../../components/ui";
-import type { AuditEntry, OrgEvent } from "../../lib/data";
+import type { AuditEntry } from "../../lib/data";
 import { useStore } from "../../lib/store";
+
+type TrailKind = "event" | "checklist";
 
 interface TrailGroup {
   key: string;
-  kind: "event" | "checklist";
+  kind: TrailKind;
   label: string;
   meta: string;
   entries: AuditEntry[];
-  event?: OrgEvent;
+  href: string;
 }
 
+const TAB_ITEMS: { key: "all" | TrailKind; label: string }[] = [
+  { key: "all", label: "All trails" },
+  { key: "event", label: "Events" },
+  { key: "checklist", label: "Checklists" },
+];
+
 export function AuditTrailPage() {
-  const {
-    orgEvents,
-    eventAuditLogs,
-    checklistAuditLogs,
-    auditAlerts,
-    resolveAuditAlert,
-  } = useStore();
-  const [params, setParams] = useSearchParams();
+  const { orgEvents, eventAuditLogs, checklistAuditLogs, auditAlerts } =
+    useStore();
+  const navigate = useNavigate();
+  const [tab, setTab] = useState<"all" | TrailKind>("all");
   const [query, setQuery] = useState("");
 
   const groups = useMemo<TrailGroup[]>(() => {
@@ -41,7 +44,7 @@ export function AuditTrailPage() {
         label: event.name,
         meta: `${event.reference} · ${event.date}`,
         entries: eventAuditLogs[event.id] ?? [],
-        event,
+        href: `/audit/event/${event.id}`,
       }))
       .filter((group) => group.entries.length > 0);
     const checklists = Object.entries(checklistAuditLogs)
@@ -52,30 +55,30 @@ export function AuditTrailPage() {
         label: name,
         meta: "Checklist content trail",
         entries,
+        href: `/audit/checklist/${encodeURIComponent(name)}`,
       }))
       .sort((a, b) => a.label.localeCompare(b.label));
     return [...events, ...checklists];
-  }, [orgEvents, eventAuditLogs, checklistAuditLogs]);
+  }, [eventAuditLogs, checklistAuditLogs, orgEvents]);
 
-  const filtered = groups.filter((group) =>
-    `${group.label} ${group.meta}`
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
-  );
-  const eventGroups = filtered.filter((group) => group.kind === "event");
-  const checklistGroups = filtered.filter((group) => group.kind === "checklist");
-
-  const requested = params.get("group");
-  const selected =
-    groups.find((group) => group.key === requested) ??
-    groups.find((group) => group.kind === "event") ??
-    groups[0];
-
+  const openAlerts = auditAlerts.filter((alert) => !alert.resolvedAt);
   const totalEntries = groups.reduce(
     (total, group) => total + group.entries.length,
     0,
   );
-  const openAlerts = auditAlerts.filter((alert) => !alert.resolvedAt);
+
+  const visible = groups.filter((group) => {
+    if (tab !== "all" && group.kind !== tab) return false;
+    return `${group.label} ${group.meta}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase());
+  });
+
+  const alertsFor = (group: TrailGroup) =>
+    openAlerts.some(
+      (alert) =>
+        alert.group === group.kind && alert.entity === group.label,
+    );
 
   return (
     <div>
@@ -88,163 +91,153 @@ export function AuditTrailPage() {
       </div>
 
       {openAlerts.length === 0 ? (
-        <Alert variant="success" className="mt-4" title="All audit chains intact">
+        <Alert variant="success" className="mt-5" title="All audit chains intact">
           {groups.length} trails and {totalEntries} entries verified. No integrity alerts
           are open.
         </Alert>
-      ) : null}
+      ) : (
+        openAlerts.map((alert) => (
+          <Alert
+            key={alert.id}
+            variant="warning"
+            className="mt-5"
+            title={alert.title}
+          >
+            {alert.detail}
+            <div className="mt-1 text-[11px] opacity-80">
+              {alert.entity} · raised {alert.at}
+            </div>
+          </Alert>
+        ))
+      )}
 
-      {openAlerts.map((alert) => (
-        <Alert
-          key={alert.id}
-          variant="warning"
-          className="mt-4"
-          title={alert.title}
-          action={
-            <Button
-              className="h-8 px-3 text-[12px]"
-              onClick={() => resolveAuditAlert(alert.id)}
-            >
-              Mark reviewed
-            </Button>
-          }
-        >
-          {alert.detail}
-          <div className="mt-1 text-[11px] opacity-80">
-            {alert.entity} · raised {alert.at}
-          </div>
-        </Alert>
-      ))}
-
-      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="border border-ink">
-          <div className="border-b border-ink bg-wash p-3">
-            <TextInput
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Filter trails…"
-              aria-label="Filter audit trails"
-              className="h-9"
-            />
-          </div>
-          <div className="max-h-[70vh] overflow-y-auto p-2">
-            <GroupList
-              title="Events"
-              groups={eventGroups}
-              selectedKey={selected?.key}
-              onSelect={(key) => setParams({ group: key })}
-            />
-            <GroupList
-              title="Checklists"
-              groups={checklistGroups}
-              selectedKey={selected?.key}
-              onSelect={(key) => setParams({ group: key })}
-            />
-            {filtered.length === 0 ? (
-              <p className="px-2 py-6 text-center text-[12px] text-muted">
-                No trails match the filter.
-              </p>
-            ) : null}
-          </div>
-        </aside>
-
-        <div className="min-w-0">
-          {selected ? (
+      <Tabs
+        items={TAB_ITEMS.map((item) => ({
+          key: item.key,
+          label: (
             <>
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {selected.event ? (
-                      <EventIdBadge id={selected.event.reference} />
-                    ) : (
-                      <Chip>
-                        <Icon icon="lucide:list-checks" className="h-3 w-3" />
-                        Checklist
-                      </Chip>
-                    )}
-                    <span className="text-[11px] uppercase tracking-[0.1em] text-muted">
-                      {selected.kind} trail
-                    </span>
-                  </div>
-                  <h2 className="mt-1 text-[20px] font-semibold">{selected.label}</h2>
-                  <p className="text-[11px] text-muted">{selected.meta}</p>
-                </div>
-                <span className="text-[11px] text-muted">
-                  {selected.entries.length} entries
-                </span>
-              </div>
-              <AuditLog entries={selected.entries} />
-            </>
-          ) : (
-            <EmptyState
-              icon={<Icon icon="lucide:scroll-text" className="h-8 w-8" />}
-              title="No audit trails yet"
-              body="Audit entries appear when applications, checklists and verifications are recorded."
-            />
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function GroupList({
-  title,
-  groups,
-  selectedKey,
-  onSelect,
-}: {
-  title: string;
-  groups: TrailGroup[];
-  selectedKey?: string;
-  onSelect: (key: string) => void;
-}) {
-  if (groups.length === 0) return null;
-  return (
-    <div className="mb-2">
-      <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
-        {title}
-      </div>
-      <div className="flex flex-col gap-1">
-        {groups.map((group) => {
-          const active = group.key === selectedKey;
-          return (
-            <button
-              key={group.key}
-              type="button"
-              onClick={() => onSelect(group.key)}
-              className={`flex w-full items-start gap-2 border px-2 py-2 text-left ${
-                active
-                  ? "border-ink bg-ink text-white"
-                  : "border-transparent hover:bg-wash"
-              }`}
-            >
-              <Icon
-                icon={group.kind === "event" ? "lucide:calendar-days" : "lucide:list-checks"}
-                className="mt-0.5 h-3.5 w-3.5 shrink-0"
+              {item.label}{" "}
+              <Count
+                value={
+                  item.key === "all"
+                    ? groups.length
+                    : groups.filter((group) => group.kind === item.key).length
+                }
               />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12px] font-medium">
-                  {group.label}
-                </span>
-                <span
-                  className={`block truncate text-[10px] ${
-                    active ? "text-white/60" : "text-muted"
-                  }`}
-                >
-                  {group.meta}
-                </span>
-              </span>
-              <span
-                className={`font-mono text-[10px] ${
-                  active ? "text-white/60" : "text-muted"
-                }`}
-              >
-                {group.entries.length}
-              </span>
-            </button>
-          );
-        })}
+            </>
+          ),
+        }))}
+        active={tab}
+        onChange={(key) => setTab(key as "all" | TrailKind)}
+        className="mt-5"
+      />
+
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <TextInput
+          label="Search trails"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Event, checklist or event ID…"
+          fieldClassName="min-w-[260px] flex-1"
+          className="h-10"
+        />
+        <p className="pb-2.5 text-[11px] text-muted">
+          {visible.length} trail{visible.length === 1 ? "" : "s"} shown
+        </p>
+      </div>
+
+      <div className="mt-5 overflow-x-auto border border-ink">
+        <table className="w-full min-w-[920px] border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-ink bg-wash text-left">
+              {["Trail", "Type", "Entries", "Latest activity", "Integrity", ""].map(
+                (heading, index) => (
+                  <th
+                    key={heading || index}
+                    className="px-3 py-2.5 text-[12px] font-semibold"
+                  >
+                    {heading}
+                  </th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {visible.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-3 py-10 text-center text-muted">
+                  No audit trails match the search.
+                </td>
+              </tr>
+            ) : (
+              visible.map((group) => {
+                const latest = group.entries[group.entries.length - 1];
+                const flagged = alertsFor(group);
+                return (
+                  <tr
+                    key={group.key}
+                    className="border-b border-ink/10 last:border-b-0"
+                  >
+                    <td className="px-3 py-3">
+                      <Link
+                        to={group.href}
+                        className="font-medium underline decoration-ink/30 underline-offset-2"
+                      >
+                        {group.label}
+                      </Link>
+                      <div className="text-[11px] text-muted">{group.meta}</div>
+                    </td>
+                    <td className="px-3 py-3">
+                      <Chip className="text-[10px]">
+                        <Icon
+                          icon={
+                            group.kind === "event"
+                              ? "lucide:calendar-days"
+                              : "lucide:list-checks"
+                          }
+                          className="h-3 w-3"
+                        />
+                        {group.kind === "event" ? "Event" : "Checklist"}
+                      </Chip>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px]">
+                      {group.entries.length}
+                    </td>
+                    <td className="max-w-[320px] px-3 py-3">
+                      <div className="truncate text-[12px]">
+                        {latest?.action ?? "—"}
+                      </div>
+                      <div className="text-[11px] text-muted">
+                        {latest?.at ?? "—"}
+                      </div>
+                    </td>
+                    <td className="px-3 py-3">
+                      <Chip tone={flagged ? "warning" : "success"}>
+                        <Icon
+                          icon={
+                            flagged
+                              ? "lucide:triangle-alert"
+                              : "lucide:shield-check"
+                          }
+                          className="h-3 w-3"
+                        />
+                        {flagged ? "Review" : "Verified"}
+                      </Chip>
+                    </td>
+                    <td className="px-3 py-3 text-right">
+                      <Button
+                        className="h-9 px-3 text-[12px]"
+                        onClick={() => navigate(group.href)}
+                      >
+                        Open <Icon icon="lucide:arrow-right" className="h-3.5 w-3.5" />
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
       </div>
     </div>
   );
