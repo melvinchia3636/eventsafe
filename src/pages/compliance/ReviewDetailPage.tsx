@@ -91,40 +91,43 @@ export function ReviewDetailPage() {
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex flex-col gap-5">
-          <section className="border border-ink">
-            {review.sections.map((section) => (
-              <section key={section.id} className="border-b border-ink last:border-b-0">
-                <header className="flex items-center justify-between gap-2 bg-wash/60 px-4 py-2">
-                  <h3 className="text-[14px] font-semibold">{section.name}</h3>
-                  <span className="text-[11px] text-muted">
-                    {section.items.length} items
-                  </span>
-                </header>
+        <div className="flex flex-col gap-4">
+          {review.sections.map((section) => (
+            <section key={section.id} className="border border-ink">
+              <header className="flex items-center justify-between gap-2 border-b border-ink bg-wash px-3 py-2">
+                <h3 className="text-[15px] font-medium">{section.name}</h3>
+                <span className="shrink-0 text-[11px] text-muted">
+                  {section.items.length}{" "}
+                  {section.items.length === 1 ? "item" : "items"}
+                </span>
+              </header>
+              <div className="flex flex-col">
                 {section.items.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-start justify-between gap-4 border-b border-ink/10 px-4 py-3 last:border-b-0"
+                    className="flex items-start justify-between gap-4 border-b border-ink/10 px-3 py-3 last:border-b-0"
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[13px] font-medium">
-                        {item.text}
-                        {item.req ? (
-                          <span
-                            className="text-danger"
-                            aria-label="Required"
-                            title="Required"
-                          >
-                            {" "}
-                            *
-                          </span>
-                        ) : null}
-                      </div>
-                      {item.help ? (
-                        <div className="text-[11px] text-muted">{item.help}</div>
-                      ) : null}
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted">
+                    <div className="flex min-w-0 flex-1 items-start gap-2">
+                      <div className="shrink-0 pt-0.5">
                         <FieldTypeChip type={item.type} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[13px] font-medium">
+                          {item.text}
+                          {item.req ? (
+                            <span
+                              className="text-danger"
+                              aria-label="Required"
+                              title="Required"
+                            >
+                              {" "}
+                              *
+                            </span>
+                          ) : null}
+                        </div>
+                        {item.help ? (
+                          <div className="text-[11px] text-muted">{item.help}</div>
+                        ) : null}
                       </div>
                     </div>
                     <div className="shrink-0 text-right text-[11px] text-muted">
@@ -135,9 +138,9 @@ export function ReviewDetailPage() {
                     </div>
                   </div>
                 ))}
-              </section>
-            ))}
-          </section>
+              </div>
+            </section>
+          ))}
         </div>
 
         <div className="flex flex-col gap-5">
