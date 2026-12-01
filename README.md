@@ -1,6 +1,6 @@
 # EventSafe Prototype
 
-A clickable prototype of **EventSafe**, a civic event-safety checklist platform. This build focuses on the **Content Specialist** workflow: triaging event applications, assigning checklists, editing checklist versions, and tracking compliance decisions.
+A clickable prototype of **EventSafe**, a civic event-safety checklist platform. This build covers the **Content Specialist**, **Event Organizer** and **Compliance Officer** workflows end to end, with versioned checklists, event-specific assignments and a tamper-evident audit trail.
 
 ## Stack
 
