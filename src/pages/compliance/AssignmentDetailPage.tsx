@@ -35,7 +35,7 @@ export function AssignmentDetailPage() {
           Back to review queues
         </BackLink>
         <EmptyState
-          icon={<Icon icon="lucide:list-x" className="h-8 w-8" />}
+          icon={<Icon icon="tabler:clipboard-x" className="h-8 w-8" />}
           title="Assignment not found"
           body="This event checklist is no longer waiting for approval."
         />
@@ -56,7 +56,7 @@ export function AssignmentDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             <EventIdBadge id={assignment.appId} />
             <Chip>
-              <Icon icon="lucide:list-checks" className="h-3 w-3" />
+              <Icon icon="tabler:list-check" className="h-3 w-3" />
               Event checklist
             </Chip>
           </div>
@@ -80,10 +80,10 @@ export function AssignmentDetailPage() {
           <Icon
             icon={
               assignment.status === "approved"
-                ? "lucide:badge-check"
+                ? "tabler:rosette-discount-check"
                 : assignment.status === "rejected"
-                  ? "lucide:circle-x"
-                  : "lucide:clock"
+                  ? "tabler:circle-x"
+                  : "tabler:clock"
             }
             className="h-3 w-3"
           />
@@ -119,7 +119,7 @@ export function AssignmentDetailPage() {
           <section className="border border-ink">
             <header className="flex items-center justify-between gap-2 border-b border-ink bg-wash px-3 py-2">
               <h2 className="flex items-center gap-1 text-[15px] font-medium">
-                <Icon icon="lucide:shield-alert" className="h-4 w-4" />
+                <Icon icon="tabler:shield-exclamation" className="h-4 w-4" />
                 Custom risk items
                 <Count value={assignment.customItems.length} />
               </h2>
@@ -206,7 +206,7 @@ export function AssignmentDetailPage() {
                       navigate("/");
                     }}
                   >
-                    <Icon icon="lucide:badge-check" className="h-4 w-4" />
+                    <Icon icon="tabler:rosette-discount-check" className="h-4 w-4" />
                     Approve &amp; assign
                   </Button>
                   <Button
@@ -214,14 +214,14 @@ export function AssignmentDetailPage() {
                     className="h-11 w-full"
                     onClick={() => setRejectOpen(true)}
                   >
-                    <Icon icon="lucide:circle-x" className="h-4 w-4" />
+                    <Icon icon="tabler:circle-x" className="h-4 w-4" />
                     Reject…
                   </Button>
                 </div>
               </>
             ) : (
               <Button className="mt-4 h-10 w-full" onClick={() => navigate("/")}>
-                <Icon icon="lucide:arrow-left" className="h-4 w-4" />
+                <Icon icon="tabler:arrow-left" className="h-4 w-4" />
                 Back to review queues
               </Button>
             )}
@@ -249,7 +249,7 @@ export function AssignmentDetailPage() {
                 navigate("/");
               }}
             >
-              <Icon icon="lucide:circle-x" className="h-4 w-4" />
+              <Icon icon="tabler:circle-x" className="h-4 w-4" />
               Reject assignment
             </Button>
           </>

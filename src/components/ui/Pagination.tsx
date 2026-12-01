@@ -40,7 +40,7 @@ export function Pagination({
           aria-label={`Previous ${label} page`}
           className="inline-flex h-8 cursor-pointer items-center gap-1 border border-ink bg-white px-2.5 font-medium hover:bg-wash disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <Icon icon="lucide:arrow-left" className="h-3.5 w-3.5" />
+          <Icon icon="tabler:arrow-left" className="h-3.5 w-3.5" />
           Prev
         </button>
         <span className="whitespace-nowrap font-mono text-[11px] text-muted">
@@ -54,7 +54,7 @@ export function Pagination({
           className="inline-flex h-8 cursor-pointer items-center gap-1 border border-ink bg-white px-2.5 font-medium hover:bg-wash disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next
-          <Icon icon="lucide:arrow-right" className="h-3.5 w-3.5" />
+          <Icon icon="tabler:arrow-right" className="h-3.5 w-3.5" />
         </button>
       </div>
     </div>

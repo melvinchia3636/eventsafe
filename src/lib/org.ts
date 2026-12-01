@@ -12,22 +12,22 @@ export const ORG_STATUS_META: Record<
 > = {
   submitted: {
     label: "Application submitted",
-    icon: "lucide:clock",
+    icon: "tabler:clock",
     dashed: true,
   },
   "confirm-items": {
     label: "Confirm checklist items",
-    icon: "lucide:circle-alert",
+    icon: "tabler:alert-circle",
     solid: true,
   },
   "awaiting-compliance": {
     label: "Awaiting compliance",
-    icon: "lucide:clock",
+    icon: "tabler:clock",
     dashed: true,
   },
   cleared: {
     label: "Cleared for release",
-    icon: "lucide:check",
+    icon: "tabler:check",
     solid: true,
   },
 };

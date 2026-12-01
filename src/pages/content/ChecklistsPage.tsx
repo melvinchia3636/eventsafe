@@ -93,7 +93,7 @@ export function ChecklistsPage() {
             navigate(`/checklists/${encodeURIComponent(builder.name)}`);
           }}
         >
-          <Icon icon="lucide:plus" className="h-4 w-4" /> New checklist
+          <Icon icon="tabler:plus" className="h-4 w-4" /> New checklist
         </Button>
       </div>
 
@@ -185,12 +185,12 @@ export function ChecklistsPage() {
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex gap-1.5">
-                        <Button className="h-8 px-3 text-[12px]" onClick={() => navigate(href)}><Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View</Button>
+                        <Button className="h-8 px-3 text-[12px]" onClick={() => navigate(href)}><Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View</Button>
                         <Button
                           className="h-8 px-3 text-[12px]"
                           onClick={() => navigate(`${href}/history`)}
                         >
-                          <Icon icon="lucide:history" className="h-3.5 w-3.5" /> History
+                          <Icon icon="tabler:history" className="h-3.5 w-3.5" /> History
                         </Button>
                       </div>
                     </td>

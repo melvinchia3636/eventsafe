@@ -7,7 +7,7 @@ A clickable prototype of **EventSafe**, a civic event-safety checklist platform.
 - Bun + Vite + React + TypeScript
 - Tailwind CSS v4
 - React Router
-- Iconify (offline Lucide set)
+- Iconify (offline Tabler set)
 
 ## Getting started
 

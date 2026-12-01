@@ -53,7 +53,7 @@ export function GlobalSearch() {
             key: `review-${review.id}`,
             label: `${review.name} · ${review.version}`,
             meta: `Checklist version · ${review.status}`,
-            icon: "lucide:list-checks",
+            icon: "tabler:list-check",
             to: `/review/${review.id}`,
           });
         }
@@ -74,7 +74,7 @@ export function GlobalSearch() {
             key: `assignment-${assignment.id}`,
             label: `${assignment.eventName} · ${assignment.checklistName}`,
             meta: `Event checklist · ${assignment.status}`,
-            icon: "lucide:clipboard-check",
+            icon: "tabler:clipboard-check",
             to: `/assignment/${assignment.id}`,
           });
         }
@@ -87,7 +87,7 @@ export function GlobalSearch() {
             key: `verify-${row.event.id}-${row.item.id}`,
             label: row.item.text,
             meta: `${row.event.name} · awaiting verification`,
-            icon: "lucide:check-check",
+            icon: "tabler:checks",
             to: `/verify/${row.event.id}/${row.item.id}`,
           });
         }
@@ -98,7 +98,7 @@ export function GlobalSearch() {
             key: `event-${event.id}`,
             label: event.name,
             meta: `Event trail · ${event.reference}`,
-            icon: "lucide:scroll-text",
+            icon: "tabler:file-description",
             to: `/audit/event/${event.id}`,
           });
         }
@@ -109,7 +109,7 @@ export function GlobalSearch() {
             key: `checklist-${name}`,
             label: name,
             meta: "Checklist trail",
-            icon: "lucide:list-checks",
+            icon: "tabler:list-check",
             to: `/audit/checklist/${encodeURIComponent(name)}`,
           });
         }
@@ -121,7 +121,7 @@ export function GlobalSearch() {
             key: event.id,
             label: event.name,
             meta: `${event.reference} · ${event.date}`,
-            icon: "lucide:calendar-days",
+            icon: "tabler:calendar-event",
             to: `/events/${event.id}`,
           });
         }
@@ -133,7 +133,7 @@ export function GlobalSearch() {
             key: app.id,
             label: app.name,
             meta: `${app.id} · ${app.company}`,
-            icon: "lucide:clipboard-list",
+            icon: "tabler:clipboard-list",
             to: `/app/${app.id}`,
           });
         }
@@ -144,7 +144,7 @@ export function GlobalSearch() {
             key: name,
             label: name,
             meta: "Checklist",
-            icon: "lucide:list-checks",
+            icon: "tabler:list-check",
             to: `/checklists/${encodeURIComponent(name)}`,
           });
         }
@@ -173,7 +173,7 @@ export function GlobalSearch() {
     <div ref={rootRef} className="relative ml-6 hidden min-w-0 max-w-[520px] flex-1 lg:block">
       <div className="relative">
         <Icon
-          icon="lucide:search"
+          icon="tabler:search"
           className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
         />
         <input

@@ -27,7 +27,7 @@ export function ReviewDetailPage() {
           Back to review queues
         </BackLink>
         <EmptyState
-          icon={<Icon icon="lucide:file-x" className="h-8 w-8" />}
+          icon={<Icon icon="tabler:file-x" className="h-8 w-8" />}
           title="Review not found"
           body="This checklist version is no longer in the review queue."
         />
@@ -51,7 +51,7 @@ export function ReviewDetailPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Chip>
-              <Icon icon="lucide:list-checks" className="h-3 w-3" /> Checklist version
+              <Icon icon="tabler:list-check" className="h-3 w-3" /> Checklist version
             </Chip>
             <Chip tone="muted">{review.type}</Chip>
           </div>
@@ -75,10 +75,10 @@ export function ReviewDetailPage() {
           <Icon
             icon={
               review.status === "approved"
-                ? "lucide:badge-check"
+                ? "tabler:rosette-discount-check"
                 : review.status === "rejected"
-                  ? "lucide:circle-x"
-                  : "lucide:clock"
+                  ? "tabler:circle-x"
+                  : "tabler:clock"
             }
             className="h-3 w-3"
           />
@@ -181,7 +181,7 @@ export function ReviewDetailPage() {
                       navigate("/");
                     }}
                   >
-                    <Icon icon="lucide:badge-check" className="h-4 w-4" />
+                    <Icon icon="tabler:rosette-discount-check" className="h-4 w-4" />
                     Approve &amp; publish
                   </Button>
                   <Button
@@ -189,18 +189,18 @@ export function ReviewDetailPage() {
                     className="h-11 w-full"
                     onClick={() => setRejectOpen(true)}
                   >
-                    <Icon icon="lucide:circle-x" className="h-4 w-4" />
+                    <Icon icon="tabler:circle-x" className="h-4 w-4" />
                     Reject…
                   </Button>
                 </div>
                 <p className="mt-3 flex items-center gap-1.5 text-[10px] text-muted">
-                  <Icon icon="lucide:scroll-text" className="h-3 w-3" />
+                  <Icon icon="tabler:file-description" className="h-3 w-3" />
                   The decision is written to the checklist audit trail.
                 </p>
               </>
             ) : (
               <Button className="mt-4 h-10 w-full" onClick={() => navigate("/")}>
-                <Icon icon="lucide:arrow-left" className="h-4 w-4" />
+                <Icon icon="tabler:arrow-left" className="h-4 w-4" />
                 Back to review queues
               </Button>
             )}
@@ -228,7 +228,7 @@ export function ReviewDetailPage() {
                 navigate("/");
               }}
             >
-              <Icon icon="lucide:circle-x" className="h-4 w-4" />
+              <Icon icon="tabler:circle-x" className="h-4 w-4" />
               Reject version
             </Button>
           </>

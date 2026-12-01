@@ -20,7 +20,7 @@ export function BackLink({
         className,
       )}
     >
-      <Icon icon="lucide:arrow-left" className="h-3.5 w-3.5" />
+      <Icon icon="tabler:arrow-left" className="h-3.5 w-3.5" />
       {children}
     </Link>
   );

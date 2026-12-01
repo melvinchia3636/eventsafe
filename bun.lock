@@ -5,7 +5,7 @@
     "": {
       "name": "evs-vite",
       "dependencies": {
-        "@iconify-json/lucide": "^1.2.162",
+        "@iconify-json/tabler": "^1.2.48",
         "@iconify/react": "^6.0.4",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -25,7 +25,7 @@
     },
   },
   "packages": {
-    "@iconify-json/lucide": ["@iconify-json/lucide@1.2.162", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-j3aI5VOvgf/qzKHDG8/UVnQSl9Id6FhZ/PoN8DpYAiRQwUM7r3z69lJCpniRivsz1LAoWYJVI5OIBmw9GmHNrQ=="],
+    "@iconify-json/tabler": ["@iconify-json/tabler@1.2.48", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-ch46eIJ82lWPNML3IKjBlxRwJI1iHyllP/zJFphANyBsS2EWDntL+pRe7G0Cn7/46wJ0zgZiJqp84o/WHF3Eug=="],
 
     "@iconify/react": ["@iconify/react@6.0.4", "", { "dependencies": { "@iconify/types": "^2.0.0" }, "peerDependencies": { "react": ">=18.0.0" } }, "sha512-7nKd1eF52E1QGIl46eDWfMNPuTQHUxsXoK2Evgtu5jr386jCWTuWFLHM9vfsTNbUcKp+uq6ao+3skNUalDhH/w=="],
 

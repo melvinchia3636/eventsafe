@@ -217,7 +217,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
               errors.plan ? "border-danger" : "border-ink/60"
             }`}
           >
-            <Icon icon="lucide:upload" className="h-5 w-5" />
+            <Icon icon="tabler:upload" className="h-5 w-5" />
             <span className="text-[13px] font-medium">Drag a file here or choose a file</span>
             <span className="text-[11px] text-muted">PDF, JPG or PNG · up to 20 MB</span>
             <input
@@ -230,7 +230,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
           {planFile && (
             <div className="flex items-center justify-between gap-3 border border-ink/20 px-3 py-2 text-[12px]">
               <span className="flex min-w-0 items-center gap-1.5">
-                <Icon icon="lucide:check" className="h-3.5 w-3.5 shrink-0" />
+                <Icon icon="tabler:check" className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{planFile.name}</span>
               </span>
               <span className="shrink-0 text-muted">{planFile.size}</span>
@@ -251,7 +251,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
                 key={`${doc.name}-${doc.size}`}
                 className="flex items-center gap-3 border-b border-ink/10 px-3 py-2 text-[12px] last:border-b-0"
               >
-                <Icon icon="lucide:check" className="h-3.5 w-3.5 shrink-0" />
+                <Icon icon="tabler:check" className="h-3.5 w-3.5 shrink-0" />
                 <span className="min-w-0 flex-1 truncate">
                   {doc.name} · {doc.size}
                 </span>
@@ -274,7 +274,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
               className="h-10 w-full"
               onClick={() => docInput.current?.click()}
             >
-              <Icon icon="lucide:plus" className="h-4 w-4" /> Add another document
+              <Icon icon="tabler:plus" className="h-4 w-4" /> Add another document
             </Button>
             <input ref={docInput} type="file" multiple className="hidden" onChange={addDocs} />
           </div>
@@ -287,10 +287,10 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
           className="h-11"
           onClick={() => notify("Draft saved · application not submitted", "info")}
         >
-          <Icon icon="lucide:save" className="h-4 w-4" /> Save as draft
+          <Icon icon="tabler:device-floppy" className="h-4 w-4" /> Save as draft
         </Button>
         <Button type="submit" variant="primary" className="h-11">
-          <Icon icon="lucide:send" className="h-4 w-4" /> Submit application
+          <Icon icon="tabler:send" className="h-4 w-4" /> Submit application
         </Button>
       </div>
     </form>

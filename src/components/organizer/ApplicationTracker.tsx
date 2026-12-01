@@ -56,7 +56,7 @@ export function ApplicationTracker({ event }: { event: OrgEvent }) {
                         : "border-ink text-muted",
                   )}
                 >
-                  {done ? <Icon icon="lucide:check" className="h-3.5 w-3.5" /> : index + 1}
+                  {done ? <Icon icon="tabler:check" className="h-3.5 w-3.5" /> : index + 1}
                 </span>
                 {index < STEPS.length - 1 && (
                   <span className="my-1 w-px flex-1 bg-ink/20" />

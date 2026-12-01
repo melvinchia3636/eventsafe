@@ -90,7 +90,7 @@ export function AuditTrailDetailPage({
 
       {!exists ? (
         <EmptyState
-          icon={<Icon icon="lucide:scroll-text" className="h-8 w-8" />}
+          icon={<Icon icon="tabler:file-description" className="h-8 w-8" />}
           title="Trail not found"
           body="This audit trail is no longer available."
         />
@@ -103,7 +103,7 @@ export function AuditTrailDetailPage({
                   <EventIdBadge id={event.reference} />
                 ) : (
                   <Chip>
-                    <Icon icon="lucide:list-checks" className="h-3 w-3" />
+                    <Icon icon="tabler:list-check" className="h-3 w-3" />
                     Checklist
                   </Chip>
                 )}
@@ -113,7 +113,7 @@ export function AuditTrailDetailPage({
                   {label}
                 </h1>
                 <Chip tone="success">
-                  <Icon icon="lucide:shield-check" className="h-3 w-3" />
+                  <Icon icon="tabler:shield-check" className="h-3 w-3" />
                   Verified
                 </Chip>
               </div>
@@ -123,14 +123,14 @@ export function AuditTrailDetailPage({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button className="h-9 px-3 text-[12px]" onClick={exportCsv}>
-                <Icon icon="lucide:download" className="h-3.5 w-3.5" />
+                <Icon icon="tabler:download" className="h-3.5 w-3.5" />
                 Export CSV
               </Button>
               <Button
                 className="h-9 px-3 text-[12px]"
                 onClick={exportIntegrityReport}
               >
-                <Icon icon="lucide:fingerprint" className="h-3.5 w-3.5" />
+                <Icon icon="tabler:fingerprint" className="h-3.5 w-3.5" />
                 Integrity report
               </Button>
             </div>

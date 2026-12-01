@@ -13,7 +13,7 @@ export function FieldTypeChip({
   const meta = fieldTypeMeta(type);
   return (
     <Chip className={cn("text-[10px]", className)}>
-      <Icon icon={meta?.icon ?? "lucide:box"} className="h-3 w-3" />
+      <Icon icon={meta?.icon ?? "tabler:box"} className="h-3 w-3" />
       {showLabel ? (meta?.label ?? type) : null}
     </Chip>
   );
