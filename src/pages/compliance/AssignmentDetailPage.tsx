@@ -98,15 +98,15 @@ export function AssignmentDetailPage() {
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-5">
           <section className="border border-ink">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-wash px-4 py-3">
-              <h2 className="text-[16px] font-semibold">Assigned checklist</h2>
-              <span className="font-mono text-[11px] text-muted">
-                {assignment.checklistVersion}
-              </span>
-            </div>
-            <div className="px-4 py-4">
+            <header className="flex items-center justify-between gap-2 border-b border-ink bg-wash px-3 py-2">
+              <h2 className="text-[15px] font-medium">Assigned checklist</h2>
+            </header>
+            <div className="px-3 py-3">
               <div className="text-[15px] font-medium">
                 {assignment.checklistName}
+                <span className="ml-2 font-mono text-[11px] font-normal text-muted">
+                  {assignment.checklistVersion}
+                </span>
               </div>
               <p className="mt-1 text-[12px] text-muted">
                 Assigned to {assignment.eventName} by {assignment.submittedBy}. The
