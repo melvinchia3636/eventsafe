@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../lib/store";
+import { GlobalSearch } from "./GlobalSearch";
 import { Icon, Logo, Chip, cn } from "./ui";
 
 export function AppHeader() {
-  const { user, role, notifications, clearNotifications, logout } = useStore();
+  const { user, role, notifications, clearNotifications, logout } =
+    useStore();
   const [open, setOpen] = useState<"bell" | "user" | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -22,6 +24,7 @@ export function AppHeader() {
   return (
     <header className="flex h-[70px] shrink-0 items-center border-b border-ink bg-white px-6">
       <Logo />
+      <GlobalSearch />
       <div ref={rootRef} className="ml-auto flex items-center gap-4">
         <span className="hidden items-center gap-1.5 text-[12px] text-muted sm:flex">
           <Icon icon="lucide:globe" className="h-3.5 w-3.5" />

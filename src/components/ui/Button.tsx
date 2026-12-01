@@ -1,7 +1,12 @@
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "./cn";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "danger"
+  | "danger-ghost";
 
 export function Button({
   variant = "secondary",
@@ -20,6 +25,8 @@ export function Button({
           "border-transparent bg-transparent text-ink hover:bg-wash",
         variant === "danger" &&
           "border-danger bg-white text-danger hover:bg-danger-soft",
+        variant === "danger-ghost" &&
+          "border-transparent bg-transparent text-danger hover:bg-danger-soft",
         className,
       )}
       {...props}

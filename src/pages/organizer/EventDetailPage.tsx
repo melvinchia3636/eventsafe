@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
+import { AuditLog } from "../../components/AuditLog";
 import { ApplicationTracker } from "../../components/organizer/ApplicationTracker";
 import { ApprovalCertificate } from "../../components/organizer/ApprovalCertificate";
 import { OrgChecklistView } from "../../components/organizer/OrgChecklistView";
@@ -19,10 +20,10 @@ import { useStore } from "../../lib/store";
 export function EventDetailPage({
   tab = "overview",
 }: {
-  tab?: "overview" | "checklist" | "approval";
+  tab?: "overview" | "checklist" | "approval" | "audit";
 }) {
   const { eventId } = useParams();
-  const { orgEvents, orgChecklists, notify } = useStore();
+  const { orgEvents, orgChecklists, eventAuditLogs, notify } = useStore();
   const navigate = useNavigate();
   const event = orgEvents.find((row) => row.id === eventId);
 
@@ -68,6 +69,14 @@ export function EventDetailPage({
         </span>
       ),
     },
+    {
+      key: "audit",
+      label: (
+        <span className="inline-flex items-center gap-1.5">
+          <Icon icon="lucide:scroll-text" className="h-3.5 w-3.5" /> Audit log
+        </span>
+      ),
+    },
     ...(event.status === "cleared"
       ? [
           {
@@ -108,13 +117,19 @@ export function EventDetailPage({
               ? `${base}/checklist`
               : key === "approval"
                 ? `${base}/approval`
-                : base,
+                : key === "audit"
+                  ? `${base}/audit`
+                  : base,
           )
         }
         className="mt-4"
       />
 
-      {tab === "approval" ? (
+      {tab === "audit" ? (
+        <div className="mt-5">
+          <AuditLog entries={eventAuditLogs[event.id] ?? []} />
+        </div>
+      ) : tab === "approval" ? (
         <div className="mt-6">
           {checklist && event.status === "cleared" ? (
             <ApprovalCertificate event={event} checklist={checklist} />

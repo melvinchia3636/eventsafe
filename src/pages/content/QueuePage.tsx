@@ -1,7 +1,9 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../../lib/store";
-import { Chip, Count, EmptyState, EventIdBadge, Icon, SelectField, TextInput } from "../../components/ui";
+import { usePagination } from "../../lib/usePagination";
+import { useSortableRows } from "../../lib/useSortableRows";
+import { Chip, Count, EmptyState, EventIdBadge, Icon, Pagination, SelectField, SortableTh, StatCard, TextInput } from "../../components/ui";
 import type { AppRow, AppStage } from "../../lib/data";
 
 const LANES: { key: string; stages: AppStage[]; title: string; blurb: string }[] = [
@@ -57,6 +59,24 @@ export function QueuePage() {
     [apps, status, jur, type, company, query],
   );
 
+  const sorted = useSortableRows(
+    visible,
+    {
+      name: (app) => app.name,
+      type: (app) => app.type,
+      company: (app) => app.company,
+      jur: (app) => app.jur,
+      stage: (app) => app.stage,
+      wait: (app) => app.wait,
+    },
+    { key: "", direction: "asc" },
+  );
+  const paged = usePagination(
+    sorted.rows,
+    10,
+    `${status}|${jur}|${type}|${company}|${query}|${sorted.sort.key}|${sorted.sort.direction}`,
+  );
+
 
   const lanes =
     status === "all"
@@ -76,15 +96,16 @@ export function QueuePage() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Pending applications" value={open.length + 3} icon={<Icon icon="lucide:inbox" className="h-4 w-4" />} />
-        <Stat label="Average processing time (7 days)" value="16.5h" icon={<Icon icon="lucide:timer" className="h-4 w-4" />} />
-        <Stat
+        <StatCard label="Pending applications" value={open.length + 3} icon={<Icon icon="lucide:inbox" className="h-4 w-4" />} mono={false} />
+        <StatCard label="Average processing time (7 days)" value="16.5h" icon={<Icon icon="lucide:timer" className="h-4 w-4" />} mono={false} />
+        <StatCard
           label="Waiting over 24h"
           value={over}
           icon={<Icon icon="lucide:triangle-alert" className="h-4 w-4" />}
-          highlight={over > 0}
+          tone={over > 0 ? "danger" : "default"}
+          mono={false}
         />
-        <Stat label="Awaiting compliance approval" value={awaiting} icon={<Icon icon="lucide:shield-check" className="h-4 w-4" />} />
+        <StatCard label="Awaiting compliance approval" value={awaiting} icon={<Icon icon="lucide:shield-check" className="h-4 w-4" />} mono={false} />
       </div>
 
       <div className="mt-6 flex flex-wrap items-end gap-3">
@@ -147,10 +168,7 @@ export function QueuePage() {
         </SelectField>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[11px] text-muted">
-          {visible.length} application{visible.length === 1 ? "" : "s"} shown
-        </p>
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
         <div className="inline-flex border border-ink">
           {[
             { key: "board" as const, label: "Board", icon: "lucide:layout-grid" },
@@ -211,24 +229,29 @@ export function QueuePage() {
           </div>
         )
       ) : (
-        <div className="mt-4 border border-ink">
-          <table className="w-full border-collapse text-sm">
+        <>
+          <div className="mt-4 border border-ink">
+            <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-ink bg-wash text-left">
-                {["Application", "Event type", "Company", "Jurisdiction", "Submitted", "Stage", "Waiting"].map((heading) => (
-                  <th key={heading} className="px-3 py-2.5 text-[12px] font-semibold">{heading}</th>
-                ))}
+                <SortableTh label="Application" sortKey="name" sort={sorted.sort} onSort={sorted.toggle} />
+                <SortableTh label="Event type" sortKey="type" sort={sorted.sort} onSort={sorted.toggle} />
+                <SortableTh label="Company" sortKey="company" sort={sorted.sort} onSort={sorted.toggle} />
+                <SortableTh label="Jurisdiction" sortKey="jur" sort={sorted.sort} onSort={sorted.toggle} />
+                <th className="px-3 py-2.5 text-[12px] font-semibold">Submitted</th>
+                <SortableTh label="Stage" sortKey="stage" sort={sorted.sort} onSort={sorted.toggle} />
+                <SortableTh label="Waiting" sortKey="wait" sort={sorted.sort} onSort={sorted.toggle} />
               </tr>
             </thead>
             <tbody>
-              {visible.length === 0 ? (
+              {paged.pageItems.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-3 py-10 text-center text-muted">
                     No applications match the filters.
                   </td>
                 </tr>
               ) : (
-                visible.map((app) => {
+                paged.pageItems.map((app) => {
                   const over = app.wait > 24 && app.stage !== "published";
                   const laneTitle =
                     LANES.find((lane) => lane.stages.includes(app.stage))?.title ?? "—";
@@ -256,31 +279,19 @@ export function QueuePage() {
                 })
               )}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+          <Pagination
+            page={paged.page}
+            totalPages={paged.totalPages}
+            start={paged.start}
+            end={paged.end}
+            total={paged.total}
+            onChange={paged.setPage}
+            label="applications"
+          />
+        </>
       )}
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  icon,
-  highlight,
-}: {
-  label: string;
-  value: number | string;
-  icon?: ReactNode;
-  highlight?: boolean;
-}) {
-  return (
-    <div className={`border p-4 ${highlight ? "border-2 border-danger" : "border-ink"}`}>
-      <div className="flex items-center gap-1.5 text-[12px]">
-        {icon}
-        {label}
-      </div>
-      <div className={`mt-1 text-[34px] font-semibold leading-none ${highlight ? "text-danger" : ""}`}>{value}</div>
     </div>
   );
 }

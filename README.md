@@ -1,6 +1,6 @@
 # EventSafe Prototype
 
-A clickable prototype of **EventSafe**, a civic event-safety checklist platform. This build focuses on the **Content Specialist** workflow: triaging event applications, assigning checklists, editing checklist versions, and tracking compliance decisions.
+A clickable prototype of **EventSafe**, a civic event-safety checklist platform. This build covers the **Content Specialist**, **Event Organizer** and **Compliance Officer** workflows end to end, with versioned checklists, event-specific assignments and a tamper-evident audit trail.
 
 ## Stack
 
@@ -34,14 +34,14 @@ The login page lists the demo accounts; clicking one fills the form. Any passwor
 | Event Organizer | daniel.ong@paceevents.com.my |
 | Compliance Officer | aisha.rahman@civicagov.com |
 
-The Content Specialist and Event Organizer workflows are implemented end to end. The Compliance Officer account lands in a scaffolded role workspace that describes its planned capabilities inside the same shell.
+The Content Specialist, Event Organizer and Compliance Officer workflows are implemented end to end.
 
 ## Routes
 
 URLs carry no role prefix. The app mounts the route table for the signed-in role at the root.
 
 - `/login` — sign in
-- `/` — role home: Content Specialist queue, Organizer My Events (board or list), or Compliance workspace
+- `/` — role home: Content Specialist queue, Organizer My Events (board or list), or Compliance Review Queues
 
 Content Specialist:
 
@@ -49,13 +49,25 @@ Content Specialist:
 - `/checklists` — checklist list
 - `/checklists/:name` — checklist builder
 - `/checklists/:name/history` — version history
+- `/checklists/:name/audit` — checklist audit log
 
 Event Organizer:
 
 - `/events/:eventId` — event overview: application, submitted documents, checklist summary and tracker
 - `/events/:eventId/checklist` — checklist tab: confirm checklist and custom risk items
 - `/events/:eventId/approval` — release certificate for cleared events
+- `/events/:eventId/audit` — event audit log
 - `/submit` — submit an event application (modal over the dashboard)
+
+Compliance Officer:
+
+- `/` — Review Queues: checklist templates, event checklist assignments and confirmed event items awaiting decisions
+- `/review/:reviewId` — checklist template version review with approve-and-publish or reject-with-reason actions
+- `/assignment/:assignmentId` — event-specific checklist assignment review with approve-and-assign or reject-with-reason actions
+- `/verify/:eventId/:itemId` — verify or reject one confirmed event checklist item
+- `/audit` — audit trail master list of event and checklist trails
+- `/audit/event/:eventId` — event audit trail detail
+- `/audit/checklist/:name` — checklist audit trail detail
 
 Legacy `/cs/*`, `/org/*` and `/co/*` URLs redirect to their root equivalents.
 
@@ -68,11 +80,11 @@ Role-owned screens live in feature folders:
 ```text
 src/pages/content/      # Content Specialist screens
 src/pages/organizer/    # Event Organizer screens
-src/pages/RoleWorkspacePage.tsx  # shared scaffold for not-yet-built roles
+src/pages/compliance/   # Compliance Officer screens
 ```
 
-Content Specialist and Event Organizer routes are implemented; Compliance still renders the shared workspace scaffold for every sub-route.
+All three role route tables are implemented. `RoleWorkspacePage` remains as a fallback scaffold for roles added later.
 
 ## Notes
 
-Prototype data is seeded in `src/lib/data.ts` and persisted to `localStorage` under `eventsafe-v2`. `SeedState` currently holds the Content Specialist application/checklist collections and the Event Organizer events and per-event checklist collection; add Compliance collections alongside them when that workflow is implemented.
+Prototype data is seeded in `src/lib/data.ts` and persisted to `localStorage` under `eventsafe-v2`. `SeedState` holds the Content Specialist application/checklist collections, the Event Organizer events and per-event checklists, and the Compliance review queue, audit logs and integrity alerts.

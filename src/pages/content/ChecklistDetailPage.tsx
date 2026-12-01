@@ -1,7 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStore } from "../../lib/store";
+import { usePagination } from "../../lib/usePagination";
+import { useSortableRows } from "../../lib/useSortableRows";
+import { AuditLog } from "../../components/AuditLog";
 import { ItemEditorModal } from "../../components/ItemEditorModal";
+import { FieldTypeChip } from "../../components/checklist/FieldTypeChip";
+import { FIELD_TYPES } from "../../lib/itemTypes";
 import {
   Alert,
   BackLink,
@@ -11,43 +16,43 @@ import {
   Icon,
   EmptyState,
   Modal,
+  Pagination,
   SelectField,
+  SortableTh,
   StatusPill,
   Tabs,
   TextInput,
   Tooltip,
 } from "../../components/ui";
 
-const typeIcon = (type: string) =>
-  FIELD_TYPES.find((field) => field.type === type)?.icon ?? "lucide:box";
-
 const opSymbol = (op: string) =>
   op === "is more than" ? ">" : op === "is less than" ? "<" : op === "is not" ? "≠" : "=";
 
-const FIELD_TYPES: { label: string; type: string; icon: string }[] = [
-  { label: "Yes / No", type: "YES/NO", icon: "lucide:toggle-left" },
-  { label: "Text", type: "TEXT", icon: "lucide:type" },
-  { label: "Number", type: "NUMBER", icon: "lucide:hash" },
-  { label: "Dropdown", type: "DROPDOWN", icon: "lucide:chevron-down" },
-  { label: "File upload", type: "FILE", icon: "lucide:upload" },
-  { label: "Map pin (custom)", type: "MAP PIN", icon: "lucide:map-pin" },
-];
+const DRAG_SECTION = "application/x-eventsafe-section";
+const DRAG_ITEM = "application/x-eventsafe-item";
+const DRAG_FIELD = "application/x-eventsafe-field";
 
 const HISTORY_TABS = ["All", "Effective", "Pending approval", "Rejected", "Drafts", "Superseded"];
 
-export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
+export function ChecklistDetailPage({
+  tab,
+}: {
+  tab: "builder" | "history" | "audit";
+}) {
   const { name = "" } = useParams();
   const navigate = useNavigate();
-  const { builder, versionsFor } = useStore();
-  const isMain = decodeURIComponent(name) === builder.name;
-  const versions = versionsFor(decodeURIComponent(name));
+  const { builder, versionsFor, checklistAuditLogs } = useStore();
+  const decodedName = decodeURIComponent(name);
+  const isMain = decodedName === builder.routeName;
+  const versions = versionsFor(decodedName);
   const activeVersion = versions.find((version) => version.ver === builder.version) ?? versions[0];
   const items = builder.sections.flatMap((section) => section.items);
-  const base = `/checklists/${encodeURIComponent(decodeURIComponent(name))}`;
+  const base = `/checklists/${encodeURIComponent(decodedName)}`;
 
   const tabs = [
     { key: "builder", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:hammer" className="h-3.5 w-3.5" /> Builder</span> },
     { key: "history", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:history" className="h-3.5 w-3.5" /> Version history</span> },
+    { key: "audit", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:scroll-text" className="h-3.5 w-3.5" /> Audit log</span> },
   ];
 
   return (
@@ -57,11 +62,8 @@ export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
       </BackLink>
       <div className="flex flex-wrap items-start gap-3">
         <h1 className="text-[30px] font-semibold leading-tight">
-          {decodeURIComponent(name)}
+          {isMain ? builder.name : decodedName}
         </h1>
-        <Chip dashed className="mt-1 px-2.5 py-1">
-          {isMain ? `${builder.version} · ${builder.status}` : activeVersion?.status ?? "—"}
-        </Chip>
       </div>
       <p className="mt-1 text-[12px] text-muted">
         Checklist {isMain ? builder.version : activeVersion?.ver ?? "—"} ·{" "}
@@ -72,12 +74,22 @@ export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
         <Tabs
           items={tabs}
           active={tab}
-          onChange={(key) => navigate(key === "history" ? `${base}/history` : base)}
+          onChange={(key) =>
+            navigate(
+              key === "history"
+                ? `${base}/history`
+                : key === "audit"
+                  ? `${base}/audit`
+                  : base,
+            )
+          }
         />
       </div>
 
       <div className="mt-5">
-        {!isMain ? (
+        {tab === "audit" ? (
+          <AuditLog entries={checklistAuditLogs[decodedName] ?? []} />
+        ) : !isMain ? (
           <EmptyState
             title={tab === "history" ? "No editor for this checklist" : "This checklist is read-only in this prototype"}
             body={
@@ -89,7 +101,7 @@ export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
               <Button
                 variant="primary"
                 className="h-11"
-                onClick={() => navigate(`/checklists/${encodeURIComponent(builder.name)}`)}
+                onClick={() => navigate(`/checklists/${encodeURIComponent(builder.routeName)}`)}
               >
                 <Icon icon="lucide:arrow-right" className="h-4 w-4" />
                 Open Street Marathon – Harbour City
@@ -97,7 +109,7 @@ export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
             }
           />
         ) : tab === "history" ? (
-          <HistoryView checklistName={builder.name} />
+          <HistoryView checklistName={decodedName} />
         ) : (
           <BuilderView />
         )}
@@ -132,6 +144,7 @@ function BuilderView() {
   const [sectionModal, setSectionModal] = useState(false);
   const [sectionName, setSectionName] = useState("");
   const [sectionOver, setSectionOver] = useState<string | null>(null);
+  const [draggingSection, setDraggingSection] = useState<string | null>(null);
   const [deletingSection, setDeletingSection] = useState<string | null>(null);
   const suppressClick = useRef(false);
   const items = allItems();
@@ -225,6 +238,7 @@ function BuilderView() {
                 onDragStart={(event) => {
                   setIsDragging(true);
                   event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData(DRAG_FIELD, field.type);
                   event.dataTransfer.setData(
                     "text/plain",
                     JSON.stringify({ kind: "new", type: field.type }),
@@ -254,19 +268,34 @@ function BuilderView() {
                 key={section.id}
                 className={`border border-ink ${sectionOver === section.id ? "ring-2 ring-ink/20" : ""}`}
               >
+                {sectionOver === section.id &&
+                draggingSection &&
+                draggingSection !== section.id ? (
+                  <div className="h-0.5 bg-ink" aria-hidden="true" />
+                ) : null}
                 <div
                   draggable={!locked}
                   onDragStart={(event) => {
                     event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData(DRAG_SECTION, section.id);
                     event.dataTransfer.setData(
                       "text/plain",
                       JSON.stringify({ kind: "section", id: section.id }),
                     );
+                    setDraggingSection(section.id);
                     setSectionOver(section.id);
                   }}
-                  onDragEnd={() => setSectionOver(null)}
+                  onDragEnd={() => {
+                    setDraggingSection(null);
+                    setSectionOver(null);
+                  }}
                   onDragOver={(event) => {
-                    if (locked) return;
+                    if (
+                      locked ||
+                      !event.dataTransfer.types.includes(DRAG_SECTION)
+                    ) {
+                      return;
+                    }
                     event.preventDefault();
                     event.stopPropagation();
                     event.dataTransfer.dropEffect = "move";
@@ -276,6 +305,7 @@ function BuilderView() {
                     setSectionOver((current) => (current === section.id ? null : current))
                   }
                   onDrop={(event) => {
+                    if (!event.dataTransfer.types.includes(DRAG_SECTION)) return;
                     event.preventDefault();
                     event.stopPropagation();
                     setSectionOver(null);
@@ -300,45 +330,39 @@ function BuilderView() {
                     aria-label="Section name"
                     className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] font-medium focus:outline-none"
                   />
-                  <span className="shrink-0 text-[11px] text-muted">Section · {section.items.length} items</span>
-                  <button
+                  <span className="shrink-0 text-[11px] text-muted">
+                    {section.items.length}{" "}
+                    {section.items.length === 1 ? "item" : "items"}
+                  </span>
+                  <Button
                     type="button"
+                    variant="danger-ghost"
                     draggable={false}
                     disabled={locked}
                     onClick={() => setDeletingSection(section.id)}
                     aria-label={`Delete section ${section.name}`}
-                    className="grid h-7 w-7 place-items-center text-muted hover:bg-white hover:text-danger disabled:opacity-40"
+                    className="h-7 w-7 shrink-0 gap-0 px-0!"
                   >
                     <Icon icon="lucide:trash-2" className="h-4 w-4" />
-                  </button>
+                  </Button>
                 </div>
                 <div className="flex flex-col">
                   {section.items.map((item, index) => {
                     const bad = item.req && item.weight === null;
-                    const active = item.id === builder.selected;
                     return (
                       <button
                         key={item.id}
                         type="button"
-                        draggable={!locked}
-                        onDragStart={(event) => {
-                          suppressClick.current = true;
-                          setIsDragging(true);
-                          event.dataTransfer.effectAllowed = "move";
-                          event.dataTransfer.setData(
-                            "text/plain",
-                            JSON.stringify({ kind: "item", id: item.id }),
-                          );
-                        }}
-                        onDragEnd={() => {
-                          setDragOver(null);
-                          setIsDragging(false);
-                          window.setTimeout(() => {
-                            suppressClick.current = false;
-                          }, 250);
-                        }}
                         onDragOver={(event) => {
-                          if (locked) return;
+                          if (
+                            locked ||
+                            !(
+                              event.dataTransfer.types.includes(DRAG_ITEM) ||
+                              event.dataTransfer.types.includes(DRAG_FIELD)
+                            )
+                          ) {
+                            return;
+                          }
                           event.preventDefault();
                           event.stopPropagation();
                           event.dataTransfer.dropEffect = "move";
@@ -348,6 +372,14 @@ function BuilderView() {
                           setDragOver((current) => (current === item.id ? null : current))
                         }
                         onDrop={(event) => {
+                          if (
+                            !(
+                              event.dataTransfer.types.includes(DRAG_ITEM) ||
+                              event.dataTransfer.types.includes(DRAG_FIELD)
+                            )
+                          ) {
+                            return;
+                          }
                           event.preventDefault();
                           event.stopPropagation();
                           setDragOver(null);
@@ -373,15 +405,40 @@ function BuilderView() {
                           selectItem(item.id);
                           setEditingId(item.id);
                         }}
-                        className={`flex min-h-11 cursor-grab items-center gap-3 border-b border-ink/10 px-3 py-2 text-left focus:outline-none focus-visible:outline-none active:cursor-grabbing last:border-b-0 ${
-                          active ? "border-2 border-ink bg-white" : ""
-                        } ${dragOver === item.id ? "border-t-2 border-t-ink bg-wash" : ""}`}
+                        className={`flex min-h-11 cursor-pointer items-center gap-3 border-b border-ink/10 px-3 py-2 text-left focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 last:border-b-0 ${
+                          dragOver === item.id ? "border-t-2 border-t-ink bg-wash" : ""
+                        }`}
                       >
-                        <Icon icon="lucide:grip-vertical" className="h-4 w-4 cursor-grab text-muted" />
-                        <Chip>
-                          <Icon icon={typeIcon(item.type)} className="h-3 w-3" />
-                          {item.type}
-                        </Chip>
+                        <span
+                          draggable={!locked}
+                          onDragStart={(event) => {
+                            suppressClick.current = true;
+                            setIsDragging(true);
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData(DRAG_ITEM, item.id);
+                            event.dataTransfer.setData(
+                              "text/plain",
+                              JSON.stringify({ kind: "item", id: item.id }),
+                            );
+                          }}
+                          onDragEnd={() => {
+                            setDragOver(null);
+                            setIsDragging(false);
+                            window.setTimeout(() => {
+                              suppressClick.current = false;
+                            }, 250);
+                          }}
+                          onClick={(event) => event.stopPropagation()}
+                          className="shrink-0 cursor-grab active:cursor-grabbing"
+                          aria-label="Drag item"
+                          title="Drag to reorder"
+                        >
+                          <Icon
+                            icon="lucide:grip-vertical"
+                            className="h-4 w-4 text-muted"
+                          />
+                        </span>
+                        <FieldTypeChip type={item.type} />
                         <span className="min-w-0 flex-1 text-sm">
                           {item.text || <span className="text-faint">Untitled item</span>}
                           {item.req && <span className="text-danger" aria-hidden="true"> *</span>}
@@ -402,7 +459,15 @@ function BuilderView() {
                   {isDragging && (
                   <div
                     onDragOver={(event) => {
-                      if (locked) return;
+                      if (
+                        locked ||
+                        !(
+                          event.dataTransfer.types.includes(DRAG_ITEM) ||
+                          event.dataTransfer.types.includes(DRAG_FIELD)
+                        )
+                      ) {
+                        return;
+                      }
                       event.preventDefault();
                       event.stopPropagation();
                       event.dataTransfer.dropEffect = "move";
@@ -414,6 +479,14 @@ function BuilderView() {
                       )
                     }
                     onDrop={(event) => {
+                      if (
+                        !(
+                          event.dataTransfer.types.includes(DRAG_ITEM) ||
+                          event.dataTransfer.types.includes(DRAG_FIELD)
+                        )
+                      ) {
+                        return;
+                      }
                       event.preventDefault();
                       event.stopPropagation();
                       setDragOver(null);
@@ -635,6 +708,21 @@ function HistoryView({ checklistName }: { checklistName: string }) {
     return true;
   });
 
+  const sorted = useSortableRows(
+    rows,
+    {
+      ver: (version) => version.ver,
+      status: (version) => version.status,
+      decision: (version) => version.decision,
+    },
+    { key: "", direction: "asc" },
+  );
+  const paged = usePagination(
+    sorted.rows,
+    10,
+    `${tab}|${query}|${sorted.sort.key}|${sorted.sort.direction}`,
+  );
+
   return (
     <div>
       <Tabs
@@ -668,16 +756,17 @@ function HistoryView({ checklistName }: { checklistName: string }) {
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-ink bg-wash text-left">
-              {["Version", "Status", "Compliance decision", "Actions"].map((heading) => (
-                <th key={heading} className="px-3 py-2.5 text-[12px] font-semibold">{heading}</th>
-              ))}
+              <SortableTh label="Version" sortKey="ver" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Status" sortKey="status" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Compliance decision" sortKey="decision" sort={sorted.sort} onSort={sorted.toggle} />
+              <th className="px-3 py-2.5 text-[12px] font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 ? (
+            {paged.pageItems.length === 0 ? (
               <tr><td colSpan={4} className="px-3 py-8 text-center text-muted">No versions match.</td></tr>
             ) : (
-              rows.map((version) => (
+              paged.pageItems.map((version) => (
                 <tr key={version.id} className="border-b border-ink/10 last:border-b-0">
                   <td className="px-3 py-3 font-medium">{version.ver}</td>
                   <td className="px-3 py-3"><StatusPill status={version.status} /></td>
@@ -698,6 +787,16 @@ function HistoryView({ checklistName }: { checklistName: string }) {
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        page={paged.page}
+        totalPages={paged.totalPages}
+        start={paged.start}
+        end={paged.end}
+        total={paged.total}
+        onChange={paged.setPage}
+        label="versions"
+      />
 
       <p className="mt-4 border border-dashed border-ink/50 px-4 py-3 text-[12px] text-muted">
         Publishing an approved version binds it to its jurisdiction and moves the previous
