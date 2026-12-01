@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../../lib/store";
 import { usePagination } from "../../lib/usePagination";
-import { Chip, Count, EmptyState, EventIdBadge, Icon, Pagination, SelectField, StatCard, TextInput } from "../../components/ui";
+import { useSortableRows } from "../../lib/useSortableRows";
+import { Chip, Count, EmptyState, EventIdBadge, Icon, Pagination, SelectField, SortableTh, StatCard, TextInput } from "../../components/ui";
 import type { AppRow, AppStage } from "../../lib/data";
 
 const LANES: { key: string; stages: AppStage[]; title: string; blurb: string }[] = [
@@ -58,10 +59,22 @@ export function QueuePage() {
     [apps, status, jur, type, company, query],
   );
 
-  const paged = usePagination(
+  const sorted = useSortableRows(
     visible,
+    {
+      name: (app) => app.name,
+      type: (app) => app.type,
+      company: (app) => app.company,
+      jur: (app) => app.jur,
+      stage: (app) => app.stage,
+      wait: (app) => app.wait,
+    },
+    { key: "", direction: "asc" },
+  );
+  const paged = usePagination(
+    sorted.rows,
     10,
-    `${status}|${jur}|${type}|${company}|${query}`,
+    `${status}|${jur}|${type}|${company}|${query}|${sorted.sort.key}|${sorted.sort.direction}`,
   );
 
 
@@ -221,9 +234,13 @@ export function QueuePage() {
             <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-ink bg-wash text-left">
-                {["Application", "Event type", "Company", "Jurisdiction", "Submitted", "Stage", "Waiting"].map((heading) => (
-                  <th key={heading} className="px-3 py-2.5 text-[12px] font-semibold">{heading}</th>
-                ))}
+                <SortableTh label="Application" sortKey="name" sort={sorted.sort} onSort={sorted.toggle} />
+                <SortableTh label="Event type" sortKey="type" sort={sorted.sort} onSort={sorted.toggle} />
+                <SortableTh label="Company" sortKey="company" sort={sorted.sort} onSort={sorted.toggle} />
+                <SortableTh label="Jurisdiction" sortKey="jur" sort={sorted.sort} onSort={sorted.toggle} />
+                <th className="px-3 py-2.5 text-[12px] font-semibold">Submitted</th>
+                <SortableTh label="Stage" sortKey="stage" sort={sorted.sort} onSort={sorted.toggle} />
+                <SortableTh label="Waiting" sortKey="wait" sort={sorted.sort} onSort={sorted.toggle} />
               </tr>
             </thead>
             <tbody>

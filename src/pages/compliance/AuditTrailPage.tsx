@@ -6,10 +6,12 @@ import {
   Count,
   Icon,
   Pagination,
+  SortableTh,
   Tabs,
   TextInput,
 } from "../../components/ui";
 import { usePagination } from "../../lib/usePagination";
+import { useSortableRows } from "../../lib/useSortableRows";
 import type { AuditEntry } from "../../lib/data";
 import { useStore } from "../../lib/store";
 
@@ -74,7 +76,22 @@ export function AuditTrailPage() {
       .includes(query.trim().toLowerCase());
   });
 
-  const paged = usePagination(visible, 10, `${tab}|${query}`);
+  const sorted = useSortableRows(
+    visible,
+    {
+      label: (group) => group.label,
+      kind: (group) => group.kind,
+      entries: (group) => group.entries.length,
+      latest: (group) =>
+        group.entries[group.entries.length - 1]?.at ?? "",
+    },
+    { key: "", direction: "asc" },
+  );
+  const paged = usePagination(
+    sorted.rows,
+    10,
+    `${tab}|${query}|${sorted.sort.key}|${sorted.sort.direction}`,
+  );
 
   const alertsFor = (group: TrailGroup) =>
     openAlerts.some(
@@ -149,16 +166,11 @@ export function AuditTrailPage() {
         <table className="w-full min-w-[920px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-ink bg-wash text-left">
-              {["Trail", "Type", "Entries", "Latest activity", "Integrity"].map(
-                (heading, index) => (
-                  <th
-                    key={heading || index}
-                    className="px-3 py-2.5 text-[12px] font-semibold"
-                  >
-                    {heading}
-                  </th>
-                ),
-              )}
+              <SortableTh label="Trail" sortKey="label" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Type" sortKey="kind" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Entries" sortKey="entries" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Latest activity" sortKey="latest" sort={sorted.sort} onSort={sorted.toggle} />
+              <th className="px-3 py-2.5 text-[12px] font-semibold">Integrity</th>
             </tr>
           </thead>
           <tbody>
