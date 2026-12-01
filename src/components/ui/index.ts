@@ -4,6 +4,7 @@ export { BackLink } from "./BackLink";
 export { Icon } from "./Icon";
 export { Logo } from "./Logo";
 export { Modal } from "./Modal";
+export { Pagination } from "./Pagination";
 export { Button } from "./Button";
 export { Field } from "./Field";
 export { TextInput } from "./TextInput";

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { EventApplicationForm } from "../../components/organizer/EventApplicationForm";
+import { usePagination } from "../../lib/usePagination";
 import {
   Alert,
   Button,
@@ -10,6 +11,7 @@ import {
   EventIdBadge,
   Icon,
   Modal,
+  Pagination,
   SelectField,
   Tabs,
   TextInput,
@@ -76,6 +78,11 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
 
   const jurisdictions = [...new Set(orgEvents.map((event) => event.jur))];
   const lanes = tab === "all" ? LANES : LANES.filter((lane) => lane.key === tab);
+  const paged = usePagination(
+    rows,
+    10,
+    `${tab}|${query}|${jur}|${view}`,
+  );
 
   const nextStep = (status: OrgEventStatus, eventId: string) => {
     if (status === "submitted") return "Track application";
@@ -264,107 +271,118 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
           })}
         </div>
       ) : (
-        <div className="mt-4 border border-ink">
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-ink bg-wash text-left">
-              {[
-                "Event",
-                "Event ID",
-                "Description",
-                "Date",
-                "Jurisdiction",
-                "Submitted by",
-                "Status",
-                "What to do next",
-                "Actions",
-              ].map((heading) => (
-                <th key={heading} className="px-3 py-2.5 text-[12px] font-semibold">
-                  {heading}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={9} className="px-3 py-10 text-center text-muted">
-                  No events match the filters.
-                </td>
-              </tr>
-            ) : (
-              rows.map((event) => {
-                const meta = ORG_STATUS_META[event.status];
-                return (
-                  <tr
-                    key={event.id}
-                    className="border-b border-ink/10 last:border-b-0"
-                  >
-                    <td className="px-3 py-3">
-                      <Link
-                        to={`/events/${event.id}`}
-                        className="font-medium underline decoration-ink/30 underline-offset-2"
-                      >
-                        {event.name}
-                      </Link>
-                    </td>
-                    <td className="px-3 py-3">
-                      <EventIdBadge id={event.reference} />
-                    </td>
-                    <td className="max-w-[220px] px-3 py-3 text-[12px] text-muted">
-                      <div className="line-clamp-2">{event.description ?? "—"}</div>
-                    </td>
-                    <td className="px-3 py-3">{event.date}</td>
-                    <td className="px-3 py-3">{event.jur}</td>
-                    <td className="px-3 py-3">{event.submittedBy}</td>
-                    <td className="px-3 py-3">
-                      <Chip tone={meta.solid ? "solid" : "default"} dashed={meta.dashed}>
-                        <Icon icon={meta.icon} className="h-3 w-3" />
-                        {meta.label}
-                      </Chip>
-                    </td>
-                    <td
-                      className={`px-3 py-3 text-[12px] ${
-                        event.status === "awaiting-compliance" ? "text-muted" : ""
-                      }`}
-                    >
-                      {nextStep(event.status, event.id)}
-                    </td>
-                    <td className="px-3 py-3">
-                      <div className="flex gap-1.5">
-                        <Button
-                          className="h-8 px-3 text-[12px]"
-                          onClick={() => navigate(`/events/${event.id}`)}
-                        >
-                          <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
-                        </Button>
-                        {checklistFor(event.id) && (
-                          <Button
-                            className="h-8 px-3 text-[12px]"
-                            onClick={() => navigate(`/events/${event.id}/checklist`)}
-                          >
-                            <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" />
-                            Checklist
-                          </Button>
-                        )}
-                        {event.status === "cleared" && (
-                          <Button
-                            className="h-8 px-3 text-[12px]"
-                            onClick={() => navigate(`/events/${event.id}/approval`)}
-                          >
-                            <Icon icon="lucide:shield-check" className="h-3.5 w-3.5" />
-                            Certificate
-                          </Button>
-                        )}
-                      </div>
+        <>
+          <div className="mt-4 border border-ink">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-ink bg-wash text-left">
+                  {[
+                    "Event",
+                    "Event ID",
+                    "Description",
+                    "Date",
+                    "Jurisdiction",
+                    "Submitted by",
+                    "Status",
+                    "What to do next",
+                    "Actions",
+                  ].map((heading) => (
+                    <th key={heading} className="px-3 py-2.5 text-[12px] font-semibold">
+                      {heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {paged.pageItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="px-3 py-10 text-center text-muted">
+                      No events match the filters.
                     </td>
                   </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+                ) : (
+                  paged.pageItems.map((event) => {
+                    const meta = ORG_STATUS_META[event.status];
+                    return (
+                      <tr
+                        key={event.id}
+                        className="border-b border-ink/10 last:border-b-0"
+                      >
+                        <td className="px-3 py-3">
+                          <Link
+                            to={`/events/${event.id}`}
+                            className="font-medium underline decoration-ink/30 underline-offset-2"
+                          >
+                            {event.name}
+                          </Link>
+                        </td>
+                        <td className="px-3 py-3">
+                          <EventIdBadge id={event.reference} />
+                        </td>
+                        <td className="max-w-[220px] px-3 py-3 text-[12px] text-muted">
+                          <div className="line-clamp-2">{event.description ?? "—"}</div>
+                        </td>
+                        <td className="px-3 py-3">{event.date}</td>
+                        <td className="px-3 py-3">{event.jur}</td>
+                        <td className="px-3 py-3">{event.submittedBy}</td>
+                        <td className="px-3 py-3">
+                          <Chip tone={meta.solid ? "solid" : "default"} dashed={meta.dashed}>
+                            <Icon icon={meta.icon} className="h-3 w-3" />
+                            {meta.label}
+                          </Chip>
+                        </td>
+                        <td
+                          className={`px-3 py-3 text-[12px] ${
+                            event.status === "awaiting-compliance" ? "text-muted" : ""
+                          }`}
+                        >
+                          {nextStep(event.status, event.id)}
+                        </td>
+                        <td className="px-3 py-3">
+                          <div className="flex gap-1.5">
+                            <Button
+                              className="h-8 px-3 text-[12px]"
+                              onClick={() => navigate(`/events/${event.id}`)}
+                            >
+                              <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                            </Button>
+                            {checklistFor(event.id) && (
+                              <Button
+                                className="h-8 px-3 text-[12px]"
+                                onClick={() => navigate(`/events/${event.id}/checklist`)}
+                              >
+                                <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" />
+                                Checklist
+                              </Button>
+                            )}
+                            {event.status === "cleared" && (
+                              <Button
+                                className="h-8 px-3 text-[12px]"
+                                onClick={() => navigate(`/events/${event.id}/approval`)}
+                              >
+                                <Icon icon="lucide:shield-check" className="h-3.5 w-3.5" />
+                                Certificate
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pagination
+            page={paged.page}
+            totalPages={paged.totalPages}
+            start={paged.start}
+            end={paged.end}
+            total={paged.total}
+            onChange={paged.setPage}
+            label="events"
+          />
+        </>
       )}
 
       <Modal

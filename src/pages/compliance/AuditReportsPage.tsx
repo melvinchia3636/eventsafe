@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { auditChainHead } from "../../lib/audit";
-import { Button, Chip, Icon, StatCard } from "../../components/ui";
+import { Button, Chip, Icon, Pagination, StatCard } from "../../components/ui";
 import { useStore } from "../../lib/store";
+import { usePagination } from "../../lib/usePagination";
 
 function csvCell(value: unknown) {
   const text = String(value ?? "");
@@ -52,6 +53,7 @@ export function AuditReportsPage() {
     (total, group) => total + group.entries.length,
     0,
   );
+  const chainPaged = usePagination(chainGroups, 10);
 
   const reports = [
     {
@@ -247,8 +249,8 @@ export function AuditReportsPage() {
             updated live
           </span>
         </div>
-        <div className="max-h-[380px] overflow-y-auto">
-          {chainGroups.map((group) => (
+        <div>
+          {chainPaged.pageItems.map((group) => (
             <div
               key={`${group.kind}-${group.name}`}
               className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 px-4 py-2.5 last:border-b-0"
@@ -265,6 +267,18 @@ export function AuditReportsPage() {
               </span>
             </div>
           ))}
+        </div>
+        <div className="px-4 pb-3">
+          <Pagination
+            page={chainPaged.page}
+            totalPages={chainPaged.totalPages}
+            start={chainPaged.start}
+            end={chainPaged.end}
+            total={chainPaged.total}
+            onChange={chainPaged.setPage}
+            label="audit chains"
+            className="mt-2"
+          />
         </div>
       </section>
     </div>

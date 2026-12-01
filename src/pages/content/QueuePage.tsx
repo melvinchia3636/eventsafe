@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../../lib/store";
-import { Chip, Count, EmptyState, EventIdBadge, Icon, SelectField, StatCard, TextInput } from "../../components/ui";
+import { usePagination } from "../../lib/usePagination";
+import { Chip, Count, EmptyState, EventIdBadge, Icon, Pagination, SelectField, StatCard, TextInput } from "../../components/ui";
 import type { AppRow, AppStage } from "../../lib/data";
 
 const LANES: { key: string; stages: AppStage[]; title: string; blurb: string }[] = [
@@ -55,6 +56,12 @@ export function QueuePage() {
               .includes(query.toLowerCase())),
       ),
     [apps, status, jur, type, company, query],
+  );
+
+  const paged = usePagination(
+    visible,
+    10,
+    `${status}|${jur}|${type}|${company}|${query}`,
   );
 
 
@@ -212,8 +219,9 @@ export function QueuePage() {
           </div>
         )
       ) : (
-        <div className="mt-4 border border-ink">
-          <table className="w-full border-collapse text-sm">
+        <>
+          <div className="mt-4 border border-ink">
+            <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-ink bg-wash text-left">
                 {["Application", "Event type", "Company", "Jurisdiction", "Submitted", "Stage", "Waiting"].map((heading) => (
@@ -222,14 +230,14 @@ export function QueuePage() {
               </tr>
             </thead>
             <tbody>
-              {visible.length === 0 ? (
+              {paged.pageItems.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-3 py-10 text-center text-muted">
                     No applications match the filters.
                   </td>
                 </tr>
               ) : (
-                visible.map((app) => {
+                paged.pageItems.map((app) => {
                   const over = app.wait > 24 && app.stage !== "published";
                   const laneTitle =
                     LANES.find((lane) => lane.stages.includes(app.stage))?.title ?? "—";
@@ -257,8 +265,18 @@ export function QueuePage() {
                 })
               )}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+          <Pagination
+            page={paged.page}
+            totalPages={paged.totalPages}
+            start={paged.start}
+            end={paged.end}
+            total={paged.total}
+            onChange={paged.setPage}
+            label="applications"
+          />
+        </>
       )}
     </div>
   );

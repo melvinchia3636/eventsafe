@@ -6,9 +6,11 @@ import {
   Chip,
   Count,
   Icon,
+  Pagination,
   Tabs,
   TextInput,
 } from "../../components/ui";
+import { usePagination } from "../../lib/usePagination";
 import type { AuditEntry } from "../../lib/data";
 import { useStore } from "../../lib/store";
 
@@ -73,6 +75,8 @@ export function AuditTrailPage() {
       .toLowerCase()
       .includes(query.trim().toLowerCase());
   });
+
+  const paged = usePagination(visible, 10, `${tab}|${query}`);
 
   const alertsFor = (group: TrailGroup) =>
     openAlerts.some(
@@ -163,14 +167,14 @@ export function AuditTrailPage() {
             </tr>
           </thead>
           <tbody>
-            {visible.length === 0 ? (
+            {paged.pageItems.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-3 py-10 text-center text-muted">
                   No audit trails match the search.
                 </td>
               </tr>
             ) : (
-              visible.map((group) => {
+              paged.pageItems.map((group) => {
                 const latest = group.entries[group.entries.length - 1];
                 const flagged = alertsFor(group);
                 return (
@@ -239,6 +243,16 @@ export function AuditTrailPage() {
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        page={paged.page}
+        totalPages={paged.totalPages}
+        start={paged.start}
+        end={paged.end}
+        total={paged.total}
+        onChange={paged.setPage}
+        label="trails"
+      />
     </div>
   );
 }

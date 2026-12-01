@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Count, EmptyState, Icon, StatCard, Tabs } from "../../components/ui";
+import { Button, Count, EmptyState, Icon, Pagination, StatCard, Tabs } from "../../components/ui";
 import {
   confirmedActor,
   organizerCompany,
@@ -10,6 +10,7 @@ import {
 } from "../../lib/compliance";
 import type { ComplianceReview } from "../../lib/data";
 import { useStore } from "../../lib/store";
+import { usePagination } from "../../lib/usePagination";
 
 type SortKey = "nearest" | "oldest" | "weight";
 
@@ -62,6 +63,9 @@ export function ReviewQueuesPage() {
     }
     return rows;
   }, [confirmedRows, sort]);
+
+  const versionsPaged = usePagination(pendingReviews, 10);
+  const itemsPaged = usePagination(sortedRows, 10, sort);
 
   return (
     <div>
@@ -187,14 +191,14 @@ export function ReviewQueuesPage() {
                 </tr>
               </thead>
               <tbody>
-                {pendingReviews.length === 0 ? (
+                {versionsPaged.pageItems.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-3 py-10 text-center text-muted">
                       No checklist versions are waiting for approval.
                     </td>
                   </tr>
                 ) : (
-                  pendingReviews.map((review) => (
+                  versionsPaged.pageItems.map((review) => (
                     <ReviewRow
                       key={review.id}
                       review={review}
@@ -205,6 +209,15 @@ export function ReviewQueuesPage() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            page={versionsPaged.page}
+            totalPages={versionsPaged.totalPages}
+            start={versionsPaged.start}
+            end={versionsPaged.end}
+            total={versionsPaged.total}
+            onChange={versionsPaged.setPage}
+            label="versions"
+          />
         </section>
       ) : (
         <section className="mt-4">
@@ -249,14 +262,14 @@ export function ReviewQueuesPage() {
                 </tr>
               </thead>
               <tbody>
-                {sortedRows.length === 0 ? (
+                {itemsPaged.pageItems.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-3 py-10 text-center text-muted">
                       Nothing is waiting for verification.
                     </td>
                   </tr>
                 ) : (
-                  sortedRows.map(({ event, item, kind }) => {
+                  itemsPaged.pageItems.map(({ event, item, kind }) => {
                     const actor = confirmedActor(item.confirmedBy);
                     const at = item.confirmedBy?.split(" · ")[1] ?? "—";
                     return (
@@ -311,6 +324,15 @@ export function ReviewQueuesPage() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            page={itemsPaged.page}
+            totalPages={itemsPaged.totalPages}
+            start={itemsPaged.start}
+            end={itemsPaged.end}
+            total={itemsPaged.total}
+            onChange={itemsPaged.setPage}
+            label="items"
+          />
         </section>
       )}
 

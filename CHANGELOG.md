@@ -14,6 +14,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Audit Reports page with compliance decision, event clearance, publication history and integrity attestation exports.
 - Global header search across events, checklists, applications and organizers, plus a demo role switcher.
 - Shared `StatCard` component used by the Content Specialist queue and Compliance dashboards.
+- Shared `Pagination` component and `usePagination` hook applied to application, checklist, event, version-history, review-queue, audit-trail and audit-chain list views.
 - Audit log tabs for organizer events and checklist details, grouped by event and checklist, with live entries for submissions and confirmations.
 - Every checklist version has a full lifecycle audit trail: created, edited, submitted, reviewed, approved/published, rejected or superseded.
 - Audit logs are ordered newest-first and presented as a tamper-evident hash chain with per-entry hashes and an integrity check.
