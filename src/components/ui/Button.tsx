@@ -26,7 +26,7 @@ export function Button({
         variant === "danger" &&
           "border-danger bg-white text-danger hover:bg-danger-soft",
         variant === "danger-ghost" &&
-          "border-transparent bg-transparent text-danger hover:bg-danger-soft focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0",
+          "border-transparent bg-transparent text-danger hover:bg-danger-soft",
         className,
       )}
       {...props}
