@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { ChecklistItemType } from "../../components/checklist/ChecklistItemType";
 import {
   BackLink,
   Button,
@@ -10,7 +11,6 @@ import {
   Modal,
   TextareaField,
 } from "../../components/ui";
-import { FIELD_TYPE_LABEL } from "../../lib/org";
 import { useStore } from "../../lib/store";
 
 export function ReviewDetailPage() {
@@ -112,15 +112,24 @@ export function ReviewDetailPage() {
                     className="flex items-start justify-between gap-4 border-b border-ink/10 px-4 py-3 last:border-b-0"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-[13px] font-medium">{item.text}</div>
+                      <div className="text-[13px] font-medium">
+                        {item.text}
+                        {item.req ? (
+                          <span
+                            className="text-danger"
+                            aria-label="Required"
+                            title="Required"
+                          >
+                            {" "}
+                            *
+                          </span>
+                        ) : null}
+                      </div>
                       {item.help ? (
                         <div className="text-[11px] text-muted">{item.help}</div>
                       ) : null}
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted">
-                        <Chip className="text-[10px]">
-                          {FIELD_TYPE_LABEL[item.type] ?? item.type}
-                        </Chip>
-                        {item.req ? <span>Required</span> : <span>Optional</span>}
+                        <ChecklistItemType type={item.type} />
                       </div>
                     </div>
                     <div className="shrink-0 text-right text-[11px] text-muted">
@@ -157,6 +166,7 @@ export function ReviewDetailPage() {
                     <Chip tone="warning" className="text-[10px]">
                       {item.code ?? item.id}
                     </Chip>
+                    <ChecklistItemType type={item.type} />
                     <span className="text-[11px] text-muted">
                       weight {item.weight ?? "—"}
                     </span>

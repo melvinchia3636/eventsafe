@@ -5,6 +5,10 @@ import { usePagination } from "../../lib/usePagination";
 import { AuditLog } from "../../components/AuditLog";
 import { ItemEditorModal } from "../../components/ItemEditorModal";
 import {
+  ChecklistItemType,
+  FIELD_TYPES,
+} from "../../components/checklist/ChecklistItemType";
+import {
   Alert,
   BackLink,
   Button,
@@ -21,20 +25,8 @@ import {
   Tooltip,
 } from "../../components/ui";
 
-const typeIcon = (type: string) =>
-  FIELD_TYPES.find((field) => field.type === type)?.icon ?? "lucide:box";
-
 const opSymbol = (op: string) =>
   op === "is more than" ? ">" : op === "is less than" ? "<" : op === "is not" ? "≠" : "=";
-
-const FIELD_TYPES: { label: string; type: string; icon: string }[] = [
-  { label: "Yes / No", type: "YES/NO", icon: "lucide:toggle-left" },
-  { label: "Text", type: "TEXT", icon: "lucide:type" },
-  { label: "Number", type: "NUMBER", icon: "lucide:hash" },
-  { label: "Dropdown", type: "DROPDOWN", icon: "lucide:chevron-down" },
-  { label: "File upload", type: "FILE", icon: "lucide:upload" },
-  { label: "Map pin (custom)", type: "MAP PIN", icon: "lucide:map-pin" },
-];
 
 const HISTORY_TABS = ["All", "Effective", "Pending approval", "Rejected", "Drafts", "Superseded"];
 
@@ -396,10 +388,7 @@ function BuilderView() {
                         } ${dragOver === item.id ? "border-t-2 border-t-ink bg-wash" : ""}`}
                       >
                         <Icon icon="lucide:grip-vertical" className="h-4 w-4 cursor-grab text-muted" />
-                        <Chip>
-                          <Icon icon={typeIcon(item.type)} className="h-3 w-3" />
-                          {item.type}
-                        </Chip>
+                        <ChecklistItemType type={item.type} />
                         <span className="min-w-0 flex-1 text-sm">
                           {item.text || <span className="text-faint">Untitled item</span>}
                           {item.req && <span className="text-danger" aria-hidden="true"> *</span>}
