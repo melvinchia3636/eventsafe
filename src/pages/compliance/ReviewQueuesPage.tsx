@@ -7,8 +7,10 @@ import {
   EmptyState,
   Icon,
   Pagination,
+  SelectField,
   StatCard,
   Tabs,
+  TextInput,
 } from "../../components/ui";
 import {
   confirmedActor,
@@ -40,6 +42,14 @@ export function ReviewQueuesPage() {
   const [versionsTipOpen, setVersionsTipOpen] = useState(true);
   const [assignmentsTipOpen, setAssignmentsTipOpen] = useState(true);
   const [itemsTipOpen, setItemsTipOpen] = useState(true);
+  const [versionQuery, setVersionQuery] = useState("");
+  const [versionJur, setVersionJur] = useState("all");
+  const [versionType, setVersionType] = useState("all");
+  const [assignmentQuery, setAssignmentQuery] = useState("");
+  const [assignmentJur, setAssignmentJur] = useState("all");
+  const [itemQuery, setItemQuery] = useState("");
+  const [itemJur, setItemJur] = useState("all");
+  const [itemEvent, setItemEvent] = useState("all");
 
   const pendingReviews = useMemo(
     () =>
@@ -86,9 +96,59 @@ export function ReviewQueuesPage() {
     return rows;
   }, [confirmedRows, sort]);
 
-  const versionsPaged = usePagination(pendingReviews, 10);
-  const assignmentsPaged = usePagination(pendingAssignments, 10);
-  const itemsPaged = usePagination(sortedRows, 10, sort);
+  const filteredReviews = useMemo(() => {
+    const query = versionQuery.trim().toLowerCase();
+    return pendingReviews.filter(
+      (review) =>
+        (versionJur === "all" || review.jur === versionJur) &&
+        (versionType === "all" || review.type === versionType) &&
+        (!query ||
+          `${review.name} ${review.version} ${review.jur} ${review.submittedBy} ${review.scope}`
+            .toLowerCase()
+            .includes(query)),
+    );
+  }, [pendingReviews, versionQuery, versionJur, versionType]);
+
+  const filteredAssignments = useMemo(() => {
+    const query = assignmentQuery.trim().toLowerCase();
+    return pendingAssignments.filter(
+      (assignment) =>
+        (assignmentJur === "all" || assignment.jur === assignmentJur) &&
+        (!query ||
+          `${assignment.eventName} ${assignment.appId} ${assignment.company} ${assignment.checklistName} ${assignment.checklistVersion} ${assignment.jur}`
+            .toLowerCase()
+            .includes(query)),
+    );
+  }, [pendingAssignments, assignmentQuery, assignmentJur]);
+
+  const filteredRows = useMemo(() => {
+    const query = itemQuery.trim().toLowerCase();
+    return sortedRows.filter(
+      (row) =>
+        (itemJur === "all" || row.event.jur === itemJur) &&
+        (itemEvent === "all" || row.event.id === itemEvent) &&
+        (!query ||
+          `${row.item.text} ${row.event.name} ${row.event.reference} ${row.event.submittedBy} ${row.event.jur} ${row.item.confirmedBy ?? ""}`
+            .toLowerCase()
+            .includes(query)),
+    );
+  }, [sortedRows, itemQuery, itemJur, itemEvent]);
+
+  const versionsPaged = usePagination(
+    filteredReviews,
+    10,
+    `${versionQuery}|${versionJur}|${versionType}`,
+  );
+  const assignmentsPaged = usePagination(
+    filteredAssignments,
+    10,
+    `${assignmentQuery}|${assignmentJur}`,
+  );
+  const itemsPaged = usePagination(
+    filteredRows,
+    10,
+    `${sort}|${itemQuery}|${itemJur}|${itemEvent}`,
+  );
 
   return (
     <div>
@@ -207,6 +267,49 @@ export function ReviewQueuesPage() {
             </Alert>
           ) : null}
 
+          <div className="mb-3 flex flex-wrap items-end gap-3">
+            <TextInput
+              label="Search versions"
+              value={versionQuery}
+              onChange={(event) => setVersionQuery(event.target.value)}
+              placeholder="Checklist, version, jurisdiction or submitter…"
+              fieldClassName="min-w-[220px] flex-1"
+              className="h-10"
+            />
+            <SelectField
+              label="Jurisdiction"
+              value={versionJur}
+              onChange={(event) => setVersionJur(event.target.value)}
+              fieldClassName="w-[220px]"
+              className="h-10"
+            >
+              <option value="all">All jurisdictions</option>
+              {[...new Set(pendingReviews.map((review) => review.jur))].map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ),
+              )}
+            </SelectField>
+            <SelectField
+              label="Event type"
+              value={versionType}
+              onChange={(event) => setVersionType(event.target.value)}
+              fieldClassName="w-[170px]"
+              className="h-10"
+            >
+              <option value="all">All types</option>
+              {[...new Set(pendingReviews.map((review) => review.type))].map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ),
+              )}
+            </SelectField>
+          </div>
+
           <div className="mt-3 overflow-x-auto border border-ink">
             <table className="w-full min-w-[980px] border-collapse text-sm">
               <thead>
@@ -270,6 +373,33 @@ export function ReviewQueuesPage() {
               awaiting approval before the organizer receives them.
             </Alert>
           ) : null}
+
+          <div className="mb-3 flex flex-wrap items-end gap-3">
+            <TextInput
+              label="Search assignments"
+              value={assignmentQuery}
+              onChange={(event) => setAssignmentQuery(event.target.value)}
+              placeholder="Event, checklist, company or event ID…"
+              fieldClassName="min-w-[220px] flex-1"
+              className="h-10"
+            />
+            <SelectField
+              label="Jurisdiction"
+              value={assignmentJur}
+              onChange={(event) => setAssignmentJur(event.target.value)}
+              fieldClassName="w-[220px]"
+              className="h-10"
+            >
+              <option value="all">All jurisdictions</option>
+              {[
+                ...new Set(pendingAssignments.map((assignment) => assignment.jur)),
+              ].map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </SelectField>
+          </div>
 
           <div className="mt-3 overflow-x-auto border border-ink">
             <table className="w-full min-w-[980px] border-collapse text-sm">
@@ -359,28 +489,70 @@ export function ReviewQueuesPage() {
         </section>
       ) : (
         <section className="mt-4">
-          <div className="mb-3 flex flex-wrap items-center justify-end gap-3">
-            {itemsTipOpen ? (
-              <Alert
-                variant="info"
-                className="min-w-0 flex-1"
-                onDismiss={() => setItemsTipOpen(false)}
-              >
-                Event items confirmed by the organizer, awaiting verification.
-              </Alert>
-            ) : null}
-            <label className="flex items-center gap-2 text-[12px] whitespace-nowrap">
-              <span className="text-muted">Sort</span>
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortKey)}
-                className="h-9 border border-ink bg-white px-2 text-[12px] focus:outline-none focus:ring-2 focus:ring-ink/10"
-              >
-                <option value="nearest">Nearest event date ↑</option>
-                <option value="oldest">Longest waiting ↑</option>
-                <option value="weight">Highest weight ↓</option>
-              </select>
-            </label>
+          {itemsTipOpen ? (
+            <Alert
+              variant="info"
+              className="mb-3"
+              onDismiss={() => setItemsTipOpen(false)}
+            >
+              Event items confirmed by the organizer, awaiting verification.
+            </Alert>
+          ) : null}
+
+          <div className="mb-3 flex flex-wrap items-end gap-3">
+            <TextInput
+              label="Search items"
+              value={itemQuery}
+              onChange={(event) => setItemQuery(event.target.value)}
+              placeholder="Item, event, organizer or event ID…"
+              fieldClassName="min-w-[220px] flex-1"
+              className="h-10"
+            />
+            <SelectField
+              label="Jurisdiction"
+              value={itemJur}
+              onChange={(event) => setItemJur(event.target.value)}
+              fieldClassName="w-[220px]"
+              className="h-10"
+            >
+              <option value="all">All jurisdictions</option>
+              {[...new Set(sortedRows.map((row) => row.event.jur))].map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ),
+              )}
+            </SelectField>
+            <SelectField
+              label="Event"
+              value={itemEvent}
+              onChange={(event) => setItemEvent(event.target.value)}
+              fieldClassName="w-[220px]"
+              className="h-10"
+            >
+              <option value="all">All events</option>
+              {[
+                ...new Map(
+                  sortedRows.map((row) => [row.event.id, row.event]),
+                ).values(),
+              ].map((event) => (
+                <option key={event.id} value={event.id}>
+                  {event.name}
+                </option>
+              ))}
+            </SelectField>
+            <SelectField
+              label="Sort"
+              value={sort}
+              onChange={(event) => setSort(event.target.value as SortKey)}
+              fieldClassName="w-[190px]"
+              className="h-10"
+            >
+              <option value="nearest">Nearest event date ↑</option>
+              <option value="oldest">Longest waiting ↑</option>
+              <option value="weight">Highest weight ↓</option>
+            </SelectField>
           </div>
 
           <div className="mt-3 overflow-x-auto border border-ink">
