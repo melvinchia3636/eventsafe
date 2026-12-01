@@ -49,7 +49,7 @@ export function RoleWorkspacePage({ role }: { role: Role }) {
             navigate("/");
           }}
         >
-          <Icon icon="lucide:arrow-right" className="h-4 w-4" /> Open Content Specialist
+          <Icon icon="tabler:arrow-right" className="h-4 w-4" /> Open Content Specialist
           workspace
         </Button>
         <Button
@@ -60,7 +60,7 @@ export function RoleWorkspacePage({ role }: { role: Role }) {
             navigate("/login");
           }}
         >
-          <Icon icon="lucide:log-out" className="h-4 w-4" /> Sign out
+          <Icon icon="tabler:logout" className="h-4 w-4" /> Sign out
         </Button>
       </div>
 

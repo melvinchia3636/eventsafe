@@ -45,7 +45,7 @@ export function VerifyItemPage() {
           Back to review queues
         </BackLink>
         <EmptyState
-          icon={<Icon icon="lucide:list-x" className="h-8 w-8" />}
+          icon={<Icon icon="tabler:clipboard-x" className="h-8 w-8" />}
           title="Item not found"
           body="This checklist item is no longer waiting for verification."
         />
@@ -84,10 +84,10 @@ export function VerifyItemPage() {
           <Icon
             icon={
               verified
-                ? "lucide:check-check"
+                ? "tabler:checks"
                 : rejected
-                  ? "lucide:circle-x"
-                  : "lucide:clock"
+                  ? "tabler:circle-x"
+                  : "tabler:clock"
             }
             className="h-3 w-3"
           />
@@ -122,7 +122,7 @@ export function VerifyItemPage() {
             <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-muted">
               {item.confirmedBy ? (
                 <span className="inline-flex items-center gap-1">
-                  <Icon icon="lucide:check" className="h-3 w-3 text-success" />
+                  <Icon icon="tabler:check" className="h-3 w-3 text-success" />
                   Confirmed by {item.confirmedBy}
                 </span>
               ) : null}
@@ -143,7 +143,7 @@ export function VerifyItemPage() {
           {custom ? (
             <section className="border border-ink p-5">
               <h2 className="flex items-center gap-2 text-[16px] font-semibold">
-                <Icon icon="lucide:shield-alert" className="h-4 w-4" />
+                <Icon icon="tabler:shield-exclamation" className="h-4 w-4" />
                 Custom risk item
               </h2>
               <dl className="mt-3 grid grid-cols-[130px_1fr] gap-y-2 text-[12px]">
@@ -199,7 +199,7 @@ export function VerifyItemPage() {
                       navigate("/");
                     }}
                   >
-                    <Icon icon="lucide:check-check" className="h-4 w-4" />
+                    <Icon icon="tabler:checks" className="h-4 w-4" />
                     Verify item
                   </Button>
                   <Button
@@ -207,12 +207,12 @@ export function VerifyItemPage() {
                     className="h-11 w-full"
                     onClick={() => setRejectOpen(true)}
                   >
-                    <Icon icon="lucide:circle-x" className="h-4 w-4" />
+                    <Icon icon="tabler:circle-x" className="h-4 w-4" />
                     Reject…
                   </Button>
                 </div>
                 <p className="mt-3 flex items-center gap-1.5 text-[10px] text-muted">
-                  <Icon icon="lucide:scroll-text" className="h-3 w-3" />
+                  <Icon icon="tabler:file-description" className="h-3 w-3" />
                   The decision is written to the event audit log.
                 </p>
               </>
@@ -240,7 +240,7 @@ export function VerifyItemPage() {
                   className="mt-4 h-10 w-full"
                   onClick={() => navigate("/")}
                 >
-                  <Icon icon="lucide:arrow-left" className="h-4 w-4" />
+                  <Icon icon="tabler:arrow-left" className="h-4 w-4" />
                   Back to review queues
                 </Button>
               </>
@@ -269,7 +269,7 @@ export function VerifyItemPage() {
                 navigate("/");
               }}
             >
-              <Icon icon="lucide:circle-x" className="h-4 w-4" />
+              <Icon icon="tabler:circle-x" className="h-4 w-4" />
               Reject item
             </Button>
           </>

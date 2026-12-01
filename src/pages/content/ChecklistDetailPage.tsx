@@ -50,9 +50,9 @@ export function ChecklistDetailPage({
   const base = `/checklists/${encodeURIComponent(decodedName)}`;
 
   const tabs = [
-    { key: "builder", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:hammer" className="h-3.5 w-3.5" /> Builder</span> },
-    { key: "history", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:history" className="h-3.5 w-3.5" /> Version history</span> },
-    { key: "audit", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:scroll-text" className="h-3.5 w-3.5" /> Audit log</span> },
+    { key: "builder", label: <span className="inline-flex items-center gap-1.5"><Icon icon="tabler:hammer" className="h-3.5 w-3.5" /> Builder</span> },
+    { key: "history", label: <span className="inline-flex items-center gap-1.5"><Icon icon="tabler:history" className="h-3.5 w-3.5" /> Version history</span> },
+    { key: "audit", label: <span className="inline-flex items-center gap-1.5"><Icon icon="tabler:file-description" className="h-3.5 w-3.5" /> Audit log</span> },
   ];
 
   return (
@@ -103,7 +103,7 @@ export function ChecklistDetailPage({
                 className="h-11"
                 onClick={() => navigate(`/checklists/${encodeURIComponent(builder.routeName)}`)}
               >
-                <Icon icon="lucide:arrow-right" className="h-4 w-4" />
+                <Icon icon="tabler:arrow-right" className="h-4 w-4" />
                 Open Street Marathon – Harbour City
               </Button>
             }
@@ -322,7 +322,7 @@ function BuilderView() {
                   }}
                   className="flex cursor-grab items-center gap-2 border-b border-ink bg-wash px-3 py-2 active:cursor-grabbing"
                 >
-                  <Icon icon="lucide:grip-vertical" className="h-4 w-4 text-muted" />
+                  <Icon icon="tabler:grip-vertical" className="h-4 w-4 text-muted" />
                   <input
                     value={section.name}
                     disabled={locked}
@@ -343,7 +343,7 @@ function BuilderView() {
                     aria-label={`Delete section ${section.name}`}
                     className="h-7 w-7 shrink-0 gap-0 px-0!"
                   >
-                    <Icon icon="lucide:trash-2" className="h-4 w-4" />
+                    <Icon icon="tabler:trash" className="h-4 w-4" />
                   </Button>
                 </div>
                 <div className="flex flex-col">
@@ -434,7 +434,7 @@ function BuilderView() {
                           title="Drag to reorder"
                         >
                           <Icon
-                            icon="lucide:grip-vertical"
+                            icon="tabler:grip-vertical"
                             className="h-4 w-4 text-muted"
                           />
                         </span>
@@ -449,7 +449,7 @@ function BuilderView() {
                           </Chip>
                         )}
                         {bad ? (
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-danger"><Icon icon="lucide:triangle-alert" className="h-3.5 w-3.5" /> Weight required</span>
+                          <span className="flex items-center gap-1 text-[11px] font-medium text-danger"><Icon icon="tabler:alert-triangle" className="h-3.5 w-3.5" /> Weight required</span>
                         ) : (
                           <Chip>W {item.weight ?? "–"}/10</Chip>
                         )}
@@ -525,7 +525,7 @@ function BuilderView() {
                 setSectionModal(true);
               }}
             >
-              <Icon icon="lucide:plus" className="h-4 w-4" /> Add section
+              <Icon icon="tabler:plus" className="h-4 w-4" /> Add section
             </button>
           </div>
         </section>
@@ -551,10 +551,10 @@ function BuilderView() {
 
       <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-ink pt-4">
         <Button className="h-11" onClick={() => setPreview(true)}>
-          <Icon icon="lucide:eye" className="h-4 w-4" /> Preview as organizer
+          <Icon icon="tabler:eye" className="h-4 w-4" /> Preview as organizer
         </Button>
         <Button className="h-11" disabled={locked} onClick={saveDraft}>
-          <Icon icon="lucide:save" className="h-4 w-4" /> Save draft
+          <Icon icon="tabler:device-floppy" className="h-4 w-4" /> Save draft
         </Button>
         {missing.length > 0 ? (
           <Tooltip
@@ -567,7 +567,7 @@ function BuilderView() {
               disabled
               onClick={submit}
             >
-              <Icon icon="lucide:send" className="h-4 w-4" />
+              <Icon icon="tabler:send" className="h-4 w-4" />
               Submit for compliance approval
             </Button>
           </Tooltip>
@@ -578,7 +578,7 @@ function BuilderView() {
             disabled={locked}
             onClick={submit}
           >
-            <Icon icon="lucide:send" className="h-4 w-4" />
+            <Icon icon="tabler:send" className="h-4 w-4" />
             {builder.status === "PENDING" ? "Submitted · pending approval" : "Submit for compliance approval"}
           </Button>
         )}
@@ -601,7 +601,7 @@ function BuilderView() {
                 setDeletingSection(null);
               }}
             >
-              <Icon icon="lucide:trash-2" className="h-4 w-4" /> Delete section
+              <Icon icon="tabler:trash" className="h-4 w-4" /> Delete section
             </Button>
           </div>
         }
@@ -633,7 +633,7 @@ function BuilderView() {
                 setSectionModal(false);
               }}
             >
-              <Icon icon="lucide:plus" className="h-4 w-4" /> Add section
+              <Icon icon="tabler:plus" className="h-4 w-4" /> Add section
             </Button>
           </div>
         }
@@ -652,7 +652,7 @@ function BuilderView() {
           <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto border border-ink bg-white p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">Preview as organizer</h3>
-              <button type="button" onClick={() => setPreview(false)} aria-label="Close"><Icon icon="lucide:x" className="h-5 w-5" /></button>
+              <button type="button" onClick={() => setPreview(false)} aria-label="Close"><Icon icon="tabler:x" className="h-5 w-5" /></button>
             </div>
             <Alert variant="info" className="mt-3">
               Read-only. This is what the organizer sees once the version is approved.
@@ -748,7 +748,7 @@ function HistoryView({ checklistName }: { checklistName: string }) {
           className="h-10"
         />
         <div className="flex h-10 items-center gap-2 border border-ink px-3 text-[12px]">
-          <Icon icon="lucide:list-checks" className="h-4 w-4" /> {builder.name}
+          <Icon icon="tabler:list-check" className="h-4 w-4" /> {builder.name}
         </div>
       </div>
 
@@ -774,10 +774,10 @@ function HistoryView({ checklistName }: { checklistName: string }) {
                   <td className="px-3 py-3">
                     <div className="flex gap-1.5">
                       <Button className="h-8 px-3 text-[12px]">
-                        <Icon icon="lucide:git-compare" className="h-3.5 w-3.5" /> Compare
+                        <Icon icon="tabler:git-compare" className="h-3.5 w-3.5" /> Compare
                       </Button>
                       <Link to={`/checklists/${encodeURIComponent(checklistName)}`} className="inline-flex h-8 items-center gap-1.5 border border-ink px-3 text-[12px] no-underline hover:bg-wash">
-                        <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                        <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View
                       </Link>
                     </div>
                   </td>

@@ -28,7 +28,7 @@ export function ItemEditorModal({
       footer={
         <div className="flex w-full items-center justify-between gap-2">
           <Button variant="danger" className="h-10" onClick={onRemove} disabled={locked}>
-            <Icon icon="lucide:trash-2" className="h-4 w-4" /> Remove item
+            <Icon icon="tabler:trash" className="h-4 w-4" /> Remove item
           </Button>
           <div className="flex items-center gap-2">
             <Button
@@ -40,7 +40,7 @@ export function ItemEditorModal({
                 onClose();
               }}
             >
-              <Icon icon="lucide:save" className="h-4 w-4" /> Save changes
+              <Icon icon="tabler:device-floppy" className="h-4 w-4" /> Save changes
             </Button>
           </div>
         </div>

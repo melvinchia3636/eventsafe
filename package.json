@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@iconify-json/lucide": "^1.2.162",
+    "@iconify-json/tabler": "^1.2.48",
     "@iconify/react": "^6.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

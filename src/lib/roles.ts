@@ -30,19 +30,19 @@ export const ROLES: Record<Role, RoleConfig> = {
     description:
       "Triage event applications, assign checklists, author versioned checklist content and submit it for compliance approval.",
     capabilities: [
-      { label: "Event application queue", icon: "lucide:clipboard-list" },
-      { label: "Checklist authoring", icon: "lucide:list-checks" },
-      { label: "Version history", icon: "lucide:history" },
+      { label: "Event application queue", icon: "tabler:clipboard-list" },
+      { label: "Checklist authoring", icon: "tabler:list-check" },
+      { label: "Version history", icon: "tabler:history" },
     ],
     nav: [
       {
         label: "Event Application",
         to: "/",
-        icon: "lucide:clipboard-list",
+        icon: "tabler:clipboard-list",
         match: (pathname) =>
           pathname === "/" || pathname.startsWith("/app"),
       },
-      { label: "Checklist", to: "/checklists", icon: "lucide:list-checks" },
+      { label: "Checklist", to: "/checklists", icon: "tabler:list-check" },
     ],
     implemented: true,
   },
@@ -53,16 +53,16 @@ export const ROLES: Record<Role, RoleConfig> = {
     description:
       "Submit event applications, complete the checklist assigned by the Content Specialist and track compliance decisions.",
     capabilities: [
-      { label: "Submit event applications", icon: "lucide:file-plus-2" },
-      { label: "Complete assigned checklists", icon: "lucide:list-checks" },
-      { label: "Upload evidence", icon: "lucide:upload" },
-      { label: "Track review status", icon: "lucide:circle-check" },
+      { label: "Submit event applications", icon: "tabler:file-plus" },
+      { label: "Complete assigned checklists", icon: "tabler:list-check" },
+      { label: "Upload evidence", icon: "tabler:upload" },
+      { label: "Track review status", icon: "tabler:circle-check" },
     ],
     nav: [
       {
         label: "My Events",
         to: "/",
-        icon: "lucide:calendar-days",
+        icon: "tabler:calendar-event",
         match: (pathname) =>
           pathname === "/" ||
           pathname.startsWith("/events") ||
@@ -78,16 +78,16 @@ export const ROLES: Record<Role, RoleConfig> = {
     description:
       "Approve checklist versions before publication, verify the items organizers have confirmed, and keep the audit trail intact.",
     capabilities: [
-      { label: "Approve checklist versions", icon: "lucide:badge-check" },
-      { label: "Verify confirmed event items", icon: "lucide:check-check" },
-      { label: "Reject with reasons", icon: "lucide:circle-x" },
-      { label: "Audit trail and reports", icon: "lucide:scroll-text" },
+      { label: "Approve checklist versions", icon: "tabler:rosette-discount-check" },
+      { label: "Verify confirmed event items", icon: "tabler:checks" },
+      { label: "Reject with reasons", icon: "tabler:circle-x" },
+      { label: "Audit trail and reports", icon: "tabler:file-description" },
     ],
     nav: [
       {
         label: "Review Queues",
         to: "/",
-        icon: "lucide:shield-check",
+        icon: "tabler:shield-check",
         badge: "queue",
         match: (pathname) =>
           pathname === "/" ||
@@ -98,7 +98,7 @@ export const ROLES: Record<Role, RoleConfig> = {
       {
         label: "Audit Trail",
         to: "/audit",
-        icon: "lucide:scroll-text",
+        icon: "tabler:file-description",
         match: (pathname) =>
           pathname === "/audit" ||
           pathname.startsWith("/audit/event") ||

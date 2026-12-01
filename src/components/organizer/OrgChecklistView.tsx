@@ -20,7 +20,7 @@ function ItemStatus({
       <div className="flex shrink-0 items-center gap-4">
         <div className="text-right">
           <div className="flex items-center justify-end gap-1.5 text-[12px]">
-            <Icon icon="lucide:circle" className="h-3 w-3" /> Not confirmed
+            <Icon icon="tabler:circle" className="h-3 w-3" /> Not confirmed
           </div>
           <div className="text-[11px] text-muted">Waiting for you</div>
         </div>
@@ -40,7 +40,7 @@ function ItemStatus({
     return (
       <div className="shrink-0 text-right">
         <div className="flex items-center justify-end gap-1.5 text-[12px] font-medium">
-          <Icon icon="lucide:check" className="h-3 w-3" /> Confirmed by you
+          <Icon icon="tabler:check" className="h-3 w-3" /> Confirmed by you
         </div>
         <div className="text-[11px] text-muted">{item.confirmedBy}</div>
       </div>
@@ -51,7 +51,7 @@ function ItemStatus({
     return (
       <div className="shrink-0 text-right">
         <div className="flex items-center justify-end gap-1.5 text-[12px] font-medium">
-          <Icon icon="lucide:check-check" className="h-3 w-3" /> Verified by compliance
+          <Icon icon="tabler:checks" className="h-3 w-3" /> Verified by compliance
         </div>
         <div className="text-[11px] text-muted">{item.confirmedBy}</div>
         <div className="text-[11px] text-muted">{item.verifiedBy}</div>
@@ -63,7 +63,7 @@ function ItemStatus({
     <div className="flex shrink-0 items-start gap-4">
       <div className="text-right text-danger">
         <div className="flex items-center justify-end gap-1.5 text-[12px] font-medium">
-          <Icon icon="lucide:circle-x" className="h-3 w-3" /> Rejected by compliance ·
+          <Icon icon="tabler:circle-x" className="h-3 w-3" /> Rejected by compliance ·
           update and confirm again
         </div>
         {item.reason && <div className="text-[11px]">{item.reason}</div>}
@@ -190,7 +190,7 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
 
         <section className="border-2 border-ink">
           <header className="flex items-center gap-2 border-b border-ink bg-wash px-4 py-2.5">
-            <Icon icon="lucide:shield-check" className="h-4 w-4" />
+            <Icon icon="tabler:shield-check" className="h-4 w-4" />
             <h2 className="text-[15px] font-semibold">
               Custom risk items for this event{" "}
               <Count value={checklist.customRiskItems.length} />

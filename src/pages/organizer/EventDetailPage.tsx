@@ -34,7 +34,7 @@ export function EventDetailPage({
           Back to my events
         </BackLink>
         <EmptyState
-          icon={<Icon icon="lucide:calendar-x" className="h-8 w-8" />}
+          icon={<Icon icon="tabler:calendar-x" className="h-8 w-8" />}
           title="Event not found"
           body="This event is not part of your company’s applications."
         />
@@ -57,7 +57,7 @@ export function EventDetailPage({
       key: "overview",
       label: (
         <span className="inline-flex items-center gap-1.5">
-          <Icon icon="lucide:clipboard-list" className="h-3.5 w-3.5" /> Overview
+          <Icon icon="tabler:clipboard-list" className="h-3.5 w-3.5" /> Overview
         </span>
       ),
     },
@@ -65,7 +65,7 @@ export function EventDetailPage({
       key: "checklist",
       label: (
         <span className="inline-flex items-center gap-1.5">
-          <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" /> Checklist
+          <Icon icon="tabler:list-check" className="h-3.5 w-3.5" /> Checklist
         </span>
       ),
     },
@@ -73,7 +73,7 @@ export function EventDetailPage({
       key: "audit",
       label: (
         <span className="inline-flex items-center gap-1.5">
-          <Icon icon="lucide:scroll-text" className="h-3.5 w-3.5" /> Audit log
+          <Icon icon="tabler:file-description" className="h-3.5 w-3.5" /> Audit log
         </span>
       ),
     },
@@ -83,7 +83,7 @@ export function EventDetailPage({
             key: "approval",
             label: (
               <span className="inline-flex items-center gap-1.5">
-                <Icon icon="lucide:shield-check" className="h-3.5 w-3.5" /> Approval
+                <Icon icon="tabler:shield-check" className="h-3.5 w-3.5" /> Approval
               </span>
             ),
           },
@@ -135,7 +135,7 @@ export function EventDetailPage({
             <ApprovalCertificate event={event} checklist={checklist} />
           ) : (
             <EmptyState
-              icon={<Icon icon="lucide:shield-check" className="h-8 w-8" />}
+              icon={<Icon icon="tabler:shield-check" className="h-8 w-8" />}
               title="Certificate not available"
               body="The release certificate appears once the event is cleared."
             />
@@ -180,7 +180,7 @@ export function EventDetailPage({
                     key={doc.name}
                     className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0"
                   >
-                    <Icon icon="lucide:file-text" className="h-4 w-4 shrink-0" />
+                    <Icon icon="tabler:file-text" className="h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{doc.name}</div>
                       <div className="text-[11px] text-muted">{doc.meta}</div>
@@ -191,7 +191,7 @@ export function EventDetailPage({
                         notify(`${doc.name} opened (preview placeholder)`, "info")
                       }
                     >
-                      <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                      <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View
                     </Button>
                   </div>
                 ))}
@@ -214,7 +214,7 @@ export function EventDetailPage({
                     key={doc.name}
                     className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0"
                   >
-                    <Icon icon="lucide:file-text" className="h-4 w-4 shrink-0" />
+                    <Icon icon="tabler:file-text" className="h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{doc.name}</div>
                       <div className="text-[11px] text-muted">{doc.meta}</div>
@@ -225,7 +225,7 @@ export function EventDetailPage({
                         notify(`${doc.name} opened (preview placeholder)`, "info")
                       }
                     >
-                      <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                      <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View
                     </Button>
                   </div>
                 ))
@@ -237,7 +237,7 @@ export function EventDetailPage({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="flex items-center gap-2 text-[18px] font-semibold">
-                      <Icon icon="lucide:list-checks" className="h-4 w-4" />
+                      <Icon icon="tabler:list-check" className="h-4 w-4" />
                       Safety checklist
                     </h2>
                     <p className="mt-1 text-[12px] text-muted">
@@ -268,7 +268,7 @@ export function EventDetailPage({
                   className="mt-4 h-11"
                   onClick={() => navigate(`${base}/checklist`)}
                 >
-                  <Icon icon="lucide:list-checks" className="h-4 w-4" />
+                  <Icon icon="tabler:list-check" className="h-4 w-4" />
                   {progress.notConfirmed > 0 ? "Open checklist" : "View checklist"}
                 </Button>
               </section>
@@ -280,7 +280,7 @@ export function EventDetailPage({
       ) : checklist ? (
         <div className="mt-5">
           <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
-            <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" />
+            <Icon icon="tabler:list-check" className="h-3.5 w-3.5" />
             <span>
               “{checklist.checklistName}” {checklist.version} (effective)
             </span>
@@ -293,7 +293,7 @@ export function EventDetailPage({
       ) : (
         <div className="mt-5">
           <EmptyState
-            icon={<Icon icon="lucide:list-checks" className="h-8 w-8" />}
+            icon={<Icon icon="tabler:list-check" className="h-8 w-8" />}
             title="No checklist assigned yet"
             body="The content team will assign a checklist to this event. It will appear here when ready."
           />

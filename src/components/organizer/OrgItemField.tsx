@@ -44,7 +44,7 @@ export function OrgItemField({
   if (item.type === "FILE") {
     return (
       <label className="flex cursor-pointer items-center gap-2 border border-dashed border-ink/60 px-3 py-2 text-[12px] hover:bg-wash">
-        <Icon icon="lucide:upload" className="h-4 w-4" />
+        <Icon icon="tabler:upload" className="h-4 w-4" />
         <span className="min-w-0 flex-1 truncate">
           {value || "Choose a file to attach"}
         </span>

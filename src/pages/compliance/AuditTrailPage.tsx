@@ -203,8 +203,8 @@ export function AuditTrailPage() {
                         <Icon
                           icon={
                             group.kind === "event"
-                              ? "lucide:calendar-days"
-                              : "lucide:list-checks"
+                              ? "tabler:calendar-event"
+                              : "tabler:list-check"
                           }
                           className="h-3 w-3"
                         />
@@ -227,8 +227,8 @@ export function AuditTrailPage() {
                         <Icon
                           icon={
                             flagged
-                              ? "lucide:triangle-alert"
-                              : "lucide:shield-check"
+                              ? "tabler:alert-triangle"
+                              : "tabler:shield-check"
                           }
                           className="h-3 w-3"
                         />

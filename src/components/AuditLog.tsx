@@ -4,15 +4,15 @@ import { useStore } from "../lib/store";
 import { Icon } from "./ui";
 
 const KIND_ICON: Record<AuditKind, string> = {
-  submit: "lucide:send",
-  assign: "lucide:file-text",
-  confirm: "lucide:check",
-  verify: "lucide:check-check",
-  reject: "lucide:circle-x",
-  approve: "lucide:badge-check",
-  publish: "lucide:upload",
-  update: "lucide:pencil",
-  certificate: "lucide:shield-check",
+  submit: "tabler:send",
+  assign: "tabler:file-text",
+  confirm: "tabler:check",
+  verify: "tabler:checks",
+  reject: "tabler:circle-x",
+  approve: "tabler:rosette-discount-check",
+  publish: "tabler:upload",
+  update: "tabler:pencil",
+  certificate: "tabler:shield-check",
 };
 
 export function AuditLog({ entries }: { entries: AuditEntry[] }) {
@@ -34,7 +34,7 @@ export function AuditLog({ entries }: { entries: AuditEntry[] }) {
         <h2 className="text-[16px] font-semibold">Audit log</h2>
         <div className="flex flex-wrap items-center gap-3 text-[11px]">
           <span className="inline-flex items-center gap-1 font-medium text-success">
-            <Icon icon="lucide:shield-check" className="h-3.5 w-3.5" />
+            <Icon icon="tabler:shield-check" className="h-3.5 w-3.5" />
             Tamper-evident
           </span>
           <span className="font-mono text-[10px] text-muted">
@@ -85,7 +85,7 @@ export function AuditLog({ entries }: { entries: AuditEntry[] }) {
                     <p className="mt-0.5 text-[12px]">{entry.detail}</p>
                   ) : null}
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-muted">
-                    <Icon icon="lucide:link" className="h-3 w-3" />
+                    <Icon icon="tabler:link" className="h-3 w-3" />
                     #{String(entry.sequence).padStart(3, "0")} · {entry.hash}
                     <span className="opacity-60">
                       chained from {entry.previous.slice(0, 8)}

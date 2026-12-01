@@ -197,8 +197,8 @@ export function ReviewQueuesPage() {
             <Icon
               icon={
                 openAlerts.length > 0
-                  ? "lucide:triangle-alert"
-                  : "lucide:shield-check"
+                  ? "tabler:alert-triangle"
+                  : "tabler:shield-check"
               }
               className={`h-3.5 w-3.5 ${
                 openAlerts.length > 0 ? "" : "text-success"
@@ -525,7 +525,7 @@ export function ReviewQueuesPage() {
                         >
                           Review{" "}
                           <Icon
-                            icon="lucide:arrow-right"
+                            icon="tabler:arrow-right"
                             className="h-3.5 w-3.5"
                           />
                         </Button>
@@ -676,7 +676,7 @@ export function ReviewQueuesPage() {
                         <td className="whitespace-nowrap px-3 py-3 text-[13px]">
                           <span className="inline-flex items-center gap-1">
                             <Icon
-                              icon="lucide:check"
+                              icon="tabler:check"
                               className="h-3 w-3 text-success"
                             />
                             {at}
@@ -696,7 +696,7 @@ export function ReviewQueuesPage() {
                             }
                           >
                             Verify{" "}
-                            <Icon icon="lucide:arrow-right" className="h-3.5 w-3.5" />
+                            <Icon icon="tabler:arrow-right" className="h-3.5 w-3.5" />
                           </Button>
                         </td>
                       </tr>
@@ -723,7 +723,7 @@ export function ReviewQueuesPage() {
       confirmedRows.length === 0 ? (
         <div className="mt-8">
           <EmptyState
-            icon={<Icon icon="lucide:badge-check" className="h-8 w-8" />}
+            icon={<Icon icon="tabler:rosette-discount-check" className="h-8 w-8" />}
             title="Queue clear"
             body="Every checklist template, event checklist assignment and confirmed event item has a decision."
           />
@@ -757,7 +757,7 @@ function ReviewRow({
       </td>
       <td className="px-3 py-3 text-right">
         <Button className="h-9 px-3 text-[12px]" onClick={onOpen}>
-          Review <Icon icon="lucide:arrow-right" className="h-3.5 w-3.5" />
+          Review <Icon icon="tabler:arrow-right" className="h-3.5 w-3.5" />
         </Button>
       </td>
     </tr>
