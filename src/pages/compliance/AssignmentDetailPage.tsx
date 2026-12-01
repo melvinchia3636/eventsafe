@@ -117,38 +117,45 @@ export function AssignmentDetailPage() {
           </section>
 
           <section className="border border-ink">
-            <div className="flex items-center gap-2 border-b border-ink bg-wash px-4 py-3">
-              <h2 className="flex items-center gap-1 text-[16px] font-semibold">
+            <header className="flex items-center justify-between gap-2 border-b border-ink bg-wash px-3 py-2">
+              <h2 className="flex items-center gap-1 text-[15px] font-medium">
                 <Icon icon="lucide:shield-alert" className="h-4 w-4" />
                 Custom risk items
                 <Count value={assignment.customItems.length} />
               </h2>
-            </div>
+            </header>
             {assignment.customItems.length === 0 ? (
-              <p className="px-4 py-3 text-sm text-muted">
+              <p className="px-3 py-3 text-sm text-muted">
                 No custom risk items for this event.
               </p>
             ) : (
               assignment.customItems.map((item) => (
                 <div
                   key={item.id}
-                  className="border-b border-ink/10 px-4 py-3 last:border-b-0"
+                  className="flex items-start justify-between gap-4 border-b border-ink/10 px-3 py-3 last:border-b-0"
                 >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Chip tone="warning" className="text-[10px]">
-                      {item.code ?? item.id}
-                    </Chip>
-                    <FieldTypeChip type={item.type} />
-                    <span className="text-[11px] text-muted">
-                      weight {item.weight ?? "—"}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-[13px] font-medium">{item.text}</div>
-                  {item.reason ? (
-                    <div className="text-[11px] text-muted">
-                      Reason: {item.reason}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] text-muted">
+                        {assignment.appId}-{item.code ?? item.id}
+                      </span>
+                      <FieldTypeChip type={item.type} />
                     </div>
-                  ) : null}
+                    <div className="mt-1 text-[13px] font-medium">
+                      {item.text}
+                    </div>
+                    {item.reason ? (
+                      <div className="text-[11px] text-muted">
+                        Reason: {item.reason}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="shrink-0 text-right text-[11px] text-muted">
+                    Weight
+                    <div className="font-mono text-[13px] font-medium text-ink">
+                      {item.weight ?? "—"}
+                    </div>
+                  </div>
                 </div>
               ))
             )}
