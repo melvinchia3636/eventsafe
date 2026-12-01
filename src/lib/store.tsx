@@ -8,13 +8,18 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { orgNowStamp } from "./org";
 import {
   createSeed,
   USERS,
   type AppDetail,
   type AppRow,
   type Builder,
+  type DocRow,
   type DraftItem,
+  type OrgChecklist,
+  type OrgChecklistItem,
+  type OrgEvent,
   type Role,
   type SeedState,
   type Version,
@@ -46,6 +51,16 @@ interface StoreValue extends SeedState {
   submitBuilder: () => { ok: boolean; missing: number };
   assignApp: (id: string) => void;
   setChoice: (choice: string) => void;
+  confirmOrgItem: (id: string, response: string) => void;
+  submitOrgApplication: (input: {
+    name: string;
+    description: string;
+    type: string;
+    date: string;
+    jur: string;
+    submittedBy: string;
+    documents: DocRow[];
+  }) => void;
   clearNotifications: () => void;
   allItems: () => DraftItem[];
   missingWeights: () => DraftItem[];
@@ -72,6 +87,138 @@ function loadState(): SeedState {
         const known = new Set(parsed.versions.map((version) => version.id));
         const missing = seed.versions.filter((version) => !known.has(version.id));
         if (missing.length) parsed.versions = [...parsed.versions, ...missing];
+        if (parsed.builder) {
+          parsed.builder.sections = parsed.builder.sections.map((section) => ({
+            ...section,
+            items: section.items.map((item) =>
+              item.type === "CHECKBOX" ? { ...item, type: "YES/NO" } : item,
+            ),
+          }));
+        }
+        if (parsed.apps) {
+          parsed.apps = parsed.apps.map((app) => {
+            if (app.id.startsWith("EVT-")) return app;
+            const digits = app.id.replace(/\D/g, "");
+            const suffix = digits.slice(-2);
+            const next = { ...app } as typeof app & { eventId?: string };
+            delete next.eventId;
+            next.id = `EVT-2026-${String(Number(suffix)).padStart(4, "0")}`;
+            return next;
+          });
+        }
+        if (!parsed.orgEvents) {
+          parsed.orgEvents = seed.orgEvents;
+        } else {
+          parsed.orgEvents = parsed.orgEvents.map((event) => {
+            const seeded = seed.orgEvents.find((row) => row.id === event.id);
+            const digits = String((event as { appId?: string }).appId ?? "").replace(/\D/g, "");
+            const reference =
+              event.reference ??
+              seeded?.reference ??
+              (digits ? `EVT-2026-${digits.slice(-4).padStart(4, "0")}` : "EVT-2026-0000");
+            const hasPlan = event.documents?.some((doc) =>
+              doc.meta.startsWith("Event plan"),
+            );
+            const seededPlan = seeded?.documents?.find((doc) =>
+              doc.meta.startsWith("Event plan"),
+            );
+            return {
+              ...event,
+              reference,
+              ...(seeded?.description && !event.description
+                ? { description: seeded.description }
+                : {}),
+              ...(seeded?.type && !event.type ? { type: seeded.type } : {}),
+              ...(seeded?.approvedAt && !event.approvedAt
+                ? {
+                    approvedAt: seeded.approvedAt,
+                    approvedBy: seeded.approvedBy,
+                    organizerSignedAt: seeded.organizerSignedAt,
+                    certificateId: seeded.certificateId,
+                  }
+                : {}),
+              ...(event.documents
+                ? hasPlan || !seededPlan
+                  ? { documents: event.documents }
+                  : { documents: [seededPlan, ...event.documents] }
+                : seeded?.documents
+                  ? { documents: seeded.documents }
+                  : {}),
+            };
+          });
+          const knownEvents = new Set(parsed.orgEvents.map((event) => event.id));
+          parsed.orgEvents = [
+            ...parsed.orgEvents,
+            ...seed.orgEvents.filter((event) => !knownEvents.has(event.id)),
+          ];
+        }
+        if (!parsed.submittedChecklists) {
+          parsed.submittedChecklists = seed.submittedChecklists;
+        } else {
+          parsed.submittedChecklists = {
+            ...seed.submittedChecklists,
+            ...parsed.submittedChecklists,
+          };
+        }
+        const legacyChecklist = (parsed as { orgChecklist?: OrgChecklist })
+          .orgChecklist;
+        const existingChecklists =
+          parsed.orgChecklists ?? (legacyChecklist ? [legacyChecklist] : []);
+        const mergeChecklist = (seedChecklist: OrgChecklist) => {
+          const current = existingChecklists.find(
+            (checklist) => checklist.eventId === seedChecklist.eventId,
+          );
+          if (!current) return seedChecklist;
+          const seedItems = new Map(
+            [
+              ...seedChecklist.sections.flatMap((section) => section.items),
+              ...seedChecklist.customRiskItems,
+            ].map((item) => [item.id, item]),
+          );
+          const mergeItem = (item: OrgChecklistItem) => {
+            const base = seedItems.get(item.id);
+            const text =
+              base?.code && item.text.startsWith(`${base.code} `)
+                ? base.text
+                : item.text;
+            const rawType = item.type ?? base?.type;
+            return {
+              ...(base ?? {}),
+              ...item,
+              text,
+              type: rawType === "CHECKBOX" || !rawType ? "YES/NO" : rawType,
+              options: item.options ?? base?.options,
+            };
+          };
+          const knownSections = new Set(
+            current.sections.map((section) => section.id),
+          );
+          const missingSections = seedChecklist.sections.filter(
+            (section) => !knownSections.has(section.id),
+          );
+          return {
+            ...current,
+            sections: [
+              ...current.sections.map((section) => ({
+                ...section,
+                items: section.items.map(mergeItem),
+              })),
+              ...missingSections,
+            ],
+            customRiskItems: current.customRiskItems.map(mergeItem),
+          };
+        };
+        const seedChecklists = seed.orgChecklists;
+        parsed.orgChecklists = [
+          ...seedChecklists.map(mergeChecklist),
+          ...existingChecklists.filter(
+            (checklist) =>
+              !seedChecklists.some(
+                (seeded) => seeded.eventId === checklist.eventId,
+              ),
+          ),
+        ];
+        delete (parsed as { orgChecklist?: OrgChecklist }).orgChecklist;
         return parsed;
       }
     }
@@ -358,6 +505,84 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const confirmOrgItem = useCallback(
+    (id: string, response: string) => {
+      const stamp = orgNowStamp();
+      setState((prev) => ({
+        ...prev,
+        orgChecklists: prev.orgChecklists.map((checklist) => ({
+          ...checklist,
+          sections: checklist.sections.map((section) => ({
+            ...section,
+            items: section.items.map((item) =>
+              item.id === id
+                ? {
+                    ...item,
+                    state: "confirmed",
+                    response,
+                    confirmedBy: `D. Ong · ${stamp}`,
+                    rejectedBy: undefined,
+                    reason: undefined,
+                  }
+                : item,
+            ),
+          })),
+          customRiskItems: checklist.customRiskItems.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  state: "confirmed",
+                  response,
+                  confirmedBy: `D. Ong · ${stamp}`,
+                  rejectedBy: undefined,
+                  reason: undefined,
+                }
+              : item,
+          ),
+        })),
+      }));
+      notify("Checklist item confirmed", "success");
+    },
+    [notify],
+  );
+
+  const submitOrgApplication = useCallback(
+    (input: {
+      name: string;
+      description: string;
+      type: string;
+      date: string;
+      jur: string;
+      submittedBy: string;
+      documents: DocRow[];
+    }) => {
+      setState((prev) => {
+        const sequence = prev.orgEvents.reduce((max, row) => {
+          const value = Number(row.reference?.split("-").pop());
+          return Number.isFinite(value) ? Math.max(max, value) : max;
+        }, 0);
+        const event: OrgEvent = {
+          id: `org-${Date.now()}`,
+          reference: `EVT-2026-${String(sequence + 1).padStart(4, "0")}`,
+          name: input.name,
+          description: input.description,
+          type: input.type,
+          date: input.date,
+          jur: input.jur,
+          submittedBy: input.submittedBy,
+          status: "submitted",
+          documents: input.documents,
+        };
+        return { ...prev, orgEvents: [event, ...prev.orgEvents] };
+      });
+      notify(
+        "Application submitted — the content team will assign a checklist",
+        "success",
+      );
+    },
+    [notify],
+  );
+
   const clearNotifications = useCallback(() => {
     setState((prev) => ({
       ...prev,
@@ -428,6 +653,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       submitBuilder,
       assignApp,
       setChoice,
+      confirmOrgItem,
+      submitOrgApplication,
       clearNotifications,
       allItems,
       missingWeights,
@@ -455,6 +682,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       submitBuilder,
       assignApp,
       setChoice,
+      confirmOrgItem,
+      submitOrgApplication,
       clearNotifications,
       allItems,
       missingWeights,

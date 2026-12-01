@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useStore } from "../lib/store";
-import { ItemEditorModal } from "../components/ItemEditorModal";
+import { useStore } from "../../lib/store";
+import { ItemEditorModal } from "../../components/ItemEditorModal";
 import {
   Alert,
   BackLink,
@@ -16,7 +16,7 @@ import {
   Tabs,
   TextInput,
   Tooltip,
-} from "../components/ui";
+} from "../../components/ui";
 
 const typeIcon = (type: string) =>
   FIELD_TYPES.find((field) => field.type === type)?.icon ?? "lucide:box";
@@ -25,7 +25,6 @@ const opSymbol = (op: string) =>
   op === "is more than" ? ">" : op === "is less than" ? "<" : op === "is not" ? "≠" : "=";
 
 const FIELD_TYPES: { label: string; type: string; icon: string }[] = [
-  { label: "Checkbox", type: "CHECKBOX", icon: "lucide:square-check" },
   { label: "Yes / No", type: "YES/NO", icon: "lucide:toggle-left" },
   { label: "Text", type: "TEXT", icon: "lucide:type" },
   { label: "Number", type: "NUMBER", icon: "lucide:hash" },
@@ -44,7 +43,7 @@ export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
   const versions = versionsFor(decodeURIComponent(name));
   const activeVersion = versions.find((version) => version.ver === builder.version) ?? versions[0];
   const items = builder.sections.flatMap((section) => section.items);
-  const base = `/cs/checklists/${encodeURIComponent(decodeURIComponent(name))}`;
+  const base = `/checklists/${encodeURIComponent(decodeURIComponent(name))}`;
 
   const tabs = [
     { key: "builder", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:hammer" className="h-3.5 w-3.5" /> Builder</span> },
@@ -53,7 +52,7 @@ export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
 
   return (
     <div>
-      <BackLink to="/cs/checklists" className="mb-3">
+      <BackLink to="/checklists" className="mb-3">
         Back to checklists
       </BackLink>
       <div className="flex flex-wrap items-start gap-3">
@@ -90,7 +89,7 @@ export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
               <Button
                 variant="primary"
                 className="h-11"
-                onClick={() => navigate(`/cs/checklists/${encodeURIComponent(builder.name)}`)}
+                onClick={() => navigate(`/checklists/${encodeURIComponent(builder.name)}`)}
               >
                 <Icon icon="lucide:arrow-right" className="h-4 w-4" />
                 Open Street Marathon – Harbour City
@@ -143,7 +142,7 @@ function BuilderView() {
   const submit = () => {
     const result = submitBuilder();
     if (result.ok) {
-      navigate(`/cs/checklists/${encodeURIComponent(builder.name)}/history`);
+      navigate(`/checklists/${encodeURIComponent(builder.name)}/history`);
     }
   };
 
@@ -688,7 +687,7 @@ function HistoryView({ checklistName }: { checklistName: string }) {
                       <Button className="h-8 px-3 text-[12px]">
                         <Icon icon="lucide:git-compare" className="h-3.5 w-3.5" /> Compare
                       </Button>
-                      <Link to={`/cs/checklists/${encodeURIComponent(checklistName)}`} className="inline-flex h-8 items-center gap-1.5 border border-ink px-3 text-[12px] no-underline hover:bg-wash">
+                      <Link to={`/checklists/${encodeURIComponent(checklistName)}`} className="inline-flex h-8 items-center gap-1.5 border border-ink px-3 text-[12px] no-underline hover:bg-wash">
                         <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
                       </Link>
                     </div>

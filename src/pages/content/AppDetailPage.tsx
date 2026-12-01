@@ -1,16 +1,23 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useStore } from "../lib/store";
-import { Alert, BackLink, Button, Chip, Count, Icon, Modal, TextInput } from "../components/ui";
+import { SubmittedChecklistView } from "../../components/checklist/SubmittedChecklistView";
+import { useStore } from "../../lib/store";
+import { Alert, BackLink, Button, Chip, Count, EventIdBadge, Icon, Modal, TextInput } from "../../components/ui";
 
 export function AppDetailPage() {
   const { id } = useParams();
-  const { apps, appDetail, setChoice, assignApp, checklists, notify } = useStore();
+  const { apps, appDetail, setChoice, assignApp, checklists, submittedChecklists, notify } =
+    useStore();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerQuery, setPickerQuery] = useState("");
   const navigate = useNavigate();
   const app = apps.find((row) => row.id === id) ?? apps[0];
   const detail = appDetail;
+  const submitted = submittedChecklists[app.id];
+  const eventPlans = detail.docs.filter((doc) => doc.meta.startsWith("Event plan"));
+  const supportingDocs = detail.docs.filter(
+    (doc) => !doc.meta.startsWith("Event plan"),
+  );
 
   const options = useMemo(
     () => checklists().filter((list) => list.status === "Effective"),
@@ -49,15 +56,13 @@ export function AppDetailPage() {
 
   return (
     <div>
-      <BackLink to="/cs" className="mb-3">
+      <BackLink to="/" className="mb-3">
         Back to applications
       </BackLink>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[30px] font-semibold leading-tight">{app.name}</h1>
-          <p className="mt-1 text-[12px] text-muted">
-            {app.id} · {app.company} · submitted by {detail.by} · {detail.when}
-          </p>
+          <EventIdBadge id={app.id} />
+          <h1 className="mt-2 text-[30px] font-semibold leading-tight">{app.name}</h1>
         </div>
         <Chip className="px-3 py-1.5">
           <Icon icon="lucide:clock" className="h-3.5 w-3.5" />
@@ -84,6 +89,18 @@ export function AppDetailPage() {
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_460px]">
         <div className="flex flex-col gap-5">
           <section className="border border-ink p-5">
+            <h2 className="text-[18px] font-semibold">Application details</h2>
+            <dl className="mt-3 grid grid-cols-[150px_1fr] gap-y-2 text-sm">
+              <dt className="text-muted">Company</dt>
+              <dd>{app.company}</dd>
+              <dt className="text-muted">Submitted by</dt>
+              <dd>{detail.by}</dd>
+              <dt className="text-muted">Submitted at</dt>
+              <dd>{detail.when}</dd>
+            </dl>
+          </section>
+
+          <section className="border border-ink p-5">
             <h2 className="text-[18px] font-semibold">Event details (from organizer)</h2>
             <dl className="mt-3 grid grid-cols-[150px_1fr] gap-y-2 text-sm">
               {detail.details.map(([label, value]) => (
@@ -95,26 +112,55 @@ export function AppDetailPage() {
             </dl>
           </section>
 
+          {eventPlans.length > 0 && (
+            <section className="border border-ink">
+              <div className="border-b border-ink bg-wash px-4 py-3">
+                <h2 className="flex items-center gap-1 text-[16px] font-semibold">
+                  Event plan <Count value={eventPlans.length} />
+                </h2>
+              </div>
+              {eventPlans.map((doc) => (
+                <div key={doc.name} className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0">
+                  <Icon icon="lucide:file-text" className="h-4 w-4 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium">{doc.name}</div>
+                    <div className="text-[11px] text-muted">{doc.meta}</div>
+                  </div>
+                  <Button className="h-8 px-3 text-[12px]" onClick={() => notify(`${doc.name} opened (preview placeholder)`, "info")}>
+                    <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                  </Button>
+                </div>
+              ))}
+            </section>
+          )}
+
           <section className="border border-ink">
             <div className="border-b border-ink bg-wash px-4 py-3">
-              <h2 className="flex items-center gap-1 text-[16px] font-semibold">Submitted documents <Count value={detail.docs.length} /></h2>
+              <h2 className="flex items-center gap-1 text-[16px] font-semibold">
+                Supporting documents <Count value={supportingDocs.length} />
+              </h2>
             </div>
-            {detail.docs.map((doc) => (
-              <div key={doc.name} className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0">
-                <Icon icon="lucide:file-text" className="h-4 w-4 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium">{doc.name}</div>
-                  <div className="text-[11px] text-muted">{doc.meta}</div>
+            {supportingDocs.length === 0 ? (
+              <p className="px-4 py-3 text-sm text-muted">No supporting documents uploaded.</p>
+            ) : (
+              supportingDocs.map((doc) => (
+                <div key={doc.name} className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0">
+                  <Icon icon="lucide:file-text" className="h-4 w-4 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium">{doc.name}</div>
+                    <div className="text-[11px] text-muted">{doc.meta}</div>
+                  </div>
+                  <Button className="h-8 px-3 text-[12px]" onClick={() => notify(`${doc.name} opened (preview placeholder)`, "info")}>
+                    <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                  </Button>
                 </div>
-                <Button className="h-8 px-3 text-[12px]" onClick={() => notify(`${doc.name} opened (preview placeholder)`, "info")}>
-                  <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
-                </Button>
-              </div>
-            ))}
+              ))
+            )}
           </section>
         </div>
 
         <div className="flex flex-col gap-5">
+          {!(readOnly && submitted) && (
           <section className="border-2 border-ink p-4">
             {readOnly ? (
               <>
@@ -182,6 +228,7 @@ export function AppDetailPage() {
               </>
             )}
           </section>
+          )}
 
           <section className="border-2 border-ink p-4">
             <h2 className="flex items-center gap-2 text-[16px] font-semibold">
@@ -214,6 +261,12 @@ export function AppDetailPage() {
         </div>
       </div>
 
+      {submitted && (
+        <div className="mt-5">
+          <SubmittedChecklistView checklist={submitted} />
+        </div>
+      )}
+
       {!readOnly && (
         <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-ink pt-4">
           <Button className="h-11" onClick={() => notify("Draft saved · assignment not sent yet", "success")}>
@@ -224,7 +277,7 @@ export function AppDetailPage() {
             className="h-11"
             onClick={() => {
               assignApp(app.id);
-              navigate("/cs");
+              navigate("/");
             }}
           >
             <Icon icon="lucide:send" className="h-4 w-4" /> Submit for compliance approval
