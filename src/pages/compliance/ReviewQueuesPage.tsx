@@ -1,6 +1,15 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Count, EmptyState, Icon, Pagination, StatCard, Tabs } from "../../components/ui";
+import {
+  Alert,
+  Button,
+  Count,
+  EmptyState,
+  Icon,
+  Pagination,
+  StatCard,
+  Tabs,
+} from "../../components/ui";
 import {
   confirmedActor,
   organizerCompany,
@@ -25,6 +34,7 @@ export function ReviewQueuesPage() {
   const navigate = useNavigate();
   const [sort, setSort] = useState<SortKey>("nearest");
   const [tab, setTab] = useState<"versions" | "items">("versions");
+  const [versionsTipOpen, setVersionsTipOpen] = useState(true);
 
   const pendingReviews = useMemo(
     () =>
@@ -157,16 +167,22 @@ export function ReviewQueuesPage() {
 
       {tab === "versions" ? (
         <section className="mt-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-[12px] text-muted">
-              Checklist versions to approve before publication. Approving publishes the
-              version immediately.
-            </p>
-            <span className="text-[11px] text-muted">
-              {pendingReviews.length} decision
-              {pendingReviews.length === 1 ? "" : "s"} due
-            </span>
-          </div>
+          {versionsTipOpen ? (
+            <Alert
+              variant="info"
+              className="mb-3"
+              onDismiss={() => setVersionsTipOpen(false)}
+              action={
+                <span className="whitespace-nowrap text-[11px] text-ink/70">
+                  {pendingReviews.length} decision
+                  {pendingReviews.length === 1 ? "" : "s"} due
+                </span>
+              }
+            >
+              <b>Checklist versions to approve before publication.</b> Approving
+              publishes the version immediately.
+            </Alert>
+          ) : null}
 
           <div className="mt-3 overflow-x-auto border border-ink">
             <table className="w-full min-w-[980px] border-collapse text-sm">

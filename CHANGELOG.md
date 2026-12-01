@@ -23,6 +23,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Review Queues presents checklist versions and event items as tabs rather than stacked sections.
+- The checklist publication warning is now a dismissible alert on the Checklist versions tab.
 - Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
 - Dashboard number cards no longer use square brackets.
