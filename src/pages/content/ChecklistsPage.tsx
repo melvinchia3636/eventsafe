@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../../lib/store";
-import { Alert, Button, Count, Icon, SelectField, StatusPill, Tabs, TextInput } from "../../components/ui";
+import { usePagination } from "../../lib/usePagination";
+import { Alert, Button, Count, Icon, Pagination, SelectField, StatusPill, Tabs, TextInput } from "../../components/ui";
 
 const TAB_STATUS: Record<string, string | null> = {
   All: null,
@@ -42,6 +43,8 @@ export function ChecklistsPage() {
     if (query && !`${list.name} ${list.type}`.toLowerCase().includes(query.toLowerCase())) return false;
     return true;
   });
+
+  const paged = usePagination(rows, 10, `${tab}|${query}|${type}|${jur}`);
 
   const tabs = Object.keys(TAB_STATUS).map((key) => ({
     key,
@@ -133,14 +136,14 @@ export function ChecklistsPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 ? (
+            {paged.pageItems.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-3 py-10 text-center text-muted">
                   No checklists match the filters.
                 </td>
               </tr>
             ) : (
-              rows.map((list) => {
+              paged.pageItems.map((list) => {
                 const href = `/checklists/${encodeURIComponent(list.name)}`;
                 return (
                   <tr key={list.name} className="border-b border-ink/10 last:border-b-0">
@@ -174,6 +177,16 @@ export function ChecklistsPage() {
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        page={paged.page}
+        totalPages={paged.totalPages}
+        start={paged.start}
+        end={paged.end}
+        total={paged.total}
+        onChange={paged.setPage}
+        label="checklists"
+      />
 
     </div>
   );

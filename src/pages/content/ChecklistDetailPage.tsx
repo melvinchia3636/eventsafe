@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStore } from "../../lib/store";
+import { usePagination } from "../../lib/usePagination";
 import { AuditLog } from "../../components/AuditLog";
 import { ItemEditorModal } from "../../components/ItemEditorModal";
 import {
@@ -12,6 +13,7 @@ import {
   Icon,
   EmptyState,
   Modal,
+  Pagination,
   SelectField,
   StatusPill,
   Tabs,
@@ -651,6 +653,8 @@ function HistoryView({ checklistName }: { checklistName: string }) {
     return true;
   });
 
+  const paged = usePagination(rows, 10, `${tab}|${query}`);
+
   return (
     <div>
       <Tabs
@@ -690,10 +694,10 @@ function HistoryView({ checklistName }: { checklistName: string }) {
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 ? (
+            {paged.pageItems.length === 0 ? (
               <tr><td colSpan={4} className="px-3 py-8 text-center text-muted">No versions match.</td></tr>
             ) : (
-              rows.map((version) => (
+              paged.pageItems.map((version) => (
                 <tr key={version.id} className="border-b border-ink/10 last:border-b-0">
                   <td className="px-3 py-3 font-medium">{version.ver}</td>
                   <td className="px-3 py-3"><StatusPill status={version.status} /></td>
@@ -714,6 +718,16 @@ function HistoryView({ checklistName }: { checklistName: string }) {
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        page={paged.page}
+        totalPages={paged.totalPages}
+        start={paged.start}
+        end={paged.end}
+        total={paged.total}
+        onChange={paged.setPage}
+        label="versions"
+      />
 
       <p className="mt-4 border border-dashed border-ink/50 px-4 py-3 text-[12px] text-muted">
         Publishing an approved version binds it to its jurisdiction and moves the previous
