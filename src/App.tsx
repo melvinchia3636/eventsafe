@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppLayout } from "./components/AppLayout";
-import { useStore } from "./lib/store";
+import { useStore } from "./lib/react/store";
 import { AppDetailPage } from "./pages/content/AppDetailPage";
 import { ChecklistDetailPage } from "./pages/content/ChecklistDetailPage";
 import { ChecklistsPage } from "./pages/content/ChecklistsPage";
@@ -36,7 +36,7 @@ export default function App() {
 
       {role && (
         <Route element={<AppLayout />}>
-          {role === "cs" && (
+          {role === "CONTENT_SPECIALIST" && (
             <>
               <Route index element={<QueuePage />} />
               <Route path="app/:id" element={<AppDetailPage />} />
@@ -56,7 +56,7 @@ export default function App() {
             </>
           )}
 
-          {role === "org" && (
+          {role === "EVENT_ORGANIZER" && (
             <>
               <Route index element={<MyEventsPage />} />
               <Route path="events/:eventId" element={<EventDetailPage />} />
@@ -72,11 +72,11 @@ export default function App() {
                 path="events/:eventId/audit"
                 element={<EventDetailPage tab="audit" />}
               />
-              <Route path="submit" element={<MyEventsPage submitOpen />} />
+              <Route path="SUBMIT" element={<MyEventsPage submitOpen />} />
             </>
           )}
 
-          {role === "co" && (
+          {role === "COMPLIANCE_OFFICER" && (
             <>
               <Route index element={<ReviewQueuesPage />} />
               <Route path="review/:reviewId" element={<ReviewDetailPage />} />

@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { AuditLog } from "../../components/AuditLog";
+import { EventStatusChip } from "../../components/organizer/EventStatusChip";
 import { ApplicationTracker } from "../../components/organizer/ApplicationTracker";
 import { ApprovalCertificate } from "../../components/organizer/ApprovalCertificate";
 import { OrgChecklistView } from "../../components/organizer/OrgChecklistView";
@@ -14,8 +15,7 @@ import {
   Icon,
   Tabs,
 } from "../../components/ui";
-import { ORG_STATUS_META, orgProgress } from "../../lib/org";
-import { useStore } from "../../lib/store";
+import { useStore } from "../../lib/react/store";
 
 export function EventDetailPage({
   tab = "overview",
@@ -42,14 +42,13 @@ export function EventDetailPage({
     );
   }
 
-  const meta = ORG_STATUS_META[event.status];
   const documents = event.documents ?? [];
   const eventPlans = documents.filter((doc) => doc.meta.startsWith("Event plan"));
   const supportingDocs = documents.filter(
     (doc) => !doc.meta.startsWith("Event plan"),
   );
   const checklist = orgChecklists.find((row) => row.eventId === event.id) ?? null;
-  const progress = checklist ? orgProgress(checklist) : null;
+  const progress = checklist ? checklist.progress() : null;
   const base = `/events/${event.id}`;
 
   const tabs = [
@@ -77,7 +76,7 @@ export function EventDetailPage({
         </span>
       ),
     },
-    ...(event.status === "cleared"
+    ...(event.status === "CLEARED"
       ? [
           {
             key: "approval",
@@ -99,13 +98,10 @@ export function EventDetailPage({
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <EventIdBadge id={event.reference} />
+          <EventIdBadge id={event.id} />
           <h1 className="mt-2 text-[30px] font-semibold leading-tight">{event.name}</h1>
         </div>
-        <Chip tone={meta.solid ? "solid" : "default"} dashed={meta.dashed}>
-          <Icon icon={meta.icon} className="h-3 w-3" />
-          {meta.label}
-        </Chip>
+        <EventStatusChip status={event.status} />
       </div>
 
       <Tabs
@@ -131,7 +127,7 @@ export function EventDetailPage({
         </div>
       ) : tab === "approval" ? (
         <div className="mt-6">
-          {checklist && event.status === "cleared" ? (
+          {checklist && event.status === "CLEARED" ? (
             <ApprovalCertificate event={event} checklist={checklist} />
           ) : (
             <EmptyState
@@ -241,7 +237,7 @@ export function EventDetailPage({
                       Safety checklist
                     </h2>
                     <p className="mt-1 text-[12px] text-muted">
-                      {checklist.checklistName} · {checklist.version} (effective)
+                      {checklist.checklistName} • {checklist.version} (effective)
                     </p>
                   </div>
                   <Chip tone={progress.notConfirmed > 0 ? "solid" : "default"}>

@@ -1,27 +1,28 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { SubmittedChecklistView } from "../../components/checklist/SubmittedChecklistView";
-import { useStore } from "../../lib/store";
+import { useStore } from "../../lib/react/store";
 import { Alert, BackLink, Button, Chip, Count, EventIdBadge, Icon, Modal, TextInput } from "../../components/ui";
 
 export function AppDetailPage() {
   const { id } = useParams();
-  const { apps, appDetail, setChoice, assignApp, checklists, submittedChecklists, notify } =
+  const { apps, orgEvents, setChoice, assignChecklist, checklistRows, submittedChecklists, notify } =
     useStore();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerQuery, setPickerQuery] = useState("");
   const navigate = useNavigate();
   const app = apps.find((row) => row.id === id) ?? apps[0];
-  const detail = appDetail;
+  const detail = app;
   const submitted = submittedChecklists[app.id];
-  const eventPlans = detail.docs.filter((doc) => doc.meta.startsWith("Event plan"));
-  const supportingDocs = detail.docs.filter(
+  const documents = orgEvents.find((event) => event.id === app.id)?.documents ?? [];
+  const eventPlans = documents.filter((doc) => doc.meta.startsWith("Event plan"));
+  const supportingDocs = documents.filter(
     (doc) => !doc.meta.startsWith("Event plan"),
   );
 
   const options = useMemo(
-    () => checklists().filter((list) => list.status === "Effective"),
-    [checklists],
+    () => checklistRows().filter((list) => list.status === "EFFECTIVE"),
+    [checklistRows],
   );
   const selectedName =
     detail.suggestions.find((suggestion) => suggestion.id === detail.choice)?.name ??
@@ -32,10 +33,10 @@ export function AppDetailPage() {
   const selectedOption = options.find((list) => list.name === selectedName) ?? null;
   const manualChecklist = selectedSuggestion ? null : selectedOption;
   const selectedMeta = selectedOption
-    ? `${selectedOption.ver} · ${selectedOption.jur}`
-    : (selectedSuggestion?.meta.replace(/ · EFFECTIVE/i, "") ?? "—");
-  const readOnly = app.stage === "awaiting" || app.stage === "published";
-  const isPublished = app.stage === "published";
+    ? `${selectedOption.ver} • ${selectedOption.jur}`
+    : (selectedSuggestion?.meta.replace(/ • EFFECTIVE/i, "") ?? "—");
+  const readOnly = app.stage === "AWAITING" || app.stage === "PUBLISHED";
+  const isPublished = app.stage === "PUBLISHED";
   const scopedCrcId = (crcId: string) => `${app.id}-${crcId}`;
   const filteredOptions = useMemo(
     () =>
@@ -48,9 +49,9 @@ export function AppDetailPage() {
   );
 
   const stageLabel =
-    app.stage === "new" || app.stage === "assigning"
+    app.stage === "NEW" || app.stage === "ASSIGNING"
       ? "NEW"
-      : app.stage === "awaiting"
+      : app.stage === "AWAITING"
           ? "WITH COMPLIANCE"
           : "PUBLISHED";
 
@@ -66,7 +67,7 @@ export function AppDetailPage() {
         </div>
         <Chip className="px-3 py-1.5">
           <Icon icon="tabler:clock" className="h-3.5 w-3.5" />
-          {stageLabel} · {app.stage === "published" ? app.done : `waiting ${app.wait}h of 24h`}
+          {stageLabel} • {app.stage === "PUBLISHED" ? app.done : `waiting ${app.waitingHours}h of 24h`}
         </Chip>
       </div>
 
@@ -92,7 +93,7 @@ export function AppDetailPage() {
             <h2 className="text-[18px] font-semibold">Application details</h2>
             <dl className="mt-3 grid grid-cols-[150px_1fr] gap-y-2 text-sm">
               <dt className="text-muted">Company</dt>
-              <dd>{app.company}</dd>
+              <dd>{app.company.name}</dd>
               <dt className="text-muted">Submitted by</dt>
               <dd>{detail.by}</dd>
               <dt className="text-muted">Submitted at</dt>
@@ -191,7 +192,7 @@ export function AppDetailPage() {
                       <button
                         key={suggestion.id}
                         type="button"
-                        onClick={() => setChoice(suggestion.name)}
+                        onClick={() => setChoice(app.id, suggestion.name)}
                         className={`flex items-start gap-2 border p-3 text-left ${active ? "border-2 border-ink" : "border-ink"}`}
                       >
                         <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border border-ink ${active ? "bg-ink text-white" : ""}`}>
@@ -215,7 +216,7 @@ export function AppDetailPage() {
                     <span className="flex-1">
                       <span className="block text-sm font-medium">{manualChecklist.name}</span>
                       <span className="block text-[11px]">
-                        {manualChecklist.ver} · {manualChecklist.jur}
+                        {manualChecklist.ver} • {manualChecklist.jur}
                       </span>
                       <span className="block text-[11px] text-muted">Manually selected</span>
                     </span>
@@ -245,7 +246,7 @@ export function AppDetailPage() {
                     <div className="text-[11px] text-muted">{scopedCrcId(item.id)}</div>
                     <div>{item.text}</div>
                     <div className="text-[11px] text-muted">
-                      Weight {item.weight} / 10 · reason: {item.reason}
+                      Weight {item.weight} / 10 • reason: {item.reason}
                     </div>
                   </div>
                   {!readOnly && (
@@ -269,14 +270,14 @@ export function AppDetailPage() {
 
       {!readOnly && (
         <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-ink pt-4">
-          <Button className="h-11" onClick={() => notify("Draft saved · assignment not sent yet", "success")}>
+          <Button className="h-11" onClick={() => notify("Draft saved • assignment not sent yet", "success")}>
             <Icon icon="tabler:device-floppy" className="h-4 w-4" /> Save draft
           </Button>
           <Button
             variant="primary"
             className="h-11"
             onClick={() => {
-              assignApp(app.id);
+              assignChecklist(app.id);
               navigate("/");
             }}
           >
@@ -316,7 +317,7 @@ export function AppDetailPage() {
                   key={list.name}
                   type="button"
                   onClick={() => {
-                    setChoice(list.name);
+                    setChoice(app.id, list.name);
                     setPickerOpen(false);
                     notify(`Checklist “${list.name}” selected`, "success");
                   }}
@@ -334,7 +335,7 @@ export function AppDetailPage() {
                   <span className="flex-1">
                     <span className="block text-sm font-medium">{list.name}</span>
                     <span className="block text-[11px] text-muted">
-                      {list.type} · {list.jur} · {list.ver}
+                      {list.type} • {list.jur} • {list.ver}
                     </span>
                   </span>
                 </button>

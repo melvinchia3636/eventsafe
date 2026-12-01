@@ -10,15 +10,17 @@ import {
   Modal,
   TextareaField,
 } from "../../components/ui";
-import { useStore } from "../../lib/store";
+import { useStore } from "../../lib/react/store";
 
 export function ReviewDetailPage() {
   const { reviewId } = useParams();
-  const { complianceReviews, approveReview, rejectReview } = useStore();
+  const { checklistReviews, checklistRows, approveReview, rejectReview } = useStore();
   const navigate = useNavigate();
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState("");
-  const review = complianceReviews.find((row) => row.id === reviewId);
+  const review = checklistReviews.find((row) => row.id === reviewId);
+  const checklist = checklistRows().find((row) => row.name === review?.name);
+  const sections = checklist?.version(review?.version ?? "")?.sections ?? [];
 
   if (!review) {
     return (
@@ -35,8 +37,8 @@ export function ReviewDetailPage() {
     );
   }
 
-  const pending = review.status === "pending";
-  const totalItems = review.sections.reduce(
+  const pending = review.status === "PENDING";
+  const totalItems = sections.reduce(
     (total, section) => total + section.items.length,
     0,
   );
@@ -53,46 +55,46 @@ export function ReviewDetailPage() {
             <Chip>
               <Icon icon="tabler:list-check" className="h-3 w-3" /> Checklist version
             </Chip>
-            <Chip tone="muted">{review.type}</Chip>
+            <Chip tone="muted">{checklist?.type ?? "—"}</Chip>
           </div>
           <h1 className="mt-2 text-[30px] font-semibold leading-tight">
             {review.name}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {review.version} · {review.jur} · {review.submittedBy} ·{" "}
-            {review.sections.length} sections · {totalItems} items
+            {review.version} • {checklist?.jur ?? "—"} • {review.submittedBy} •{" "}
+            {sections.length} sections • {totalItems} items
           </p>
         </div>
         <Chip
           tone={
-            review.status === "approved"
+            review.status === "APPROVED"
               ? "success"
-              : review.status === "rejected"
+              : review.status === "REJECTED"
                 ? "danger"
                 : "warning"
           }
         >
           <Icon
             icon={
-              review.status === "approved"
+              review.status === "APPROVED"
                 ? "tabler:rosette-discount-check"
-                : review.status === "rejected"
+                : review.status === "REJECTED"
                   ? "tabler:circle-x"
                   : "tabler:clock"
             }
             className="h-3 w-3"
           />
-          {review.status === "approved"
+          {review.status === "APPROVED"
             ? "Approved and published"
-            : review.status === "rejected"
-              ? "Rejected"
+            : review.status === "REJECTED"
+              ? "REJECTED"
               : "Awaiting decision"}
         </Chip>
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-4">
-          {review.sections.map((section) => (
+          {sections.map((section) => (
             <section key={section.id} className="border border-ink">
               <header className="flex items-center justify-between gap-2 border-b border-ink bg-wash px-3 py-2">
                 <h3 className="text-[15px] font-medium">{section.name}</h3>
@@ -146,7 +148,7 @@ export function ReviewDetailPage() {
               <dt className="text-muted">Scope</dt>
               <dd>{review.scope}</dd>
               <dt className="text-muted">Jurisdiction</dt>
-              <dd>{review.jur}</dd>
+              <dd>{checklist?.jur ?? "—"}</dd>
               <dt className="text-muted">Submitted by</dt>
               <dd>{review.submittedBy}</dd>
               <dt className="text-muted">Submitted at</dt>
@@ -212,7 +214,7 @@ export function ReviewDetailPage() {
         open={rejectOpen}
         onClose={() => setRejectOpen(false)}
         title="Reject checklist version"
-        subtitle={`${review.name} · ${review.version}`}
+        subtitle={`${review.name} • ${review.version}`}
         footer={
           <>
             <Button className="h-10" onClick={() => setRejectOpen(false)}>

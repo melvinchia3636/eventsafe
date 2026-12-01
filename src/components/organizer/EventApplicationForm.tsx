@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { USERS } from "../../lib/data";
-import { useStore } from "../../lib/store";
+import { Company, USERS } from "../../lib/data";
+import { useStore } from "../../lib/react/store";
 import { Button, Icon, SelectField, TextareaField, TextInput } from "../ui";
 
 const EVENT_TYPES = ["Street marathon", "Festival", "Night market", "Parade", "Fun run", "Other"];
@@ -102,14 +102,16 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
       type: eventType,
       date: formatEventDate(startsAt),
       jur: jurisdiction,
-      submittedBy: USERS.org.name,
+      submittedBy: USERS.EVENT_ORGANIZER.name,
+      company:
+        USERS.EVENT_ORGANIZER.company ?? new Company({ name: "Pace Events Sdn Bhd" }),
       documents: [
         ...(planFile
-          ? [{ name: planFile.name, meta: `Event plan · required · ${planFile.size}` }]
+          ? [{ name: planFile.name, meta: `Event plan • required • ${planFile.size}` }]
           : []),
         ...docs.map((doc) => ({
           name: doc.name,
-          meta: `Supporting document · ${doc.size}`,
+          meta: `Supporting document • ${doc.size}`,
         })),
       ],
     });
@@ -219,7 +221,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
           >
             <Icon icon="tabler:upload" className="h-5 w-5" />
             <span className="text-[13px] font-medium">Drag a file here or choose a file</span>
-            <span className="text-[11px] text-muted">PDF, JPG or PNG · up to 20 MB</span>
+            <span className="text-[11px] text-muted">PDF, JPG or PNG • up to 20 MB</span>
             <input
               type="file"
               accept=".pdf,.jpg,.jpeg,.png"
@@ -253,7 +255,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
               >
                 <Icon icon="tabler:check" className="h-3.5 w-3.5 shrink-0" />
                 <span className="min-w-0 flex-1 truncate">
-                  {doc.name} · {doc.size}
+                  {doc.name} • {doc.size}
                 </span>
                 <button
                   type="button"
@@ -285,7 +287,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
         <Button
           type="button"
           className="h-11"
-          onClick={() => notify("Draft saved · application not submitted", "info")}
+          onClick={() => notify("Draft saved • application not submitted", "info")}
         >
           <Icon icon="tabler:device-floppy" className="h-4 w-4" /> Save as draft
         </Button>

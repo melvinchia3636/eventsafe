@@ -1,4 +1,4 @@
-import { fieldTypeMeta } from "../../lib/itemTypes";
+import { FIELD_TYPES, ChecklistFieldTypeRegistry } from "../../lib/data";
 import { Chip, Icon, cn } from "../ui";
 
 export function FieldTypeChip({
@@ -10,7 +10,7 @@ export function FieldTypeChip({
   className?: string;
   showLabel?: boolean;
 }) {
-  const meta = fieldTypeMeta(type);
+  const meta = ChecklistFieldTypeRegistry.get(FIELD_TYPES, type);
   return (
     <Chip className={cn("text-[10px]", className)}>
       <Icon icon={meta?.icon ?? "tabler:box"} className="h-3 w-3" />

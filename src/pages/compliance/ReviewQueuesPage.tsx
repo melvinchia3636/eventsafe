@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import dayjs from "dayjs";
 import { useNavigate } from "react-router-dom";
 import {
   Alert,
@@ -13,27 +14,27 @@ import {
   Tabs,
   TextInput,
 } from "../../components/ui";
-import {
-  confirmedActor,
-  organizerCompany,
-  shortEventDate,
-  stampTime,
-  verifyRows,
-} from "../../lib/compliance";
-import type { ComplianceReview } from "../../lib/data";
-import { useStore } from "../../lib/store";
-import { usePagination } from "../../lib/usePagination";
-import { useSortableRows } from "../../lib/useSortableRows";
+import { VerifyRow } from "../../lib/data";
+import type { ChecklistAssignment, ChecklistReview } from "../../lib/data";
+import { useStore } from "../../lib/react/store";
+import { usePagination } from "../../lib/react/usePagination";
+import { useSortableRows } from "../../lib/react/useSortableRows";
 
 export function ReviewQueuesPage() {
   const {
-    complianceReviews,
+    checklistReviews,
     checklistAssignments,
+    checklistRows,
+    apps,
     orgEvents,
     orgChecklists,
     auditAlerts,
     resolveAuditAlert,
   } = useStore();
+  const appFor = (assignment: ChecklistAssignment) =>
+    apps.find((row) => row.id === assignment.appId);
+  const checklistFor = (review: ChecklistReview) =>
+    checklistRows().find((row) => row.name === review.name);
   const navigate = useNavigate();
   const [tab, setTab] = useState<"versions" | "assignments" | "items">(
     "versions",
@@ -52,24 +53,24 @@ export function ReviewQueuesPage() {
 
   const pendingReviews = useMemo(
     () =>
-      complianceReviews
-        .filter((review) => review.status === "pending")
+      checklistReviews
+        .filter((review) => review.status === "PENDING")
         .sort((a, b) => b.waitingHours - a.waitingHours),
-    [complianceReviews],
+    [checklistReviews],
   );
   const pendingAssignments = useMemo(
     () =>
       checklistAssignments
-        .filter((assignment) => assignment.status === "pending")
+        .filter((assignment) => assignment.status === "PENDING")
         .sort((a, b) => b.waitingHours - a.waitingHours),
     [checklistAssignments],
   );
   const confirmedRows = useMemo(
-    () => verifyRows(orgEvents, orgChecklists, "confirmed"),
+    () => VerifyRow.forState(orgEvents, orgChecklists, "CONFIRMED"),
     [orgEvents, orgChecklists],
   );
   const rejectedRows = useMemo(
-    () => verifyRows(orgEvents, orgChecklists, "rejected"),
+    () => VerifyRow.forState(orgEvents, orgChecklists, "REJECTED"),
     [orgEvents, orgChecklists],
   );
   const openAlerts = auditAlerts.filter((alert) => !alert.resolvedAt);
@@ -77,28 +78,33 @@ export function ReviewQueuesPage() {
 
   const filteredReviews = useMemo(() => {
     const query = versionQuery.trim().toLowerCase();
+    const checklistFor = (review: ChecklistReview) =>
+      checklistRows().find((row) => row.name === review.name);
     return pendingReviews.filter(
       (review) =>
-        (versionJur === "all" || review.jur === versionJur) &&
-        (versionType === "all" || review.type === versionType) &&
+        (versionJur === "all" || (checklistFor(review)?.jur ?? "") === versionJur) &&
+        (versionType === "all" || (checklistFor(review)?.type ?? "") === versionType) &&
         (!query ||
-          `${review.name} ${review.version} ${review.jur} ${review.submittedBy} ${review.scope}`
+          `${review.name} ${review.version} ${checklistFor(review)?.jur ?? ""} ${review.submittedBy} ${review.scope}`
             .toLowerCase()
             .includes(query)),
     );
-  }, [pendingReviews, versionQuery, versionJur, versionType]);
+  }, [pendingReviews, versionQuery, versionJur, versionType, checklistRows]);
 
   const filteredAssignments = useMemo(() => {
     const query = assignmentQuery.trim().toLowerCase();
+    const appFor = (assignment: ChecklistAssignment) =>
+      apps.find((row) => row.id === assignment.appId);
     return pendingAssignments.filter(
       (assignment) =>
-        (assignmentJur === "all" || assignment.jur === assignmentJur) &&
+        (assignmentJur === "all" ||
+          (appFor(assignment)?.jur ?? "") === assignmentJur) &&
         (!query ||
-          `${assignment.eventName} ${assignment.appId} ${assignment.company} ${assignment.checklistName} ${assignment.checklistVersion} ${assignment.jur}`
+          `${appFor(assignment)?.name ?? ""} ${assignment.appId} ${appFor(assignment)?.company.name ?? ""} ${assignment.checklistName} ${assignment.checklistVersion} ${appFor(assignment)?.jur ?? ""}`
             .toLowerCase()
             .includes(query)),
     );
-  }, [pendingAssignments, assignmentQuery, assignmentJur]);
+  }, [pendingAssignments, assignmentQuery, assignmentJur, apps]);
 
   const filteredRows = useMemo(() => {
     const query = itemQuery.trim().toLowerCase();
@@ -107,7 +113,7 @@ export function ReviewQueuesPage() {
         (itemJur === "all" || row.event.jur === itemJur) &&
         (itemEvent === "all" || row.event.id === itemEvent) &&
         (!query ||
-          `${row.item.text} ${row.event.name} ${row.event.reference} ${row.event.submittedBy} ${row.event.jur} ${row.item.confirmedBy ?? ""}`
+          `${row.item.text} ${row.event.name} ${row.event.id} ${row.event.submittedBy} ${row.event.jur} ${row.item.confirmedBy ?? ""}`
             .toLowerCase()
             .includes(query)),
     );
@@ -118,7 +124,7 @@ export function ReviewQueuesPage() {
     {
       name: (review) => review.name,
       version: (review) => review.version,
-      jur: (review) => review.jur,
+      jur: (review) => checklistFor(review)?.jur ?? "",
       scope: (review) => review.scope,
       submittedBy: (review) => review.submittedBy,
       waiting: (review) => review.waitingHours,
@@ -128,10 +134,10 @@ export function ReviewQueuesPage() {
   const assignmentsSorted = useSortableRows(
     filteredAssignments,
     {
-      eventName: (assignment) => assignment.eventName,
+      eventName: (assignment) => appFor(assignment)?.name ?? "",
       checklistName: (assignment) => assignment.checklistName,
       customItems: (assignment) => assignment.customItems.length,
-      jur: (assignment) => assignment.jur,
+      jur: (assignment) => appFor(assignment)?.jur ?? "",
       submittedBy: (assignment) => assignment.submittedBy,
       waiting: (assignment) => assignment.waitingHours,
     },
@@ -142,9 +148,9 @@ export function ReviewQueuesPage() {
     {
       item: (row) => row.item.text,
       event: (row) => row.event.name,
-      organizer: (row) => confirmedActor(row.item.confirmedBy),
+      organizer: (row) => row.item.confirmedActor(),
       confirmed: (row) =>
-        stampTime(row.item.confirmedBy?.split(" · ")[1]),
+        row.item.confirmedTime(),
       eventDate: (row) => Date.parse(row.event.date),
       weight: (row) => row.item.weight ?? 0,
     },
@@ -301,7 +307,7 @@ export function ReviewQueuesPage() {
               className="h-10"
             >
               <option value="all">All jurisdictions</option>
-              {[...new Set(pendingReviews.map((review) => review.jur))].map(
+              {[...new Set(pendingReviews.map((review) => checklistFor(review)?.jur ?? ""))].map(
                 (value) => (
                   <option key={value} value={value}>
                     {value}
@@ -317,7 +323,7 @@ export function ReviewQueuesPage() {
               className="h-10"
             >
               <option value="all">All types</option>
-              {[...new Set(pendingReviews.map((review) => review.type))].map(
+              {[...new Set(pendingReviews.map((review) => checklistFor(review)?.type ?? ""))].map(
                 (value) => (
                   <option key={value} value={value}>
                     {value}
@@ -430,7 +436,7 @@ export function ReviewQueuesPage() {
             >
               <option value="all">All jurisdictions</option>
               {[
-                ...new Set(pendingAssignments.map((assignment) => assignment.jur)),
+                ...new Set(pendingAssignments.map((assignment) => appFor(assignment)?.jur ?? "")),
               ].map((value) => (
                 <option key={value} value={value}>
                   {value}
@@ -496,9 +502,9 @@ export function ReviewQueuesPage() {
                       className="border-b border-ink/10 last:border-b-0"
                     >
                       <td className="px-3 py-3">
-                        <div className="font-medium">{assignment.eventName}</div>
+                        <div className="font-medium">{appFor(assignment)?.name ?? assignment.appId}</div>
                         <div className="text-[11px] text-muted">
-                          {assignment.appId} · {assignment.company}
+                          {assignment.appId} • {appFor(assignment)?.company.name ?? "—"}
                         </div>
                       </td>
                       <td className="px-3 py-3">
@@ -511,7 +517,7 @@ export function ReviewQueuesPage() {
                         {assignment.customItems.length} item
                         {assignment.customItems.length === 1 ? "" : "s"}
                       </td>
-                      <td className="px-3 py-3">{assignment.jur}</td>
+                      <td className="px-3 py-3">{appFor(assignment)?.jur ?? "—"}</td>
                       <td className="px-3 py-3">{assignment.submittedBy}</td>
                       <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px] font-medium">
                         {assignment.waitingHours}h
@@ -627,7 +633,7 @@ export function ReviewQueuesPage() {
                   />
                   <SortableTh
                     label="Organizer confirmed"
-                    sortKey="confirmed"
+                    sortKey="CONFIRMED"
                     sort={itemsSorted.sort}
                     onSort={itemsSorted.toggle}
                   />
@@ -652,8 +658,8 @@ export function ReviewQueuesPage() {
                   </tr>
                 ) : (
                   itemsPaged.pageItems.map(({ event, item, kind }) => {
-                    const actor = confirmedActor(item.confirmedBy);
-                    const at = item.confirmedBy?.split(" · ")[1] ?? "—";
+                    const actor = item.confirmedActor();
+                    const at = item.confirmedBy?.split(" • ")[1] ?? "—";
                     return (
                       <tr
                         key={`${event.id}-${item.id}`}
@@ -663,14 +669,14 @@ export function ReviewQueuesPage() {
                           <div className="font-medium">{item.text}</div>
                           <div className="text-[11px] text-muted">
                             {kind}
-                            {item.weight ? ` · weight ${item.weight}` : ""}
+                            {item.weight ? ` • weight ${item.weight}` : ""}
                           </div>
                         </td>
                         <td className="px-3 py-3">{event.name}</td>
                         <td className="px-3 py-3">
                           <div>{actor}</div>
                           <div className="text-[11px] text-muted">
-                            {organizerCompany(event)}
+                            {event.company.name}
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-3 py-3 text-[13px]">
@@ -683,7 +689,7 @@ export function ReviewQueuesPage() {
                           </span>
                         </td>
                         <td className="whitespace-nowrap px-3 py-3">
-                          {shortEventDate(event.date)}
+                          {dayjs(event.date).isValid() ? dayjs(event.date).format("ddd D MMM YYYY") : event.date}
                         </td>
                         <td className="whitespace-nowrap px-3 py-3 text-[12px]">
                           Awaiting verification
@@ -737,9 +743,11 @@ function ReviewRow({
   review,
   onOpen,
 }: {
-  review: ComplianceReview;
+  review: ChecklistReview;
   onOpen: () => void;
 }) {
+  const { checklistRows } = useStore();
+  const checklist = checklistRows().find((row) => row.name === review.name);
   return (
     <tr className="border-b border-ink/10 last:border-b-0">
       <td className="max-w-[320px] px-3 py-3">
@@ -749,7 +757,7 @@ function ReviewRow({
       <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px]">
         {review.version}
       </td>
-      <td className="px-3 py-3">{review.jur}</td>
+      <td className="px-3 py-3">{checklist?.jur ?? "—"}</td>
       <td className="px-3 py-3">{review.scope}</td>
       <td className="px-3 py-3">{review.submittedBy}</td>
       <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px] font-medium">

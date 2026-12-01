@@ -1,4 +1,4 @@
-import { useStore, type ToastVariant } from "../../lib/store";
+import { useStore, type ToastVariant } from "../../lib/react/store";
 import { Icon } from "./Icon";
 import { cn } from "./cn";
 

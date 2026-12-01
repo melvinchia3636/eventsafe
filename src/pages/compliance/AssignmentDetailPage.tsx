@@ -12,12 +12,13 @@ import {
   Modal,
   TextareaField,
 } from "../../components/ui";
-import { useStore } from "../../lib/store";
+import { useStore } from "../../lib/react/store";
 
 export function AssignmentDetailPage() {
   const { assignmentId } = useParams();
   const {
     checklistAssignments,
+    apps,
     approveAssignment,
     rejectAssignment,
   } = useStore();
@@ -27,6 +28,11 @@ export function AssignmentDetailPage() {
   const assignment = checklistAssignments.find(
     (row) => row.id === assignmentId,
   );
+
+  const event = apps.find((row) => row.id === assignment?.appId);
+  const eventName = event?.name ?? assignment?.appId ?? "";
+  const jurisdiction = event?.jur ?? "—";
+  const companyName = event?.company.name ?? "—";
 
   if (!assignment) {
     return (
@@ -43,7 +49,7 @@ export function AssignmentDetailPage() {
     );
   }
 
-  const pending = assignment.status === "pending";
+  const pending = assignment.status === "PENDING";
 
   return (
     <div>
@@ -61,36 +67,36 @@ export function AssignmentDetailPage() {
             </Chip>
           </div>
           <h1 className="mt-2 text-[30px] font-semibold leading-tight">
-            {assignment.eventName}
+            {eventName}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {assignment.company} · {assignment.eventDate ?? "Date not set"} ·{" "}
-            {assignment.jur}
+            {companyName} • {assignment.eventDate ?? "Date not set"} •{" "}
+            {jurisdiction}
           </p>
         </div>
         <Chip
           tone={
-            assignment.status === "approved"
+            assignment.status === "APPROVED"
               ? "success"
-              : assignment.status === "rejected"
+              : assignment.status === "REJECTED"
                 ? "danger"
                 : "warning"
           }
         >
           <Icon
             icon={
-              assignment.status === "approved"
+              assignment.status === "APPROVED"
                 ? "tabler:rosette-discount-check"
-                : assignment.status === "rejected"
+                : assignment.status === "REJECTED"
                   ? "tabler:circle-x"
                   : "tabler:clock"
             }
             className="h-3 w-3"
           />
-          {assignment.status === "approved"
+          {assignment.status === "APPROVED"
             ? "Approved and assigned"
-            : assignment.status === "rejected"
-              ? "Rejected"
+            : assignment.status === "REJECTED"
+              ? "REJECTED"
               : "Awaiting approval"}
         </Chip>
       </div>
@@ -109,7 +115,7 @@ export function AssignmentDetailPage() {
                 </span>
               </div>
               <p className="mt-1 text-[12px] text-muted">
-                Assigned to {assignment.eventName} by {assignment.submittedBy}. The
+                Assigned to {eventName} by {assignment.submittedBy}. The
                 checklist and its custom risk items are published to the organizer only
                 after compliance approval.
               </p>
@@ -167,12 +173,12 @@ export function AssignmentDetailPage() {
             <h2 className="text-[16px] font-semibold">Decision</h2>
             <dl className="mt-3 grid grid-cols-[110px_1fr] gap-y-2 text-[12px]">
               <dt className="text-muted">Event</dt>
-              <dd>{assignment.eventName}</dd>
+              <dd>{eventName}</dd>
               <dt className="text-muted">Company</dt>
-              <dd>{assignment.company}</dd>
+              <dd>{companyName}</dd>
               <dt className="text-muted">Checklist</dt>
               <dd>
-                {assignment.checklistName} · {assignment.checklistVersion}
+                {assignment.checklistName} • {assignment.checklistVersion}
               </dd>
               <dt className="text-muted">Submitted by</dt>
               <dd>{assignment.submittedBy}</dd>
@@ -233,7 +239,7 @@ export function AssignmentDetailPage() {
         open={rejectOpen}
         onClose={() => setRejectOpen(false)}
         title="Reject event checklist"
-        subtitle={`${assignment.eventName} · ${assignment.checklistName}`}
+        subtitle={`${eventName} • ${assignment.checklistName}`}
         footer={
           <>
             <Button className="h-10" onClick={() => setRejectOpen(false)}>

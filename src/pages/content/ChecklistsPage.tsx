@@ -1,19 +1,19 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useStore } from "../../lib/store";
-import { usePagination } from "../../lib/usePagination";
-import { useSortableRows } from "../../lib/useSortableRows";
+import { useStore } from "../../lib/react/store";
+import { usePagination } from "../../lib/react/usePagination";
+import { useSortableRows } from "../../lib/react/useSortableRows";
 import { Alert, Button, Count, Icon, Pagination, SelectField, SortableTh, StatusPill, Tabs, TextInput } from "../../components/ui";
 
 const TAB_STATUS: Record<string, string | null> = {
   All: null,
-  Effective: "Effective",
-  "Pending approval": "Pending approval",
-  Rejected: "Rejected",
+  Effective: "EFFECTIVE",
+  "PENDING_APPROVAL": "PENDING_APPROVAL",
+  Rejected: "REJECTED",
 };
 
 export function ChecklistsPage() {
-  const { checklists, versions, builder, notify } = useStore();
+  const { checklistRows, builder, notify } = useStore();
   const navigate = useNavigate();
   const [tab, setTab] = useState("All");
   const [query, setQuery] = useState("");
@@ -21,13 +21,13 @@ export function ChecklistsPage() {
   const [jur, setJur] = useState("all");
   const [tipOpen, setTipOpen] = useState(true);
 
-  const lists = useMemo(() => checklists(), [checklists]);
+  const lists = useMemo(() => checklistRows(), [checklistRows]);
 
   const counts = useMemo(() => {
     const result: Record<string, number> = {
       All: lists.length,
       Effective: 0,
-      "Pending approval": 0,
+      "PENDING_APPROVAL": 0,
       Rejected: 0,
     };
     for (const list of lists) {
@@ -53,10 +53,7 @@ export function ChecklistsPage() {
       jur: (list) => list.jur,
       ver: (list) => list.ver,
       status: (list) => list.status,
-      decision: (list) =>
-        versions.find(
-          (version) => version.name === list.name && version.ver === list.ver,
-        )?.decision ?? "",
+      decision: (list) => list.decision,
     },
     { key: "", direction: "asc" },
   );
@@ -139,7 +136,7 @@ export function ChecklistsPage() {
           fieldClassName="w-[210px]"
           className="h-10"
         >
-          <option value="all">All councils · MY · AU · UK</option>
+          <option value="all">All councils • MY • AU • UK</option>
           {[...new Set(lists.map((list) => list.jur))].map((value) => (
             <option key={value} value={value}>{value}</option>
           ))}
@@ -181,7 +178,7 @@ export function ChecklistsPage() {
                     <td className="px-3 py-3">{list.ver}</td>
                     <td className="px-3 py-3"><StatusPill status={list.status} /></td>
                     <td className="max-w-[220px] px-3 py-3 text-[12px] text-muted">
-                      {versions.find((version) => version.name === list.name && version.ver === list.ver)?.decision ?? "—"}
+                      {list.decision || "—"}
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex gap-1.5">

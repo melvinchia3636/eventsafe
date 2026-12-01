@@ -1,9 +1,8 @@
 import type { OrgChecklist, OrgChecklistItem } from "../../lib/data";
 import { ChecklistProgressBar, Chip, Icon } from "../ui";
-import { orgProgress } from "../../lib/org";
 
 function ItemStatus({ item }: { item: OrgChecklistItem }) {
-  if (item.state === "verified") {
+  if (item.state === "VERIFIED") {
     return (
       <div className="shrink-0 text-right">
         <div className="flex items-center justify-end gap-1.5 text-[12px] font-medium">
@@ -14,7 +13,7 @@ function ItemStatus({ item }: { item: OrgChecklistItem }) {
     );
   }
 
-  if (item.state === "rejected") {
+  if (item.state === "REJECTED") {
     return (
       <div className="shrink-0 text-right text-danger">
         <div className="flex items-center justify-end gap-1.5 text-[12px] font-medium">
@@ -25,7 +24,7 @@ function ItemStatus({ item }: { item: OrgChecklistItem }) {
     );
   }
 
-  if (item.state === "not-confirmed") {
+  if (item.state === "NOT_CONFIRMED") {
     return (
       <div className="shrink-0 text-right text-[12px]">
         <div className="flex items-center justify-end gap-1.5">
@@ -46,7 +45,7 @@ function ItemStatus({ item }: { item: OrgChecklistItem }) {
 }
 
 export function SubmittedChecklistView({ checklist }: { checklist: OrgChecklist }) {
-  const progress = orgProgress(checklist);
+  const progress = checklist.progress();
 
   return (
     <section className="border-2 border-ink">
@@ -56,7 +55,7 @@ export function SubmittedChecklistView({ checklist }: { checklist: OrgChecklist 
             <Icon icon="tabler:list-check" className="h-4 w-4" /> Submitted checklist
           </h2>
           <p className="mt-1 text-[12px] text-muted">
-            {checklist.checklistName} · {checklist.version} (effective) · {checklist.jur}
+            {checklist.checklistName} • {checklist.version} (effective) • {checklist.jur}
           </p>
         </div>
         <Chip>
@@ -78,15 +77,15 @@ export function SubmittedChecklistView({ checklist }: { checklist: OrgChecklist 
 
       {checklist.sections.map((section) => {
         const confirmed = section.items.filter(
-          (item) => item.state === "confirmed" || item.state === "verified",
+          (item) => item.state === "CONFIRMED" || item.state === "VERIFIED",
         ).length;
-        const verified = section.items.filter((item) => item.state === "verified").length;
+        const verified = section.items.filter((item) => item.state === "VERIFIED").length;
         return (
           <section key={section.id} className="border-t border-ink">
             <header className="flex flex-wrap items-center justify-between gap-2 bg-wash px-4 py-2">
               <h3 className="text-[14px] font-semibold">{section.name}</h3>
               <span className="text-[11px] text-muted">
-                {confirmed} of {section.items.length} confirmed · {verified} verified
+                {confirmed} of {section.items.length} confirmed • {verified} verified
               </span>
             </header>
             {section.items.map((item) => (
@@ -98,7 +97,7 @@ export function SubmittedChecklistView({ checklist }: { checklist: OrgChecklist 
                   <div className="text-[13px] font-medium">{item.text}</div>
                   <div className="text-[11px] text-muted">
                     {item.help}
-                    {item.help && item.weight ? " · " : ""}
+                    {item.help && item.weight ? " • " : ""}
                     {item.weight ? `weight ${item.weight}/10` : ""}
                   </div>
                   {item.response && (

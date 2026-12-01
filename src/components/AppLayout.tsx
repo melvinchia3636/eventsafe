@@ -1,14 +1,14 @@
 import { Outlet } from "react-router-dom";
-import { ROLES } from "../lib/roles";
-import { useStore } from "../lib/store";
-import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { ROLE_CONFIGS, RoleConfig } from "../lib/data";
+import { useStore } from "../lib/react/store";
+import { useDocumentTitle } from "../lib/react/useDocumentTitle";
 import { AppHeader } from "./AppHeader";
 import { Sidebar } from "./Sidebar";
 import { Toast } from "./ui/Toast";
 
 export function AppLayout() {
   const { role } = useStore();
-  useDocumentTitle(role ? ROLES[role].name : undefined);
+  useDocumentTitle(role ? RoleConfig.get(ROLE_CONFIGS, role).name : undefined);
 
   return (
     <div className="flex h-screen flex-col bg-white">
