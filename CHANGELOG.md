@@ -8,6 +8,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Audit log tabs for organizer events and checklist details, grouped by event and checklist, with live entries for submissions and confirmations.
+- Every checklist version has a full lifecycle audit trail: created, edited, submitted, reviewed, approved/published, rejected or superseded.
 
 ## [0.6.0] - 2026-12-01
 

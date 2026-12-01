@@ -1238,53 +1238,118 @@ function buildEventAuditLogs(): Record<string, AuditEntry[]> {
 
 function buildChecklistAuditLogs(): Record<string, AuditEntry[]> {
   const logs: Record<string, AuditEntry[]> = {};
+  const grouped = new Map<string, Version[]>();
   for (const version of VERSIONS) {
-    const entries = logs[version.name] ?? (logs[version.name] = []);
-    const base = { id: `${version.id}-audit`, detail: version.decision };
-    if (version.status === "Draft") {
-      entries.push({
-        ...base,
-        at: "6 Nov 2026, 10:30 MYT",
-        actor: "Priya Lim",
-        action: `Draft ${version.ver} created`,
-        detail: "Working draft — not yet submitted for approval.",
-        kind: "update",
-      });
-    } else if (version.status === "Effective") {
-      entries.push({
-        ...base,
-        at: "3 Nov 2026, 14:30 MYT",
-        actor: "A. Rahman",
-        action: `Version ${version.ver} approved`,
-        kind: "approve",
-      });
-    } else if (version.status === "Pending approval") {
-      entries.push({
-        ...base,
-        at: "5 Nov 2026, 13:40 MYT",
-        actor: "Priya Lim",
-        action: `Version ${version.ver} submitted for approval`,
-        kind: "submit",
-      });
-    } else if (version.status === "Rejected") {
-      entries.push({
-        ...base,
-        at: "6 Nov 2026, 09:20 MYT",
-        actor: "A. Rahman",
-        action: `Version ${version.ver} rejected`,
-        kind: "reject",
-      });
-    } else {
-      entries.push({
-        ...base,
-        at: "12 Oct 2026, 09:00 MYT",
-        actor: "EventSafe",
-        action: `Version ${version.ver} superseded`,
-        detail: "Replaced by a newer effective version.",
-        kind: "update",
-      });
-    }
+    const list = grouped.get(version.name) ?? [];
+    list.push(version);
+    grouped.set(version.name, list);
   }
+
+  for (const [name, versions] of grouped) {
+    type SortableEntry = AuditEntry & { sort: number };
+    const entries: SortableEntry[] = [
+      {
+        id: `${name}-created`,
+        at: "1 Oct 2026, 09:00 MYT",
+        actor: "Priya Lim",
+        action: "Checklist created",
+        detail: `${versions[0].type} · ${versions[0].jur}`,
+        kind: "update",
+        sort: 202610010900,
+      },
+    ];
+
+    const add = (
+      version: Version,
+      suffix: string,
+      at: string,
+      sort: number,
+      actor: string,
+      action: string,
+      kind: AuditKind,
+      detail?: string,
+    ) => {
+      entries.push({
+        id: `${version.id}-${suffix}`,
+        at,
+        actor,
+        action,
+        kind,
+        detail,
+        sort,
+      });
+    };
+
+    for (const version of versions) {
+      const draftDetail = "Initial structure drafted.";
+      const editDetail = "Sections, item wording and weights reviewed.";
+      const submitDetail = "Sent to the Compliance Officer for review.";
+
+      if (version.status === "Draft") {
+        add(version, "created", "5 Nov 2026, 09:00 MYT", 202611050900,
+          "Priya Lim", `Draft ${version.ver} created`, "update", draftDetail);
+        add(version, "edited", "6 Nov 2026, 10:00 MYT", 202611061000,
+          "Priya Lim", `Draft ${version.ver} edited`, "update", editDetail);
+        add(version, "saved", "6 Nov 2026, 10:30 MYT", 202611061030,
+          "Priya Lim", `Draft ${version.ver} saved`, "update",
+          "Not yet submitted for approval.");
+      } else if (version.status === "Pending approval") {
+        add(version, "created", "3 Nov 2026, 09:00 MYT", 202611030900,
+          "Priya Lim", `Draft ${version.ver} created`, "update", draftDetail);
+        add(version, "edited", "4 Nov 2026, 12:00 MYT", 202611041200,
+          "Priya Lim", `Draft ${version.ver} edited`, "update", editDetail);
+        add(version, "submitted", "5 Nov 2026, 13:40 MYT", 202611051340,
+          "Priya Lim", `Version ${version.ver} submitted for approval`, "submit", submitDetail);
+        add(version, "review", "5 Nov 2026, 14:10 MYT", 202611051410,
+          "A. Rahman", "Compliance review started", "verify",
+          "Compliance Officer opened the submitted version.");
+      } else if (version.status === "Effective") {
+        add(version, "created", "27 Oct 2026, 09:00 MYT", 202610270900,
+          "Priya Lim", `Draft ${version.ver} created`, "update", draftDetail);
+        add(version, "edited", "1 Nov 2026, 10:00 MYT", 202611011000,
+          "Priya Lim", `Draft ${version.ver} edited`, "update", editDetail);
+        add(version, "submitted", "2 Nov 2026, 09:30 MYT", 202611020930,
+          "Priya Lim", `Version ${version.ver} submitted for approval`, "submit", submitDetail);
+        add(version, "approved", "3 Nov 2026, 14:30 MYT", 202611031430,
+          "A. Rahman", `Version ${version.ver} approved`, "approve", version.decision);
+        add(version, "published", "3 Nov 2026, 14:45 MYT", 202611031445,
+          "Priya Lim", `Version ${version.ver} published`, "publish",
+          "Effective version published to organizers.");
+      } else if (version.status === "Rejected") {
+        add(version, "created", "3 Nov 2026, 09:00 MYT", 202611030900,
+          "Priya Lim", `Draft ${version.ver} created`, "update", draftDetail);
+        add(version, "edited", "4 Nov 2026, 10:00 MYT", 202611041000,
+          "Priya Lim", `Draft ${version.ver} edited`, "update", editDetail);
+        add(version, "submitted", "5 Nov 2026, 13:40 MYT", 202611051340,
+          "Priya Lim", `Version ${version.ver} submitted for approval`, "submit", submitDetail);
+        add(version, "review", "6 Nov 2026, 09:00 MYT", 202611060900,
+          "A. Rahman", "Compliance review started", "verify",
+          "Compliance Officer opened the submitted version.");
+        add(version, "rejected", "6 Nov 2026, 09:20 MYT", 202611060920,
+          "A. Rahman", `Version ${version.ver} rejected`, "reject", version.decision);
+      } else {
+        add(version, "created", "8 Oct 2026, 09:00 MYT", 202610080900,
+          "Priya Lim", `Draft ${version.ver} created`, "update", draftDetail);
+        add(version, "edited", "9 Oct 2026, 10:00 MYT", 202610091000,
+          "Priya Lim", `Draft ${version.ver} edited`, "update", editDetail);
+        add(version, "submitted", "10 Oct 2026, 09:00 MYT", 202610100900,
+          "Priya Lim", `Version ${version.ver} submitted for approval`, "submit", submitDetail);
+        add(version, "approved", "12 Oct 2026, 09:00 MYT", 202610120900,
+          "A. Rahman", `Version ${version.ver} approved`, "approve", version.decision);
+        add(version, "published", "12 Oct 2026, 09:30 MYT", 202610120930,
+          "Priya Lim", `Version ${version.ver} published`, "publish",
+          "Effective version published to organizers.");
+        add(version, "superseded", "3 Nov 2026, 14:50 MYT", 202611031450,
+          "EventSafe", `Version ${version.ver} superseded`, "update",
+          "Replaced by a newer effective version.");
+      }
+    }
+
+    logs[name] = entries
+      .sort((a, b) => a.sort - b.sort)
+      .map(({ sort: _sort, ...entry }) => entry);
+  }
+
   return logs;
 }
 
