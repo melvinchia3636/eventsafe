@@ -349,7 +349,6 @@ function BuilderView() {
                 <div className="flex flex-col">
                   {section.items.map((item, index) => {
                     const bad = item.req && item.weight === null;
-                    const active = item.id === builder.selected;
                     return (
                       <button
                         key={item.id}
@@ -406,9 +405,9 @@ function BuilderView() {
                           selectItem(item.id);
                           setEditingId(item.id);
                         }}
-                        className={`flex min-h-11 cursor-pointer items-center gap-3 border-b border-ink/10 px-3 py-2 text-left focus:outline-none focus-visible:outline-none last:border-b-0 ${
-                          active ? "border-2 border-ink bg-white" : ""
-                        } ${dragOver === item.id ? "border-t-2 border-t-ink bg-wash" : ""}`}
+                        className={`flex min-h-11 cursor-pointer items-center gap-3 border-b border-ink/10 px-3 py-2 text-left focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 last:border-b-0 ${
+                          dragOver === item.id ? "border-t-2 border-t-ink bg-wash" : ""
+                        }`}
                       >
                         <span
                           draggable={!locked}
