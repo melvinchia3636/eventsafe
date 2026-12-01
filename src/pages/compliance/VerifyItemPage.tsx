@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { ChecklistItemType } from "../../components/checklist/ChecklistItemType";
 import {
   BackLink,
   Button,
@@ -11,7 +12,6 @@ import {
   TextareaField,
 } from "../../components/ui";
 import { organizerCompany } from "../../lib/compliance";
-import { FIELD_TYPE_LABEL } from "../../lib/org";
 import { useStore } from "../../lib/store";
 
 export function VerifyItemPage() {
@@ -104,10 +104,14 @@ export function VerifyItemPage() {
           <section className="border border-ink p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h2 className="text-[16px] font-semibold">Organizer response</h2>
-              <span className="text-[11px] text-muted">
-                {FIELD_TYPE_LABEL[item.type] ?? item.type}
-                {item.weight ? ` · weight ${item.weight}/10` : ""}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <ChecklistItemType type={item.type} />
+                {item.weight ? (
+                  <span className="text-[11px] text-muted">
+                    weight {item.weight}/10
+                  </span>
+                ) : null}
+              </div>
             </div>
             <div className="mt-3 border-2 border-ink px-4 py-3 text-[15px] font-medium">
               {item.response ?? "No response recorded"}
