@@ -38,6 +38,8 @@ export function ReviewQueuesPage() {
     "versions",
   );
   const [versionsTipOpen, setVersionsTipOpen] = useState(true);
+  const [assignmentsTipOpen, setAssignmentsTipOpen] = useState(true);
+  const [itemsTipOpen, setItemsTipOpen] = useState(true);
 
   const pendingReviews = useMemo(
     () =>
@@ -258,10 +260,16 @@ export function ReviewQueuesPage() {
         </section>
       ) : tab === "assignments" ? (
         <section className="mt-4">
-          <p className="text-[12px] text-muted">
-            Event-specific checklist assignments and their custom risk items,
-            awaiting approval before the organizer receives them.
-          </p>
+          {assignmentsTipOpen ? (
+            <Alert
+              variant="info"
+              className="mb-3"
+              onDismiss={() => setAssignmentsTipOpen(false)}
+            >
+              Event-specific checklist assignments and their custom risk items,
+              awaiting approval before the organizer receives them.
+            </Alert>
+          ) : null}
 
           <div className="mt-3 overflow-x-auto border border-ink">
             <table className="w-full min-w-[980px] border-collapse text-sm">
@@ -351,10 +359,16 @@ export function ReviewQueuesPage() {
         </section>
       ) : (
         <section className="mt-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[12px] text-muted">
-              Event items confirmed by the organizer, awaiting verification.
-            </p>
+          <div className="mb-3 flex flex-wrap items-center justify-end gap-3">
+            {itemsTipOpen ? (
+              <Alert
+                variant="info"
+                className="min-w-0 flex-1"
+                onDismiss={() => setItemsTipOpen(false)}
+              >
+                Event items confirmed by the organizer, awaiting verification.
+              </Alert>
+            ) : null}
             <label className="flex items-center gap-2 text-[12px] whitespace-nowrap">
               <span className="text-muted">Sort</span>
               <select
