@@ -26,6 +26,10 @@ import {
 const opSymbol = (op: string) =>
   op === "is more than" ? ">" : op === "is less than" ? "<" : op === "is not" ? "≠" : "=";
 
+const DRAG_SECTION = "application/x-eventsafe-section";
+const DRAG_ITEM = "application/x-eventsafe-item";
+const DRAG_FIELD = "application/x-eventsafe-field";
+
 const HISTORY_TABS = ["All", "Effective", "Pending approval", "Rejected", "Drafts", "Superseded"];
 
 export function ChecklistDetailPage({
@@ -233,6 +237,7 @@ function BuilderView() {
                 onDragStart={(event) => {
                   setIsDragging(true);
                   event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData(DRAG_FIELD, field.type);
                   event.dataTransfer.setData(
                     "text/plain",
                     JSON.stringify({ kind: "new", type: field.type }),
@@ -266,6 +271,7 @@ function BuilderView() {
                   draggable={!locked}
                   onDragStart={(event) => {
                     event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData(DRAG_SECTION, section.id);
                     event.dataTransfer.setData(
                       "text/plain",
                       JSON.stringify({ kind: "section", id: section.id }),
@@ -274,7 +280,12 @@ function BuilderView() {
                   }}
                   onDragEnd={() => setSectionOver(null)}
                   onDragOver={(event) => {
-                    if (locked) return;
+                    if (
+                      locked ||
+                      !event.dataTransfer.types.includes(DRAG_SECTION)
+                    ) {
+                      return;
+                    }
                     event.preventDefault();
                     event.stopPropagation();
                     event.dataTransfer.dropEffect = "move";
@@ -284,6 +295,7 @@ function BuilderView() {
                     setSectionOver((current) => (current === section.id ? null : current))
                   }
                   onDrop={(event) => {
+                    if (!event.dataTransfer.types.includes(DRAG_SECTION)) return;
                     event.preventDefault();
                     event.stopPropagation();
                     setSectionOver(null);
@@ -337,6 +349,7 @@ function BuilderView() {
                           suppressClick.current = true;
                           setIsDragging(true);
                           event.dataTransfer.effectAllowed = "move";
+                          event.dataTransfer.setData(DRAG_ITEM, item.id);
                           event.dataTransfer.setData(
                             "text/plain",
                             JSON.stringify({ kind: "item", id: item.id }),
@@ -350,7 +363,15 @@ function BuilderView() {
                           }, 250);
                         }}
                         onDragOver={(event) => {
-                          if (locked) return;
+                          if (
+                            locked ||
+                            !(
+                              event.dataTransfer.types.includes(DRAG_ITEM) ||
+                              event.dataTransfer.types.includes(DRAG_FIELD)
+                            )
+                          ) {
+                            return;
+                          }
                           event.preventDefault();
                           event.stopPropagation();
                           event.dataTransfer.dropEffect = "move";
@@ -360,6 +381,14 @@ function BuilderView() {
                           setDragOver((current) => (current === item.id ? null : current))
                         }
                         onDrop={(event) => {
+                          if (
+                            !(
+                              event.dataTransfer.types.includes(DRAG_ITEM) ||
+                              event.dataTransfer.types.includes(DRAG_FIELD)
+                            )
+                          ) {
+                            return;
+                          }
                           event.preventDefault();
                           event.stopPropagation();
                           setDragOver(null);
@@ -411,7 +440,15 @@ function BuilderView() {
                   {isDragging && (
                   <div
                     onDragOver={(event) => {
-                      if (locked) return;
+                      if (
+                        locked ||
+                        !(
+                          event.dataTransfer.types.includes(DRAG_ITEM) ||
+                          event.dataTransfer.types.includes(DRAG_FIELD)
+                        )
+                      ) {
+                        return;
+                      }
                       event.preventDefault();
                       event.stopPropagation();
                       event.dataTransfer.dropEffect = "move";
@@ -423,6 +460,14 @@ function BuilderView() {
                       )
                     }
                     onDrop={(event) => {
+                      if (
+                        !(
+                          event.dataTransfer.types.includes(DRAG_ITEM) ||
+                          event.dataTransfer.types.includes(DRAG_FIELD)
+                        )
+                      ) {
+                        return;
+                      }
                       event.preventDefault();
                       event.stopPropagation();
                       setDragOver(null);
