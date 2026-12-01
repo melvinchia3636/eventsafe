@@ -144,6 +144,7 @@ function BuilderView() {
   const [sectionModal, setSectionModal] = useState(false);
   const [sectionName, setSectionName] = useState("");
   const [sectionOver, setSectionOver] = useState<string | null>(null);
+  const [draggingSection, setDraggingSection] = useState<string | null>(null);
   const [deletingSection, setDeletingSection] = useState<string | null>(null);
   const suppressClick = useRef(false);
   const items = allItems();
@@ -267,6 +268,11 @@ function BuilderView() {
                 key={section.id}
                 className={`border border-ink ${sectionOver === section.id ? "ring-2 ring-ink/20" : ""}`}
               >
+                {sectionOver === section.id &&
+                draggingSection &&
+                draggingSection !== section.id ? (
+                  <div className="h-0.5 bg-ink" aria-hidden="true" />
+                ) : null}
                 <div
                   draggable={!locked}
                   onDragStart={(event) => {
@@ -276,9 +282,13 @@ function BuilderView() {
                       "text/plain",
                       JSON.stringify({ kind: "section", id: section.id }),
                     );
+                    setDraggingSection(section.id);
                     setSectionOver(section.id);
                   }}
-                  onDragEnd={() => setSectionOver(null)}
+                  onDragEnd={() => {
+                    setDraggingSection(null);
+                    setSectionOver(null);
+                  }}
                   onDragOver={(event) => {
                     if (
                       locked ||
@@ -344,24 +354,6 @@ function BuilderView() {
                       <button
                         key={item.id}
                         type="button"
-                        draggable={!locked}
-                        onDragStart={(event) => {
-                          suppressClick.current = true;
-                          setIsDragging(true);
-                          event.dataTransfer.effectAllowed = "move";
-                          event.dataTransfer.setData(DRAG_ITEM, item.id);
-                          event.dataTransfer.setData(
-                            "text/plain",
-                            JSON.stringify({ kind: "item", id: item.id }),
-                          );
-                        }}
-                        onDragEnd={() => {
-                          setDragOver(null);
-                          setIsDragging(false);
-                          window.setTimeout(() => {
-                            suppressClick.current = false;
-                          }, 250);
-                        }}
                         onDragOver={(event) => {
                           if (
                             locked ||
@@ -414,11 +406,39 @@ function BuilderView() {
                           selectItem(item.id);
                           setEditingId(item.id);
                         }}
-                        className={`flex min-h-11 cursor-grab items-center gap-3 border-b border-ink/10 px-3 py-2 text-left focus:outline-none focus-visible:outline-none active:cursor-grabbing last:border-b-0 ${
+                        className={`flex min-h-11 cursor-pointer items-center gap-3 border-b border-ink/10 px-3 py-2 text-left focus:outline-none focus-visible:outline-none last:border-b-0 ${
                           active ? "border-2 border-ink bg-white" : ""
                         } ${dragOver === item.id ? "border-t-2 border-t-ink bg-wash" : ""}`}
                       >
-                        <Icon icon="lucide:grip-vertical" className="h-4 w-4 cursor-grab text-muted" />
+                        <span
+                          draggable={!locked}
+                          onDragStart={(event) => {
+                            suppressClick.current = true;
+                            setIsDragging(true);
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData(DRAG_ITEM, item.id);
+                            event.dataTransfer.setData(
+                              "text/plain",
+                              JSON.stringify({ kind: "item", id: item.id }),
+                            );
+                          }}
+                          onDragEnd={() => {
+                            setDragOver(null);
+                            setIsDragging(false);
+                            window.setTimeout(() => {
+                              suppressClick.current = false;
+                            }, 250);
+                          }}
+                          onClick={(event) => event.stopPropagation()}
+                          className="shrink-0 cursor-grab active:cursor-grabbing"
+                          aria-label="Drag item"
+                          title="Drag to reorder"
+                        >
+                          <Icon
+                            icon="lucide:grip-vertical"
+                            className="h-4 w-4 text-muted"
+                          />
+                        </span>
                         <FieldTypeChip type={item.type} />
                         <span className="min-w-0 flex-1 text-sm">
                           {item.text || <span className="text-faint">Untitled item</span>}
