@@ -3,31 +3,39 @@ sequenceDiagram
   actor CS as Content Specialist
   actor CO as Compliance Officer
   participant S as EventSafe System
-  participant DB as Content and Version Repository
+  participant DB as Checklist Repository
   participant A as Audit Log
 
   CS->>S: Create or edit checklist sections and items
-  S->>S: Validate required fields, scoring weights, and schema
+  CS->>S: Save draft
+  S->>DB: Store draft checklist
+
+  CS->>S: Submit checklist version for approval
+  S->>S: Validate required fields and scoring weights
 
   alt Validation failed
-    S-->>CS: Return error list and keep draft
+    S-->>CS: Return errors including missing required weights and keep the draft
   else Validation passed
-    S->>DB: Save draft or revision
-    S->>A: Write content revision event
-    CS->>S: Submit for publication approval
-    S->>CO: Notify compliance officer to review
-    CO->>S: Review content and approve or reject
+    S->>DB: Mark version PENDING_APPROVAL
+    S->>DB: Create or update ChecklistReview
+    S->>A: Write version submitted event
+    S->>CO: Notify compliance officer
+  end
 
-    alt Rejected
-      S->>DB: Update status to rejected
-      S->>A: Write rejection event
-      S-->>CS: Notify revision and retain rejection reason
-    else Approved
-      S->>DB: Update status to approved
-      S->>A: Write approval event
-      CS->>S: Publish and bind to municipal jurisdiction
-      S->>DB: Mark version effective for the jurisdiction
-      S->>A: Write publication event
-      S-->>CS: Return publication result and version number
-    end
+  CO->>S: Review checklist version and approve or reject
+
+  alt Rejected
+    S->>DB: Mark version REJECTED
+    S->>DB: Mark review REJECTED with reason
+    S->>S: Return the builder to DRAFT
+    S->>A: Write rejection event
+    S-->>CS: Notify rejection and reason
+  else Approved
+    S->>DB: Mark version EFFECTIVE
+    S->>DB: Supersede the previous effective version
+    S->>DB: Mark review APPROVED
+    S->>S: Mark the builder APPROVED
+    S->>A: Write approval, publication and supersession events
+    S-->>CS: Notify approval and published version
+    S-->>CO: Confirm effective version published
   end
