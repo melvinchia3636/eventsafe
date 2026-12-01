@@ -166,10 +166,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
         </SelectField>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[11px] text-muted">
-          {rows.length} event{rows.length === 1 ? "" : "s"} shown
-        </p>
+      <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
         <div className="inline-flex border border-ink">
           {[
             { key: "board" as const, label: "Board", icon: "lucide:layout-grid" },

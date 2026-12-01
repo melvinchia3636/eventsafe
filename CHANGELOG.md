@@ -12,7 +12,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Event item verification page with verify or reject decisions; verifying the last outstanding item clears the event and issues its release certificate.
 - Compliance audit trail page with selectable event and checklist trails, integrity alerts and live hash-chain status.
 - Audit Reports page with compliance decision, event clearance, publication history and integrity attestation exports.
-- Global header search across events, checklists, applications and organizers, plus a demo role switcher.
+- Global header search across events, checklists, applications and organizers.
 - Shared `StatCard` component used by the Content Specialist queue and Compliance dashboards.
 - Shared `Pagination` component and `usePagination` hook applied to application, checklist, event, version-history, review-queue, audit-trail and audit-chain list views.
 - Audit log tabs for organizer events and checklist details, grouped by event and checklist, with live entries for submissions and confirmations.
@@ -28,6 +28,9 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Dashboard number cards no longer use square brackets.
 - Audit trail hashing helpers moved to `src/lib/audit.ts` for reuse by reports.
 - Widened the sidebar and added a live Review Queues count for the Compliance Officer.
+- Removed the redundant Open action from audit trail rows; the trail name links to its detail page.
+- Removed the redundant “N items shown” labels now that pagination reports the range and total.
+- Removed the header role switcher; role changes happen through sign-in.
 - Notifications can now be cleared for the signed-in role instead of always clearing the Content Specialist list.
 
 ## [0.6.0] - 2026-12-01

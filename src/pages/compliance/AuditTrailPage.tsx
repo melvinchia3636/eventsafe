@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   Alert,
-  Button,
   Chip,
   Count,
   Icon,
@@ -34,7 +33,6 @@ const TAB_ITEMS: { key: "all" | TrailKind; label: string }[] = [
 export function AuditTrailPage() {
   const { orgEvents, eventAuditLogs, checklistAuditLogs, auditAlerts } =
     useStore();
-  const navigate = useNavigate();
   const [tab, setTab] = useState<"all" | TrailKind>("all");
   const [query, setQuery] = useState("");
 
@@ -145,16 +143,13 @@ export function AuditTrailPage() {
           fieldClassName="min-w-[260px] flex-1"
           className="h-10"
         />
-        <p className="pb-2.5 text-[11px] text-muted">
-          {visible.length} trail{visible.length === 1 ? "" : "s"} shown
-        </p>
       </div>
 
       <div className="mt-5 overflow-x-auto border border-ink">
         <table className="w-full min-w-[920px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-ink bg-wash text-left">
-              {["Trail", "Type", "Entries", "Latest activity", "Integrity", ""].map(
+              {["Trail", "Type", "Entries", "Latest activity", "Integrity"].map(
                 (heading, index) => (
                   <th
                     key={heading || index}
@@ -169,7 +164,7 @@ export function AuditTrailPage() {
           <tbody>
             {paged.pageItems.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-3 py-10 text-center text-muted">
+                <td colSpan={5} className="px-3 py-10 text-center text-muted">
                   No audit trails match the search.
                 </td>
               </tr>
@@ -227,14 +222,6 @@ export function AuditTrailPage() {
                         />
                         {flagged ? "Review" : "Verified"}
                       </Chip>
-                    </td>
-                    <td className="px-3 py-3 text-right">
-                      <Button
-                        className="h-9 px-3 text-[12px]"
-                        onClick={() => navigate(group.href)}
-                      >
-                        Open <Icon icon="lucide:arrow-right" className="h-3.5 w-3.5" />
-                      </Button>
                     </td>
                   </tr>
                 );
