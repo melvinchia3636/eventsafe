@@ -152,6 +152,22 @@ function loadState(): SeedState {
             ...seed.orgEvents.filter((event) => !knownEvents.has(event.id)),
           ];
         }
+        if (!parsed.eventAuditLogs) {
+          parsed.eventAuditLogs = seed.eventAuditLogs;
+        } else {
+          parsed.eventAuditLogs = {
+            ...seed.eventAuditLogs,
+            ...parsed.eventAuditLogs,
+          };
+        }
+        if (!parsed.checklistAuditLogs) {
+          parsed.checklistAuditLogs = seed.checklistAuditLogs;
+        } else {
+          parsed.checklistAuditLogs = {
+            ...seed.checklistAuditLogs,
+            ...parsed.checklistAuditLogs,
+          };
+        }
         if (!parsed.submittedChecklists) {
           parsed.submittedChecklists = seed.submittedChecklists;
         } else {
@@ -475,6 +491,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             }
           : version,
       ),
+      checklistAuditLogs: {
+        ...prev.checklistAuditLogs,
+        [prev.builder.name]: [
+          ...(prev.checklistAuditLogs[prev.builder.name] ?? []),
+          {
+            id: `audit-${Date.now()}`,
+            at: orgNowStamp(),
+            actor: "Priya Lim",
+            action: `Version ${prev.builder.version} submitted for approval`,
+            detail: "Sent to the Compliance Officer for review.",
+            kind: "submit",
+          },
+        ],
+      },
     }));
     notify(
       `${state.builder.version} submitted for compliance approval`,
@@ -508,6 +538,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const confirmOrgItem = useCallback(
     (id: string, response: string) => {
       const stamp = orgNowStamp();
+      const sourceChecklist = state.orgChecklists.find((checklist) =>
+        [
+          ...checklist.sections.flatMap((section) => section.items),
+          ...checklist.customRiskItems,
+        ].some((item) => item.id === id),
+      );
+      const sourceItem = sourceChecklist
+        ? [
+            ...sourceChecklist.sections.flatMap((section) => section.items),
+            ...sourceChecklist.customRiskItems,
+          ].find((item) => item.id === id)
+        : undefined;
       setState((prev) => ({
         ...prev,
         orgChecklists: prev.orgChecklists.map((checklist) => ({
@@ -540,10 +582,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               : item,
           ),
         })),
+        eventAuditLogs:
+          sourceChecklist && sourceItem
+            ? {
+                ...prev.eventAuditLogs,
+                [sourceChecklist.eventId]: [
+                  ...(prev.eventAuditLogs[sourceChecklist.eventId] ?? []),
+                  {
+                    id: `audit-${Date.now()}`,
+                    at: stamp,
+                    actor: "Daniel Ong",
+                    action:
+                      sourceItem.state === "rejected"
+                        ? "Rejected checklist item revised and confirmed"
+                        : "Checklist item confirmed",
+                    detail: sourceItem.text,
+                    kind: "confirm",
+                  },
+                ],
+              }
+            : prev.eventAuditLogs,
       }));
       notify("Checklist item confirmed", "success");
     },
-    [notify],
+    [notify, state.orgChecklists],
   );
 
   const submitOrgApplication = useCallback(
@@ -573,7 +635,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           status: "submitted",
           documents: input.documents,
         };
-        return { ...prev, orgEvents: [event, ...prev.orgEvents] };
+        return {
+          ...prev,
+          orgEvents: [event, ...prev.orgEvents],
+          eventAuditLogs: {
+            ...prev.eventAuditLogs,
+            [event.id]: [
+              {
+                id: `audit-${event.id}`,
+                at: orgNowStamp(),
+                actor: input.submittedBy,
+                action: "Application submitted",
+                detail: `${event.reference} · ${input.name}`,
+                kind: "submit",
+              },
+            ],
+          },
+        };
       });
       notify(
         "Application submitted — the content team will assign a checklist",

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStore } from "../../lib/store";
+import { AuditLog } from "../../components/AuditLog";
 import { ItemEditorModal } from "../../components/ItemEditorModal";
 import {
   Alert,
@@ -35,10 +36,14 @@ const FIELD_TYPES: { label: string; type: string; icon: string }[] = [
 
 const HISTORY_TABS = ["All", "Effective", "Pending approval", "Rejected", "Drafts", "Superseded"];
 
-export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
+export function ChecklistDetailPage({
+  tab,
+}: {
+  tab: "builder" | "history" | "audit";
+}) {
   const { name = "" } = useParams();
   const navigate = useNavigate();
-  const { builder, versionsFor } = useStore();
+  const { builder, versionsFor, checklistAuditLogs } = useStore();
   const isMain = decodeURIComponent(name) === builder.name;
   const versions = versionsFor(decodeURIComponent(name));
   const activeVersion = versions.find((version) => version.ver === builder.version) ?? versions[0];
@@ -48,6 +53,7 @@ export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
   const tabs = [
     { key: "builder", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:hammer" className="h-3.5 w-3.5" /> Builder</span> },
     { key: "history", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:history" className="h-3.5 w-3.5" /> Version history</span> },
+    { key: "audit", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:scroll-text" className="h-3.5 w-3.5" /> Audit log</span> },
   ];
 
   return (
@@ -72,12 +78,31 @@ export function ChecklistDetailPage({ tab }: { tab: "builder" | "history" }) {
         <Tabs
           items={tabs}
           active={tab}
-          onChange={(key) => navigate(key === "history" ? `${base}/history` : base)}
+          onChange={(key) =>
+            navigate(
+              key === "history"
+                ? `${base}/history`
+                : key === "audit"
+                  ? `${base}/audit`
+                  : base,
+            )
+          }
         />
       </div>
 
       <div className="mt-5">
-        {!isMain ? (
+        {tab === "audit" ? (
+          <section className="border border-ink">
+            <div className="border-b border-ink bg-wash px-4 py-3">
+              <h2 className="text-[16px] font-semibold">Audit log</h2>
+            </div>
+            <div className="p-5">
+              <AuditLog
+                entries={checklistAuditLogs[decodeURIComponent(name)] ?? []}
+              />
+            </div>
+          </section>
+        ) : !isMain ? (
           <EmptyState
             title={tab === "history" ? "No editor for this checklist" : "This checklist is read-only in this prototype"}
             body={

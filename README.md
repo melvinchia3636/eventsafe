@@ -49,12 +49,14 @@ Content Specialist:
 - `/checklists` — checklist list
 - `/checklists/:name` — checklist builder
 - `/checklists/:name/history` — version history
+- `/checklists/:name/audit` — checklist audit log
 
 Event Organizer:
 
 - `/events/:eventId` — event overview: application, submitted documents, checklist summary and tracker
 - `/events/:eventId/checklist` — checklist tab: confirm checklist and custom risk items
 - `/events/:eventId/approval` — release certificate for cleared events
+- `/events/:eventId/audit` — event audit log
 - `/submit` — submit an event application (modal over the dashboard)
 
 Legacy `/cs/*`, `/org/*` and `/co/*` URLs redirect to their root equivalents.
