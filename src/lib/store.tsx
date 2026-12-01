@@ -129,6 +129,9 @@ function loadState(): SeedState {
         const missing = seed.versions.filter((version) => !known.has(version.id));
         if (missing.length) parsed.versions = [...parsed.versions, ...missing];
         if (parsed.builder) {
+          if (!parsed.builder.routeName) {
+            parsed.builder.routeName = seed.builder.routeName;
+          }
           parsed.builder.sections = parsed.builder.sections.map((section) => ({
             ...section,
             items: section.items.map((item) =>

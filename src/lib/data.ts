@@ -81,6 +81,8 @@ export interface BuilderSection {
 export type BuilderStatus = "DRAFT" | "PENDING" | "APPROVED";
 
 export interface Builder {
+  /** Stable key used by the builder route, unaffected by renaming the display name. */
+  routeName: string;
   name: string;
   eventType: string;
   jur: string;
@@ -329,6 +331,7 @@ const DETAIL: AppDetail = {
 };
 
 const BUILDER: Builder = {
+  routeName: "Street Marathon – Harbour City",
   name: "Street Marathon – Harbour City",
   eventType: "Street marathon",
   jur: "Harbour City Council (MY)",
