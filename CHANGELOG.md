@@ -43,6 +43,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Review checklist sections now match the builder styling, with separate bordered sections and the field-type badge above the item title.
 - Assignment custom risk items use event-scoped CRC IDs, secondary small text and a right-aligned weight, matching checklist items.
 - Moved the assigned checklist version from the section header to the checklist title.
+- Event checklist and event item helper text now uses dismissible info alerts, matching the checklist versions tab.
 - Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
 - Dashboard number cards no longer use square brackets.
