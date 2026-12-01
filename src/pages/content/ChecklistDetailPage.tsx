@@ -308,7 +308,10 @@ function BuilderView() {
                     aria-label="Section name"
                     className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] font-medium focus:outline-none"
                   />
-                  <span className="shrink-0 text-[11px] text-muted">Section · {section.items.length} items</span>
+                  <span className="shrink-0 text-[11px] text-muted">
+                    {section.items.length}{" "}
+                    {section.items.length === 1 ? "item" : "items"}
+                  </span>
                   <button
                     type="button"
                     draggable={false}
