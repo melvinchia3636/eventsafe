@@ -15,6 +15,7 @@ import {
   type AppDetail,
   type AppRow,
   type Builder,
+  type AuditEntry,
   type DocRow,
   type DraftItem,
   type OrgChecklist,
@@ -152,22 +153,31 @@ function loadState(): SeedState {
             ...seed.orgEvents.filter((event) => !knownEvents.has(event.id)),
           ];
         }
-        if (!parsed.eventAuditLogs) {
-          parsed.eventAuditLogs = seed.eventAuditLogs;
-        } else {
-          parsed.eventAuditLogs = {
-            ...seed.eventAuditLogs,
-            ...parsed.eventAuditLogs,
-          };
-        }
-        if (!parsed.checklistAuditLogs) {
-          parsed.checklistAuditLogs = seed.checklistAuditLogs;
-        } else {
-          parsed.checklistAuditLogs = {
-            ...seed.checklistAuditLogs,
-            ...parsed.checklistAuditLogs,
-          };
-        }
+        const mergeAuditLogs = (
+          seedLogs: Record<string, AuditEntry[]>,
+          savedLogs: Record<string, AuditEntry[]>,
+        ) => {
+          const merged: Record<string, AuditEntry[]> = {};
+          const keys = new Set([...Object.keys(seedLogs), ...Object.keys(savedLogs)]);
+          for (const key of keys) {
+            const base = seedLogs[key] ?? [];
+            merged[key] = [
+              ...base,
+              ...(savedLogs[key] ?? []).filter((entry) =>
+                entry.id.startsWith("audit-"),
+              ),
+            ];
+          }
+          return merged;
+        };
+        parsed.eventAuditLogs = mergeAuditLogs(
+          seed.eventAuditLogs,
+          parsed.eventAuditLogs ?? {},
+        );
+        parsed.checklistAuditLogs = mergeAuditLogs(
+          seed.checklistAuditLogs,
+          parsed.checklistAuditLogs ?? {},
+        );
         if (!parsed.submittedChecklists) {
           parsed.submittedChecklists = seed.submittedChecklists;
         } else {
