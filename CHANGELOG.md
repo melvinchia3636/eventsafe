@@ -36,6 +36,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Builder drag targets now accept only their matching payload, so sections can no longer be dropped into item rows.
 - Builder items are draggable only from their grip handle; clicking the rest of the row opens the item editor.
 - Section reordering now shows the same horizontal insertion line used by item drops.
+- Removed the focus outline and ring from the builder danger-ghost delete control.
 - Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
 - Dashboard number cards no longer use square brackets.
