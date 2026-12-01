@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { EventApplicationForm } from "../../components/organizer/EventApplicationForm";
 import { usePagination } from "../../lib/usePagination";
+import { useSortableRows } from "../../lib/useSortableRows";
 import {
   Alert,
   Button,
@@ -13,6 +14,7 @@ import {
   Modal,
   Pagination,
   SelectField,
+  SortableTh,
   Tabs,
   TextInput,
 } from "../../components/ui";
@@ -78,10 +80,22 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
 
   const jurisdictions = [...new Set(orgEvents.map((event) => event.jur))];
   const lanes = tab === "all" ? LANES : LANES.filter((lane) => lane.key === tab);
-  const paged = usePagination(
+  const sorted = useSortableRows(
     rows,
+    {
+      name: (event) => event.name,
+      reference: (event) => event.reference,
+      date: (event) => Date.parse(event.date),
+      jur: (event) => event.jur,
+      submittedBy: (event) => event.submittedBy,
+      status: (event) => event.status,
+    },
+    { key: "", direction: "asc" },
+  );
+  const paged = usePagination(
+    sorted.rows,
     10,
-    `${tab}|${query}|${jur}|${view}`,
+    `${tab}|${query}|${jur}|${view}|${sorted.sort.key}|${sorted.sort.direction}`,
   );
 
   const nextStep = (status: OrgEventStatus, eventId: string) => {
@@ -273,21 +287,15 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-ink bg-wash text-left">
-                  {[
-                    "Event",
-                    "Event ID",
-                    "Description",
-                    "Date",
-                    "Jurisdiction",
-                    "Submitted by",
-                    "Status",
-                    "What to do next",
-                    "Actions",
-                  ].map((heading) => (
-                    <th key={heading} className="px-3 py-2.5 text-[12px] font-semibold">
-                      {heading}
-                    </th>
-                  ))}
+                  <SortableTh label="Event" sortKey="name" sort={sorted.sort} onSort={sorted.toggle} />
+                  <SortableTh label="Event ID" sortKey="reference" sort={sorted.sort} onSort={sorted.toggle} />
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Description</th>
+                  <SortableTh label="Date" sortKey="date" sort={sorted.sort} onSort={sorted.toggle} />
+                  <SortableTh label="Jurisdiction" sortKey="jur" sort={sorted.sort} onSort={sorted.toggle} />
+                  <SortableTh label="Submitted by" sortKey="submittedBy" sort={sorted.sort} onSort={sorted.toggle} />
+                  <SortableTh label="Status" sortKey="status" sort={sorted.sort} onSort={sorted.toggle} />
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">What to do next</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody>

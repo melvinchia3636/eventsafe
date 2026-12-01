@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../../lib/store";
 import { usePagination } from "../../lib/usePagination";
-import { Alert, Button, Count, Icon, Pagination, SelectField, StatusPill, Tabs, TextInput } from "../../components/ui";
+import { useSortableRows } from "../../lib/useSortableRows";
+import { Alert, Button, Count, Icon, Pagination, SelectField, SortableTh, StatusPill, Tabs, TextInput } from "../../components/ui";
 
 const TAB_STATUS: Record<string, string | null> = {
   All: null,
@@ -44,7 +45,26 @@ export function ChecklistsPage() {
     return true;
   });
 
-  const paged = usePagination(rows, 10, `${tab}|${query}|${type}|${jur}`);
+  const sorted = useSortableRows(
+    rows,
+    {
+      name: (list) => list.name,
+      type: (list) => list.type,
+      jur: (list) => list.jur,
+      ver: (list) => list.ver,
+      status: (list) => list.status,
+      decision: (list) =>
+        versions.find(
+          (version) => version.name === list.name && version.ver === list.ver,
+        )?.decision ?? "",
+    },
+    { key: "", direction: "asc" },
+  );
+  const paged = usePagination(
+    sorted.rows,
+    10,
+    `${tab}|${query}|${type}|${jur}|${sorted.sort.key}|${sorted.sort.direction}`,
+  );
 
   const tabs = Object.keys(TAB_STATUS).map((key) => ({
     key,
@@ -130,9 +150,13 @@ export function ChecklistsPage() {
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-ink bg-wash text-left">
-              {["Checklist", "Event type", "Jurisdiction", "Version", "Status", "Compliance decision", "Actions"].map((heading) => (
-                <th key={heading} className="px-3 py-2.5 text-[12px] font-semibold">{heading}</th>
-              ))}
+              <SortableTh label="Checklist" sortKey="name" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Event type" sortKey="type" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Jurisdiction" sortKey="jur" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Version" sortKey="ver" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Status" sortKey="status" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Compliance decision" sortKey="decision" sort={sorted.sort} onSort={sorted.toggle} />
+              <th className="px-3 py-2.5 text-[12px] font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>

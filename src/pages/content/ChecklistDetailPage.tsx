@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStore } from "../../lib/store";
 import { usePagination } from "../../lib/usePagination";
+import { useSortableRows } from "../../lib/useSortableRows";
 import { AuditLog } from "../../components/AuditLog";
 import { ItemEditorModal } from "../../components/ItemEditorModal";
 import { FieldTypeChip } from "../../components/checklist/FieldTypeChip";
@@ -17,6 +18,7 @@ import {
   Modal,
   Pagination,
   SelectField,
+  SortableTh,
   StatusPill,
   Tabs,
   TextInput,
@@ -706,7 +708,20 @@ function HistoryView({ checklistName }: { checklistName: string }) {
     return true;
   });
 
-  const paged = usePagination(rows, 10, `${tab}|${query}`);
+  const sorted = useSortableRows(
+    rows,
+    {
+      ver: (version) => version.ver,
+      status: (version) => version.status,
+      decision: (version) => version.decision,
+    },
+    { key: "", direction: "asc" },
+  );
+  const paged = usePagination(
+    sorted.rows,
+    10,
+    `${tab}|${query}|${sorted.sort.key}|${sorted.sort.direction}`,
+  );
 
   return (
     <div>
@@ -741,9 +756,10 @@ function HistoryView({ checklistName }: { checklistName: string }) {
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-ink bg-wash text-left">
-              {["Version", "Status", "Compliance decision", "Actions"].map((heading) => (
-                <th key={heading} className="px-3 py-2.5 text-[12px] font-semibold">{heading}</th>
-              ))}
+              <SortableTh label="Version" sortKey="ver" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Status" sortKey="status" sort={sorted.sort} onSort={sorted.toggle} />
+              <SortableTh label="Compliance decision" sortKey="decision" sort={sorted.sort} onSort={sorted.toggle} />
+              <th className="px-3 py-2.5 text-[12px] font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody>

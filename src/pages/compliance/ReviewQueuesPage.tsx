@@ -8,6 +8,7 @@ import {
   Icon,
   Pagination,
   SelectField,
+  SortableTh,
   StatCard,
   Tabs,
   TextInput,
@@ -22,14 +23,7 @@ import {
 import type { ComplianceReview } from "../../lib/data";
 import { useStore } from "../../lib/store";
 import { usePagination } from "../../lib/usePagination";
-
-type SortKey = "nearest" | "oldest" | "weight";
-
-const SORT_OPTIONS: { key: SortKey; label: string }[] = [
-  { key: "nearest", label: "Event date ↑" },
-  { key: "oldest", label: "Longest waiting ↑" },
-  { key: "weight", label: "Highest weight ↓" },
-];
+import { useSortableRows } from "../../lib/useSortableRows";
 
 export function ReviewQueuesPage() {
   const {
@@ -41,7 +35,6 @@ export function ReviewQueuesPage() {
     resolveAuditAlert,
   } = useStore();
   const navigate = useNavigate();
-  const [sort, setSort] = useState<SortKey>("nearest");
   const [tab, setTab] = useState<"versions" | "assignments" | "items">(
     "versions",
   );
@@ -82,26 +75,6 @@ export function ReviewQueuesPage() {
   const openAlerts = auditAlerts.filter((alert) => !alert.resolvedAt);
   const alert = openAlerts[0];
 
-  const sortedRows = useMemo(() => {
-    const rows = [...confirmedRows];
-    if (sort === "nearest") {
-      rows.sort(
-        (a, b) =>
-          Date.parse(a.event.date) - Date.parse(b.event.date) ||
-          (b.item.weight ?? 0) - (a.item.weight ?? 0),
-      );
-    } else if (sort === "oldest") {
-      rows.sort(
-        (a, b) =>
-          stampTime(a.item.confirmedBy?.split(" · ")[1]) -
-          stampTime(b.item.confirmedBy?.split(" · ")[1]),
-      );
-    } else {
-      rows.sort((a, b) => (b.item.weight ?? 0) - (a.item.weight ?? 0));
-    }
-    return rows;
-  }, [confirmedRows, sort]);
-
   const filteredReviews = useMemo(() => {
     const query = versionQuery.trim().toLowerCase();
     return pendingReviews.filter(
@@ -129,7 +102,7 @@ export function ReviewQueuesPage() {
 
   const filteredRows = useMemo(() => {
     const query = itemQuery.trim().toLowerCase();
-    return sortedRows.filter(
+    return confirmedRows.filter(
       (row) =>
         (itemJur === "all" || row.event.jur === itemJur) &&
         (itemEvent === "all" || row.event.id === itemEvent) &&
@@ -138,22 +111,60 @@ export function ReviewQueuesPage() {
             .toLowerCase()
             .includes(query)),
     );
-  }, [sortedRows, itemQuery, itemJur, itemEvent]);
+  }, [confirmedRows, itemQuery, itemJur, itemEvent]);
+
+  const versionsSorted = useSortableRows(
+    filteredReviews,
+    {
+      name: (review) => review.name,
+      version: (review) => review.version,
+      jur: (review) => review.jur,
+      scope: (review) => review.scope,
+      submittedBy: (review) => review.submittedBy,
+      waiting: (review) => review.waitingHours,
+    },
+    { key: "waiting", direction: "desc" },
+  );
+  const assignmentsSorted = useSortableRows(
+    filteredAssignments,
+    {
+      eventName: (assignment) => assignment.eventName,
+      checklistName: (assignment) => assignment.checklistName,
+      customItems: (assignment) => assignment.customItems.length,
+      jur: (assignment) => assignment.jur,
+      submittedBy: (assignment) => assignment.submittedBy,
+      waiting: (assignment) => assignment.waitingHours,
+    },
+    { key: "waiting", direction: "desc" },
+  );
+  const itemsSorted = useSortableRows(
+    filteredRows,
+    {
+      item: (row) => row.item.text,
+      event: (row) => row.event.name,
+      organizer: (row) => confirmedActor(row.item.confirmedBy),
+      confirmed: (row) =>
+        stampTime(row.item.confirmedBy?.split(" · ")[1]),
+      eventDate: (row) => Date.parse(row.event.date),
+      weight: (row) => row.item.weight ?? 0,
+    },
+    { key: "eventDate", direction: "asc" },
+  );
 
   const versionsPaged = usePagination(
-    filteredReviews,
+    versionsSorted.rows,
     10,
-    `${versionQuery}|${versionJur}|${versionType}`,
+    `${versionQuery}|${versionJur}|${versionType}|${versionsSorted.sort.key}|${versionsSorted.sort.direction}`,
   );
   const assignmentsPaged = usePagination(
-    filteredAssignments,
+    assignmentsSorted.rows,
     10,
-    `${assignmentQuery}|${assignmentJur}`,
+    `${assignmentQuery}|${assignmentJur}|${assignmentsSorted.sort.key}|${assignmentsSorted.sort.direction}`,
   );
   const itemsPaged = usePagination(
-    filteredRows,
+    itemsSorted.rows,
     10,
-    `${sort}|${itemQuery}|${itemJur}|${itemEvent}`,
+    `${itemQuery}|${itemJur}|${itemEvent}|${itemsSorted.sort.key}|${itemsSorted.sort.direction}`,
   );
 
   return (
@@ -320,22 +331,43 @@ export function ReviewQueuesPage() {
             <table className="w-full min-w-[980px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-ink bg-wash text-left">
-                  {[
-                    "Checklist",
-                    "Version",
-                    "Jurisdiction",
-                    "For event",
-                    "Submitted by",
-                    "Waiting",
-                    "",
-                  ].map((heading, index) => (
-                    <th
-                      key={heading || index}
-                      className="px-3 py-2.5 text-[12px] font-semibold"
-                    >
-                      {heading}
-                    </th>
-                  ))}
+                  <SortableTh
+                    label="Checklist"
+                    sortKey="name"
+                    sort={versionsSorted.sort}
+                    onSort={versionsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Version"
+                    sortKey="version"
+                    sort={versionsSorted.sort}
+                    onSort={versionsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Jurisdiction"
+                    sortKey="jur"
+                    sort={versionsSorted.sort}
+                    onSort={versionsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="For event"
+                    sortKey="scope"
+                    sort={versionsSorted.sort}
+                    onSort={versionsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Submitted by"
+                    sortKey="submittedBy"
+                    sort={versionsSorted.sort}
+                    onSort={versionsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Waiting"
+                    sortKey="waiting"
+                    sort={versionsSorted.sort}
+                    onSort={versionsSorted.toggle}
+                  />
+                  <th className="px-3 py-2.5" />
                 </tr>
               </thead>
               <tbody>
@@ -411,22 +443,43 @@ export function ReviewQueuesPage() {
             <table className="w-full min-w-[980px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-ink bg-wash text-left">
-                  {[
-                    "Event",
-                    "Checklist",
-                    "Custom risk items",
-                    "Jurisdiction",
-                    "Submitted by",
-                    "Waiting",
-                    "",
-                  ].map((heading, index) => (
-                    <th
-                      key={heading || index}
-                      className="px-3 py-2.5 text-[12px] font-semibold"
-                    >
-                      {heading}
-                    </th>
-                  ))}
+                  <SortableTh
+                    label="Event"
+                    sortKey="eventName"
+                    sort={assignmentsSorted.sort}
+                    onSort={assignmentsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Checklist"
+                    sortKey="checklistName"
+                    sort={assignmentsSorted.sort}
+                    onSort={assignmentsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Custom risk items"
+                    sortKey="customItems"
+                    sort={assignmentsSorted.sort}
+                    onSort={assignmentsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Jurisdiction"
+                    sortKey="jur"
+                    sort={assignmentsSorted.sort}
+                    onSort={assignmentsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Submitted by"
+                    sortKey="submittedBy"
+                    sort={assignmentsSorted.sort}
+                    onSort={assignmentsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Waiting"
+                    sortKey="waiting"
+                    sort={assignmentsSorted.sort}
+                    onSort={assignmentsSorted.toggle}
+                  />
+                  <th className="px-3 py-2.5" />
                 </tr>
               </thead>
               <tbody>
@@ -522,7 +575,7 @@ export function ReviewQueuesPage() {
               className="h-10"
             >
               <option value="all">All jurisdictions</option>
-              {[...new Set(sortedRows.map((row) => row.event.jur))].map(
+              {[...new Set(confirmedRows.map((row) => row.event.jur))].map(
                 (value) => (
                   <option key={value} value={value}>
                     {value}
@@ -540,7 +593,7 @@ export function ReviewQueuesPage() {
               <option value="all">All events</option>
               {[
                 ...new Map(
-                  sortedRows.map((row) => [row.event.id, row.event]),
+                  confirmedRows.map((row) => [row.event.id, row.event]),
                 ).values(),
               ].map((event) => (
                 <option key={event.id} value={event.id}>
@@ -550,50 +603,44 @@ export function ReviewQueuesPage() {
             </SelectField>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 text-[12px]">
-            <span className="text-muted">Sort</span>
-            <div className="inline-flex border border-ink">
-              {SORT_OPTIONS.map((option) => {
-                const active = sort === option.key;
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSort(option.key)}
-                    className={`h-8 px-2.5 text-[11px] font-medium transition-colors ${
-                      active
-                        ? "bg-ink text-white"
-                        : "bg-white text-ink hover:bg-wash"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <div className="mt-3 overflow-x-auto border border-ink">
             <table className="w-full min-w-[1080px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-ink bg-wash text-left">
-                  {[
-                    "Item",
-                    "Event",
-                    "Organizer",
-                    "Organizer confirmed",
-                    "Event date",
-                    "Status",
-                    "",
-                  ].map((heading, index) => (
-                    <th
-                      key={heading || index}
-                      className="px-3 py-2.5 text-[12px] font-semibold"
-                    >
-                      {heading}
-                    </th>
-                  ))}
+                  <SortableTh
+                    label="Item"
+                    sortKey="item"
+                    sort={itemsSorted.sort}
+                    onSort={itemsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Event"
+                    sortKey="event"
+                    sort={itemsSorted.sort}
+                    onSort={itemsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Organizer"
+                    sortKey="organizer"
+                    sort={itemsSorted.sort}
+                    onSort={itemsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Organizer confirmed"
+                    sortKey="confirmed"
+                    sort={itemsSorted.sort}
+                    onSort={itemsSorted.toggle}
+                  />
+                  <SortableTh
+                    label="Event date"
+                    sortKey="eventDate"
+                    sort={itemsSorted.sort}
+                    onSort={itemsSorted.toggle}
+                  />
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">
+                    Status
+                  </th>
+                  <th className="px-3 py-2.5" />
                 </tr>
               </thead>
               <tbody>
