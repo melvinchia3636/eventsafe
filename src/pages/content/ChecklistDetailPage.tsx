@@ -312,16 +312,17 @@ function BuilderView() {
                     {section.items.length}{" "}
                     {section.items.length === 1 ? "item" : "items"}
                   </span>
-                  <button
+                  <Button
                     type="button"
+                    variant="danger-ghost"
                     draggable={false}
                     disabled={locked}
                     onClick={() => setDeletingSection(section.id)}
                     aria-label={`Delete section ${section.name}`}
-                    className="grid h-7 w-7 place-items-center text-muted hover:bg-white hover:text-danger disabled:opacity-40"
+                    className="h-7 w-7 px-0"
                   >
                     <Icon icon="lucide:trash-2" className="h-4 w-4" />
-                  </button>
+                  </Button>
                 </div>
                 <div className="flex flex-col">
                   {section.items.map((item, index) => {
