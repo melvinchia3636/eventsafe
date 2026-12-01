@@ -40,7 +40,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Checklist item rows no longer show a focus outline, ring or selected border.
 - Editing the checklist name no longer drops the builder into the read-only empty state; the builder route now uses a stable name.
 - Removed the version/status chip beside the checklist title.
-- Review checklist sections now match the builder styling, with separate bordered sections and the field-type badge aligned to the item title.
+- Review checklist sections now match the builder styling, with separate bordered sections and the field-type badge above the item title.
 - Audit integrity starts at zero alerts in normal operation; the Audit Trail page shows a single all-chains-intact banner instead of repeated count cards.
 - Audit Trail now follows the same list-to-detail flow as the other roles: a master list of event and checklist trails, then a dedicated trail page.
 - Dashboard number cards no longer use square brackets.
