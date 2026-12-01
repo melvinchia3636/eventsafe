@@ -161,6 +161,26 @@ export interface OrgChecklist {
   customRiskItems: OrgChecklistItem[];
 }
 
+export type AuditKind =
+  | "submit"
+  | "assign"
+  | "confirm"
+  | "verify"
+  | "reject"
+  | "approve"
+  | "publish"
+  | "update"
+  | "certificate";
+
+export interface AuditEntry {
+  id: string;
+  at: string;
+  actor: string;
+  action: string;
+  detail?: string;
+  kind: AuditKind;
+}
+
 export interface SeedState {
   role: Role | null;
   apps: AppRow[];
@@ -170,6 +190,8 @@ export interface SeedState {
   orgEvents: OrgEvent[];
   orgChecklists: OrgChecklist[];
   submittedChecklists: Record<string, OrgChecklist>;
+  eventAuditLogs: Record<string, AuditEntry[]>;
+  checklistAuditLogs: Record<string, AuditEntry[]>;
   notifications: Record<Role, string[]>;
 }
 
@@ -1109,6 +1131,163 @@ const ORG_CHECKLISTS: OrgChecklist[] = [
 
 
 
+
+function allChecklistItems(checklist: OrgChecklist) {
+  return [
+    ...checklist.sections.flatMap((section) => section.items),
+    ...checklist.customRiskItems,
+  ];
+}
+
+function buildEventAuditLogs(): Record<string, AuditEntry[]> {
+  const logs: Record<string, AuditEntry[]> = {};
+  ORG_EVENTS.forEach((event) => {
+    const checklist = ORG_CHECKLISTS.find((row) => row.eventId === event.id);
+    const entries: AuditEntry[] = [
+      {
+        id: `${event.id}-submitted`,
+        at: "Tue 3 Nov 2026, 09:00 MYT",
+        actor: event.submittedBy,
+        action: "Application submitted",
+        detail: `${event.reference} · ${event.description ?? event.name}`,
+        kind: "submit",
+      },
+    ];
+
+    if (event.status !== "submitted") {
+      entries.push({
+        id: `${event.id}-assigned`,
+        at: "Wed 4 Nov 2026, 10:05 MYT",
+        actor: "Priya Lim",
+        action: "Checklist assigned",
+        detail: checklist
+          ? `${checklist.checklistName} · ${checklist.version}`
+          : "Standard checklist assigned",
+        kind: "assign",
+      });
+    }
+
+    if (event.status === "confirm-items") {
+      entries.push({
+        id: `${event.id}-confirming`,
+        at: "Wed 4 Nov 2026, 11:00 MYT",
+        actor: event.submittedBy,
+        action: "Checklist confirmation started",
+        detail: "Organizer started confirming checklist items.",
+        kind: "confirm",
+      });
+    }
+
+    if (checklist) {
+      const items = allChecklistItems(checklist);
+      const rejected = items.find((item) => item.state === "rejected");
+      const verified = items.filter((item) => item.state === "verified").length;
+      if (rejected) {
+        entries.push({
+          id: `${event.id}-rejected`,
+          at: "6 Nov 2026, 09:20 MYT",
+          actor: "A. Rahman",
+          action: "Checklist item rejected",
+          detail: `${rejected.reason ?? rejected.text} — revised item required.`,
+          kind: "reject",
+        });
+      }
+      if (event.status === "awaiting-compliance" || event.status === "cleared") {
+        entries.push({
+          id: `${event.id}-compliance-submitted`,
+          at: "5 Nov 2026, 14:10 MYT",
+          actor: "Priya Lim",
+          action: "Checklist submitted for compliance review",
+          detail: `${items.length} checklist items sent for verification.`,
+          kind: "submit",
+        });
+        entries.push({
+          id: `${event.id}-verifying`,
+          at: "6 Nov 2026, 11:30 MYT",
+          actor: "A. Rahman",
+          action: "Compliance verification",
+          detail: `${verified} of ${items.length} items verified so far.`,
+          kind: "verify",
+        });
+      }
+    }
+
+    if (event.status === "cleared") {
+      entries.push({
+        id: `${event.id}-approved`,
+        at: event.approvedAt ?? `${event.date}, 16:20 MYT`,
+        actor: event.approvedBy ?? "A. Rahman",
+        action: "Checklist approved",
+        detail: "All checklist items verified by compliance.",
+        kind: "approve",
+      });
+      entries.push({
+        id: `${event.id}-certificate`,
+        at: event.approvedAt ?? `${event.date}, 16:20 MYT`,
+        actor: "EventSafe",
+        action: "Release certificate issued",
+        detail: event.certificateId,
+        kind: "certificate",
+      });
+    }
+
+    logs[event.id] = entries;
+  });
+  return logs;
+}
+
+function buildChecklistAuditLogs(): Record<string, AuditEntry[]> {
+  const logs: Record<string, AuditEntry[]> = {};
+  for (const version of VERSIONS) {
+    const entries = logs[version.name] ?? (logs[version.name] = []);
+    const base = { id: `${version.id}-audit`, detail: version.decision };
+    if (version.status === "Draft") {
+      entries.push({
+        ...base,
+        at: "6 Nov 2026, 10:30 MYT",
+        actor: "Priya Lim",
+        action: `Draft ${version.ver} created`,
+        detail: "Working draft — not yet submitted for approval.",
+        kind: "update",
+      });
+    } else if (version.status === "Effective") {
+      entries.push({
+        ...base,
+        at: "3 Nov 2026, 14:30 MYT",
+        actor: "A. Rahman",
+        action: `Version ${version.ver} approved`,
+        kind: "approve",
+      });
+    } else if (version.status === "Pending approval") {
+      entries.push({
+        ...base,
+        at: "5 Nov 2026, 13:40 MYT",
+        actor: "Priya Lim",
+        action: `Version ${version.ver} submitted for approval`,
+        kind: "submit",
+      });
+    } else if (version.status === "Rejected") {
+      entries.push({
+        ...base,
+        at: "6 Nov 2026, 09:20 MYT",
+        actor: "A. Rahman",
+        action: `Version ${version.ver} rejected`,
+        kind: "reject",
+      });
+    } else {
+      entries.push({
+        ...base,
+        at: "12 Oct 2026, 09:00 MYT",
+        actor: "EventSafe",
+        action: `Version ${version.ver} superseded`,
+        detail: "Replaced by a newer effective version.",
+        kind: "update",
+      });
+    }
+  }
+  return logs;
+}
+
 export const createSeed = (): SeedState => ({
   role: null,
   apps: structuredClone(APPS),
@@ -1118,6 +1297,8 @@ export const createSeed = (): SeedState => ({
   orgEvents: structuredClone(ORG_EVENTS),
   orgChecklists: structuredClone(ORG_CHECKLISTS),
   submittedChecklists: structuredClone(SUBMITTED_CHECKLISTS),
+  eventAuditLogs: buildEventAuditLogs(),
+  checklistAuditLogs: buildChecklistAuditLogs(),
   notifications: {
     cs: [
       "EVT-2026-0031 Bayfront Music Festival is over the 24h target",

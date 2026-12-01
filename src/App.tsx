@@ -44,6 +44,10 @@ export default function App() {
                 path="checklists/:name/history"
                 element={<ChecklistDetailPage tab="history" />}
               />
+              <Route
+                path="checklists/:name/audit"
+                element={<ChecklistDetailPage tab="audit" />}
+              />
             </>
           )}
 
@@ -58,6 +62,10 @@ export default function App() {
               <Route
                 path="events/:eventId/approval"
                 element={<EventDetailPage tab="approval" />}
+              />
+              <Route
+                path="events/:eventId/audit"
+                element={<EventDetailPage tab="audit" />}
               />
               <Route path="submit" element={<MyEventsPage submitOpen />} />
             </>

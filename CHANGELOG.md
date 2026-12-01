@@ -3,6 +3,12 @@
 All notable changes to this prototype are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Audit log tabs for organizer events and checklist details, grouped by event and checklist, with live entries for submissions and confirmations.
+
 ## [0.6.0] - 2026-12-01
 
 Sprint 4 — Event Organizer workflow.
