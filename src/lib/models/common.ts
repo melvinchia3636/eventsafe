@@ -19,6 +19,7 @@ export class ChecklistItem {
   req?: boolean;
   code?: string;
   reason?: string;
+  options?: string[];
 
   constructor(init: any) {
     Object.assign(this, init);
@@ -26,21 +27,19 @@ export class ChecklistItem {
 }
 
 export class DocRow {
-  name!: string;
-  meta!: string;
+  fileName!: string;
+  documentType!: string;
+  required!: boolean;
+  sizeBytes!: number;
 
   constructor(init: any) {
     Object.assign(this, init);
+    this.fileName = init.fileName ?? init.name;
+    this.required = init.required ?? false;
+    this.sizeBytes = init.sizeBytes ?? 0;
+    this.documentType =
+      init.documentType ??
+      (init.meta ? String(init.meta).split(" • ")[0] : "Supporting document");
   }
 }
 
-export class Suggestion {
-  id!: string;
-  name!: string;
-  meta!: string;
-  why!: string;
-
-  constructor(init: any) {
-    Object.assign(this, init);
-  }
-}

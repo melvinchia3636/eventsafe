@@ -1,31 +1,10 @@
-import dayjs from "dayjs";
 import { ChecklistItem, ChecklistSection } from "./common";
 import { AuditEntry } from "./audit";
+import { DemoClock } from "./time";
 import { SubmitBuilderOutcome, WorkflowOutcome } from "./outcome";
 import { ChecklistReview, ReviewChecklistSection } from "./review";
 import { OrgEvent } from "./event";
 import { SeedState } from "./state";
-
-export class RiskItem {
-  id!: string;
-  text!: string;
-  weight!: number;
-  reason!: string;
-
-  constructor(init: any) {
-    Object.assign(this, init);
-  }
-
-  createEventItem(): OrgChecklistItem {
-    return new OrgChecklistItem({
-      id: this.id,
-      text: this.text,
-      weight: this.weight,
-      type: "YES/NO",
-      state: "NOT_CONFIRMED",
-    });
-  }
-}
 
 export class Condition {
   field!: string;
@@ -70,11 +49,15 @@ export class BuilderSection extends ChecklistSection {
     this.items = init.items.map((item: any) => new DraftItem(item));
   }
 
-  static updateItem(
-    state: SeedState,
-    id: string,
-    patch: Partial<DraftItem>,
-  ): SeedState {
+  static updateItem({
+    state,
+    itemId: id,
+    patch,
+  }: {
+    state: SeedState;
+    itemId: string;
+    patch: Partial<DraftItem>;
+  }): SeedState {
     return {
       ...state,
       builder: new Builder({
@@ -89,12 +72,17 @@ export class BuilderSection extends ChecklistSection {
     };
   }
 
-  static addField(
-    state: SeedState,
-    type: string,
-    sectionId?: string,
-    index?: number,
-  ): SeedState {
+  static addField({
+    state,
+    fieldType: type,
+    sectionId,
+    index,
+  }: {
+    state: SeedState;
+    fieldType: string;
+    sectionId?: string;
+    index?: number;
+  }): SeedState {
     if (state.builder.status !== "DRAFT") return state;
     const id = `i${Date.now()}`;
     const next = DraftItem.create(id, type);
@@ -117,12 +105,17 @@ export class BuilderSection extends ChecklistSection {
     };
   }
 
-  static moveItem(
-    state: SeedState,
-    id: string,
-    toSectionId: string,
-    index: number,
-  ): SeedState {
+  static moveItem({
+    state,
+    itemId: id,
+    toSectionId,
+    index,
+  }: {
+    state: SeedState;
+    itemId: string;
+    toSectionId: string;
+    index: number;
+  }): SeedState {
     if (state.builder.status !== "DRAFT") return state;
     let moving: DraftItem | null = null;
     let fromSectionId: string | null = null;
@@ -154,7 +147,15 @@ export class BuilderSection extends ChecklistSection {
     };
   }
 
-  static renameSection(state: SeedState, id: string, name: string): SeedState {
+  static renameSection({
+    state,
+    sectionId: id,
+    name,
+  }: {
+    state: SeedState;
+    sectionId: string;
+    name: string;
+  }): SeedState {
     return {
       ...state,
       builder: new Builder({
@@ -166,7 +167,13 @@ export class BuilderSection extends ChecklistSection {
     };
   }
 
-  static removeItem(state: SeedState, id: string): SeedState {
+  static removeItem({
+    state,
+    itemId: id,
+  }: {
+    state: SeedState;
+    itemId: string;
+  }): SeedState {
     return {
       ...state,
       builder: new Builder({
@@ -178,7 +185,6 @@ export class BuilderSection extends ChecklistSection {
       }),
     };
   }
-
 }
 
 export class Builder {
@@ -191,7 +197,9 @@ export class Builder {
 
   constructor(init: any) {
     Object.assign(this, init);
-    this.sections = init.sections.map((section: any) => new BuilderSection(section));
+    this.sections = init.sections.map(
+      (section: any) => new BuilderSection(section),
+    );
   }
 
   items(): DraftItem[] {
@@ -201,13 +209,13 @@ export class Builder {
   missingWeights(): DraftItem[] {
     return this.items().filter(
       (item) =>
-        item.req &&
-        (item.weight === null || Number.isNaN(Number(item.weight))),
+        item.req && (item.weight === null || Number.isNaN(Number(item.weight))),
     );
   }
 
   reviewSections(): ReviewChecklistSection[] {
-    return this.sections.map((section: any) =>
+    return this.sections.map(
+      (section: any) =>
         new ReviewChecklistSection({
           id: section.id,
           name: section.name,
@@ -223,11 +231,23 @@ export class Builder {
     );
   }
 
-  static update(state: SeedState, patch: Partial<Builder>): SeedState {
+  static update({
+    state,
+    patch,
+  }: {
+    state: SeedState;
+    patch: Partial<Builder>;
+  }): SeedState {
     return { ...state, builder: new Builder({ ...state.builder, ...patch }) };
   }
 
-  static addSection(state: SeedState, name: string): SeedState {
+  static addSection({
+    state,
+    name,
+  }: {
+    state: SeedState;
+    name: string;
+  }): SeedState {
     if (state.builder.status !== "DRAFT") return state;
     const id = `s${Date.now()}`;
     return {
@@ -242,7 +262,15 @@ export class Builder {
     };
   }
 
-  static moveSection(state: SeedState, id: string, toIndex: number): SeedState {
+  static moveSection({
+    state,
+    sectionId: id,
+    toIndex,
+  }: {
+    state: SeedState;
+    sectionId: string;
+    toIndex: number;
+  }): SeedState {
     if (state.builder.status !== "DRAFT") return state;
     const from = state.builder.sections.findIndex(
       (section) => section.id === id,
@@ -259,7 +287,13 @@ export class Builder {
     return { ...state, builder: new Builder({ ...state.builder, sections }) };
   }
 
-  static removeSection(state: SeedState, id: string): SeedState {
+  static removeSection({
+    state,
+    sectionId: id,
+  }: {
+    state: SeedState;
+    sectionId: string;
+  }): SeedState {
     if (state.builder.status !== "DRAFT") return state;
     return {
       ...state,
@@ -278,11 +312,14 @@ export class Builder {
     });
   }
 
-  static submit(
-    state: SeedState,
-    submittedBy: string,
-    stamp: string,
-  ): SubmitBuilderOutcome {
+  static submitForApproval({
+    state,
+    submittedBy,
+  }: {
+    state: SeedState;
+    submittedBy: string;
+  }): SubmitBuilderOutcome {
+    const stamp = DemoClock.nowStamp();
     const missing = new Builder(state.builder).missingWeights();
     if (missing.length) {
       return new SubmitBuilderOutcome({
@@ -323,8 +360,7 @@ export class Builder {
         );
         const version = new ChecklistVersion({
           id:
-            checklist?.version(state.builder.version)?.id ??
-            `v-${Date.now()}`,
+            checklist?.version(state.builder.version)?.id ?? `v-${Date.now()}`,
           ver: state.builder.version,
           status: "PENDING_APPROVAL",
           decision: `Submitted ${stamp}`,
@@ -352,7 +388,7 @@ export class Builder {
                   status: "PENDING",
                   decision: undefined,
                   submittedAt: stamp,
-                              sections,
+                  sections,
                 })
               : review,
           )
@@ -385,20 +421,26 @@ export class Builder {
 export class ChecklistVersion {
   id!: string;
   ver!: string;
-  status!: "DRAFT" | "EFFECTIVE" | "PENDING_APPROVAL" | "REJECTED" | "SUPERSEDED";
+  status!:
+    | "DRAFT"
+    | "EFFECTIVE"
+    | "PENDING_APPROVAL"
+    | "REJECTED"
+    | "SUPERSEDED";
   decision!: string;
   sections!: ReviewChecklistSection[];
 
   constructor(init: any) {
     Object.assign(this, init);
     this.sections = (init.sections ?? []).map((section: any) =>
-      section instanceof ReviewChecklistSection ? section : new ReviewChecklistSection(section),
+      section instanceof ReviewChecklistSection
+        ? section
+        : new ReviewChecklistSection(section),
     );
   }
 }
 
 export class OrgChecklistItem extends ChecklistItem {
-  options?: string[];
   response?: string;
   state!: string;
   confirmedBy?: string;
@@ -407,6 +449,7 @@ export class OrgChecklistItem extends ChecklistItem {
 
   constructor(init: any) {
     super(init);
+    this.state = init.state ?? "NOT_CONFIRMED";
   }
 
   confirm(actor: string): OrgChecklistItem {
@@ -438,56 +481,6 @@ export class OrgChecklistItem extends ChecklistItem {
       verifiedBy: undefined,
     });
   }
-
-  confirmedActor(): string {
-    if (!this.confirmedBy) return "Organizer";
-    return OrgChecklistItem.shortPerson(this.confirmedBy.split(" • ")[0]);
-  }
-
-  confirmedTime(): number {
-    const stamp = this.confirmedBy?.split(" • ")[1];
-    if (!stamp) return 0;
-    const parsed = dayjs(stamp).year(2026);
-    return parsed.isValid() ? parsed.valueOf() : 0;
-  }
-
-  private static shortPerson(name: string): string {
-    const parts = name.trim().split(/\s+/);
-    if (parts.length < 2 || parts[0].length <= 2) return name;
-    return `${parts[0][0]}. ${parts.slice(1).join(" ")}`;
-  }
-}
-
-export class ChecklistProgressModel {
-  total!: number;
-  confirmed!: number;
-  verified!: number;
-  notConfirmed!: number;
-  rejected!: number;
-  awaitingCompliance!: number;
-  percent!: number;
-
-  constructor(init: {
-    total: number;
-    confirmed: number;
-    verified: number;
-    notConfirmed: number;
-    rejected: number;
-    awaitingCompliance: number;
-    percent: number;
-  }) {
-    Object.assign(this, init);
-  }
-}
-
-export class SectionProgress {
-  confirmed!: number;
-  total!: number;
-  rejected!: number;
-
-  constructor(init: { confirmed: number; total: number; rejected: number }) {
-    Object.assign(this, init);
-  }
 }
 
 export class OrgChecklistSection extends ChecklistSection {
@@ -496,20 +489,6 @@ export class OrgChecklistSection extends ChecklistSection {
   constructor(init: any) {
     super(init);
     this.items = init.items.map((item: any) => new OrgChecklistItem(item));
-  }
-
-  progress(): SectionProgress {
-    const confirmed = this.items.filter(
-      (item) => item.state === "CONFIRMED" || item.state === "VERIFIED",
-    ).length;
-    const rejected = this.items.filter(
-      (item) => item.state === "REJECTED",
-    ).length;
-    return new SectionProgress({
-      confirmed,
-      rejected,
-      total: this.items.length,
-    });
   }
 }
 
@@ -524,8 +503,11 @@ export class OrgChecklist {
 
   constructor(init: any) {
     Object.assign(this, init);
-    this.sections = init.sections.map((section: any) => new OrgChecklistSection(section));
-    this.customRiskItems = init.customRiskItems.map((item: any) => new OrgChecklistItem(item),
+    this.sections = init.sections.map(
+      (section: any) => new OrgChecklistSection(section),
+    );
+    this.customRiskItems = init.customRiskItems.map(
+      (item: any) => new OrgChecklistItem(item),
     );
   }
 
@@ -536,10 +518,7 @@ export class OrgChecklist {
     ];
   }
 
-  updateItem(
-    itemId: string,
-    patch: Partial<OrgChecklistItem>,
-  ): OrgChecklist {
+  updateItem(itemId: string, patch: Partial<OrgChecklistItem>): OrgChecklist {
     return new OrgChecklist({
       ...this,
       sections: this.sections.map((section: any) => ({
@@ -564,33 +543,16 @@ export class OrgChecklist {
     );
   }
 
-  progress(): ChecklistProgressModel {
-    const items = this.items();
-    const confirmed = items.filter(
-      (item) => item.state === "CONFIRMED" || item.state === "VERIFIED",
-    ).length;
-    const verified = items.filter((item) => item.state === "VERIFIED").length;
-    const notConfirmed = items.filter(
-      (item) => item.state === "NOT_CONFIRMED",
-    ).length;
-    const rejected = items.filter((item) => item.state === "REJECTED").length;
-    return new ChecklistProgressModel({
-      total: items.length,
-      confirmed,
-      verified,
-      notConfirmed,
-      rejected,
-      awaitingCompliance: items.length - verified,
-      percent: items.length ? Math.round((confirmed / items.length) * 100) : 0,
-    });
-  }
-
-  static confirmItem(
-    state: SeedState,
-    id: string,
-    response: string,
-    stamp: string,
-  ): WorkflowOutcome {
+  static confirmItem({
+    state,
+    itemId: id,
+    response,
+  }: {
+    state: SeedState;
+    itemId: string;
+    response: string;
+  }): WorkflowOutcome {
+    const stamp = DemoClock.nowStamp();
     const sourceChecklist = state.orgChecklists.find((checklist) =>
       checklist.items().some((item) => item.id === id),
     );
@@ -661,12 +623,16 @@ export class OrgChecklist {
     });
   }
 
-  static verifyItem(
-    state: SeedState,
-    eventId: string,
-    itemId: string,
-    stamp: string,
-  ): WorkflowOutcome {
+  static verifyItem({
+    state,
+    eventId,
+    itemId,
+  }: {
+    state: SeedState;
+    eventId: string;
+    itemId: string;
+  }): WorkflowOutcome {
+    const stamp = DemoClock.nowStamp();
     const event = state.orgEvents.find((row) => row.id === eventId);
     const checklist = state.orgChecklists.find(
       (row) => row.eventId === eventId,
@@ -699,7 +665,7 @@ export class OrgChecklist {
     const cleared = updated.isCleared();
     const awaiting = updated.isAwaitingCompliance();
     const nextEvent = cleared
-      ? new OrgEvent(event).clearForRelease(stamp)
+      ? new OrgEvent(event).clearForRelease()
       : awaiting
         ? new OrgEvent(event).transitionTo("AWAITING_COMPLIANCE")
         : event;
@@ -760,13 +726,18 @@ export class OrgChecklist {
     });
   }
 
-  static rejectItem(
-    state: SeedState,
-    eventId: string,
-    itemId: string,
-    stamp: string,
-    reason: string,
-  ): WorkflowOutcome {
+  static rejectItem({
+    state,
+    eventId,
+    itemId,
+    reason,
+  }: {
+    state: SeedState;
+    eventId: string;
+    itemId: string;
+    reason: string;
+  }): WorkflowOutcome {
+    const stamp = DemoClock.nowStamp();
     const event = state.orgEvents.find((row) => row.id === eventId);
     const checklist = state.orgChecklists.find(
       (row) => row.eventId === eventId,
@@ -893,7 +864,9 @@ export class Checklist {
   }
 
   get decision(): string {
-    return this.versions.find((version) => version.ver === this.ver)?.decision ?? "";
+    return (
+      this.versions.find((version) => version.ver === this.ver)?.decision ?? ""
+    );
   }
 
   get versionCount(): number {
@@ -909,11 +882,8 @@ export class Checklist {
     return new Checklist({
       ...this,
       versions: exists
-        ? this.versions.map((row) =>
-            row.ver === version.ver ? version : row,
-          )
+        ? this.versions.map((row) => (row.ver === version.ver ? version : row))
         : [...this.versions, version],
     });
   }
 }
-

@@ -1,5 +1,6 @@
 
 import { WorkflowOutcome } from "./outcome";
+import { DemoClock } from "./time";
 import type { SeedState } from "./state";
 
 export class AuditEntry {
@@ -28,20 +29,22 @@ export class AuditAlert {
     Object.assign(this, init);
   }
 
-  resolve(stamp: string): AuditAlert {
-    return new AuditAlert({ ...this, resolvedAt: stamp });
+  resolve(): AuditAlert {
+    return new AuditAlert({ ...this, resolvedAt: DemoClock.nowStamp() });
   }
 
-  static resolveAlert(
-    state: SeedState,
-    id: string,
-    stamp: string,
-  ): WorkflowOutcome {
+  static resolveAlert({
+    state,
+    alertId: id,
+  }: {
+    state: SeedState;
+    alertId: string;
+  }): WorkflowOutcome {
     return new WorkflowOutcome({
       state: {
         ...state,
         auditAlerts: state.auditAlerts.map((alert) =>
-          alert.id === id ? new AuditAlert(alert).resolve(stamp) : alert,
+          alert.id === id ? new AuditAlert(alert).resolve() : alert,
         ),
       },
       message: "Audit alert reviewed and closed",

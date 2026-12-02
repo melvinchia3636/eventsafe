@@ -1,6 +1,7 @@
 import type { OrgEventStatus } from "../enums";
 import { APPROVER, DocRow } from "./common";
 import { Company } from "./company";
+import { DemoClock } from "./time";
 
 export class OrgEvent {
   id!: string;
@@ -32,7 +33,8 @@ export class OrgEvent {
     return new OrgEvent({ ...this, status });
   }
 
-  clearForRelease(stamp: string): OrgEvent {
+  clearForRelease(): OrgEvent {
+    const stamp = DemoClock.nowStamp();
     return new OrgEvent({
       ...this,
       status: "CLEARED",

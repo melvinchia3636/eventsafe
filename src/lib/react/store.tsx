@@ -1,6 +1,4 @@
 import { create } from "zustand";
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
 import type { Role } from "../enums";
 import {
   ApplicationInput,
@@ -27,8 +25,6 @@ import type {
 import { USERS } from "../data";
 import { StatePersistenceService } from "../services/persistence";
 
-dayjs.extend(utc);
-
 export type { ToastVariant } from "../models/outcome";
 
 export interface WorkflowState extends SeedState {
@@ -49,7 +45,19 @@ export interface WorkflowState extends SeedState {
   saveDraft: () => void;
   submitBuilder: () => { ok: boolean; missing: number };
   assignChecklist: (id: string) => void;
-  setChoice: (appId: string, choice: string) => void;
+  selectChecklist: (applicationId: string, checklistName: string) => void;
+  addCustomRiskItem: (
+    applicationId: string,
+    input: {
+      text: string;
+      fieldType: string;
+      helpText?: string;
+      required: boolean;
+      weight: number;
+      reason: string;
+      options?: string[];
+    },
+  ) => void;
   confirmOrgItem: (id: string, response: string) => void;
   approveReview: (id: string) => void;
   rejectReview: (id: string, reason: string) => void;
@@ -98,9 +106,6 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => {
     return outcome;
   };
 
-  const stamp = (): string =>
-    `${dayjs().utcOffset(8).format("D MMM YYYY, HH:mm")} MYT`;
-
   return {
     ...initial,
     versions: initial.checklists.flatMap((checklist) => checklist.versions),
@@ -117,25 +122,43 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => {
 
     logout: () => commit(User.logout(get())),
 
-    updateBuilder: (patch) => commit(Builder.update(get(), patch)),
+    updateBuilder: (patch) => commit(Builder.update({ state: get(), patch })),
 
-    updateItem: (id, patch) => commit(BuilderSection.updateItem(get(), id, patch)),
+    updateItem: (id, patch) => commit(BuilderSection.updateItem({ state: get(), itemId: id, patch })),
 
     addField: (type, sectionId, index) =>
-      commit(BuilderSection.addField(get(), type, sectionId, index)),
+      commit(
+        BuilderSection.addField({
+          state: get(),
+          fieldType: type,
+          sectionId,
+          index,
+        }),
+      ),
 
     moveItem: (id, toSectionId, index) =>
-      commit(BuilderSection.moveItem(get(), id, toSectionId, index)),
+      commit(
+        BuilderSection.moveItem({
+          state: get(),
+          itemId: id,
+          toSectionId,
+          index,
+        }),
+      ),
 
-    addSection: (name) => commit(Builder.addSection(get(), name)),
+    addSection: (name) => commit(Builder.addSection({ state: get(), name })),
 
-    renameSection: (id, name) => commit(BuilderSection.renameSection(get(), id, name)),
+    renameSection: (id, name) => commit(
+        BuilderSection.renameSection({ state: get(), sectionId: id, name }),
+      ),
 
-    moveSection: (id, toIndex) => commit(Builder.moveSection(get(), id, toIndex)),
+    moveSection: (id, toIndex) => commit(
+        Builder.moveSection({ state: get(), sectionId: id, toIndex }),
+      ),
 
-    removeSection: (id) => commit(Builder.removeSection(get(), id)),
+    removeSection: (id) => commit(Builder.removeSection({ state: get(), sectionId: id })),
 
-    removeItem: (id) => commit(BuilderSection.removeItem(get(), id)),
+    removeItem: (id) => commit(BuilderSection.removeItem({ state: get(), itemId: id })),
 
     saveDraft: () => {
       apply((state) => Builder.saveDraft(state));
@@ -143,7 +166,10 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => {
 
     submitBuilder: () => {
       const outcome = apply((state) =>
-        Builder.submit(state, USERS.CONTENT_SPECIALIST.name, stamp()),
+        Builder.submitForApproval({
+          state,
+          submittedBy: USERS.CONTENT_SPECIALIST.name,
+        }),
       ) as SubmitBuilderOutcome | null;
       return {
         ok: outcome ? outcome.ok : false,
@@ -153,56 +179,70 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => {
 
     assignChecklist: (id) => {
       apply((state) =>
-        EventApplication.assignChecklist(
+        EventApplication.assignChecklist({
           state,
-          id,
-          USERS.CONTENT_SPECIALIST.name,
-          stamp(),
-        ),
+          applicationId: id,
+          submittedBy: USERS.CONTENT_SPECIALIST.name,
+        }),
       );
     },
 
-    setChoice: (appId, choice) =>
-      commit(EventApplication.setChoice(get(), appId, choice)),
+    addCustomRiskItem: (applicationId, input) =>
+      commit(
+        EventApplication.addCustomRisk({
+          state: get(),
+          applicationId,
+          ...input,
+        }),
+      ),
+
+    selectChecklist: (applicationId, checklistName) =>
+      commit(
+        EventApplication.selectChecklist({
+          state: get(),
+          applicationId,
+          checklistName,
+        }),
+      ),
 
     confirmOrgItem: (id, response) => {
-      apply((state) => OrgChecklist.confirmItem(state, id, response, stamp()));
+      apply((state) => OrgChecklist.confirmItem({ state, itemId: id, response }));
     },
 
     approveReview: (id) => {
-      apply((state) => ChecklistReview.approve(state, id, stamp()));
+      apply((state) => ChecklistReview.approve({ state, reviewId: id }));
     },
 
     rejectReview: (id, reason) => {
-      apply((state) => ChecklistReview.reject(state, id, stamp(), reason));
+      apply((state) => ChecklistReview.reject({ state, reviewId: id, reason }));
     },
 
     approveAssignment: (id) => {
-      apply((state) => ChecklistAssignment.approve(state, id, stamp()));
+      apply((state) => ChecklistAssignment.approve({ state, assignmentId: id }));
     },
 
     rejectAssignment: (id, reason) => {
       apply((state) =>
-        ChecklistAssignment.reject(state, id, stamp(), reason),
+        ChecklistAssignment.reject({ state, assignmentId: id, reason }),
       );
     },
 
     verifyOrgItem: (eventId, itemId) => {
-      apply((state) => OrgChecklist.verifyItem(state, eventId, itemId, stamp()));
+      apply((state) => OrgChecklist.verifyItem({ state, eventId, itemId }));
     },
 
     rejectOrgItem: (eventId, itemId, reason) => {
       apply((state) =>
-        OrgChecklist.rejectItem(state, eventId, itemId, stamp(), reason),
+        OrgChecklist.rejectItem({ state, eventId, itemId, reason }),
       );
     },
 
     resolveAuditAlert: (id) => {
-      apply((state) => AuditAlert.resolveAlert(state, id, stamp()));
+      apply((state) => AuditAlert.resolveAlert({ state, alertId: id }));
     },
 
     submitOrgApplication: (input) => {
-      apply((state) => EventApplication.submit(state, input, stamp()));
+      apply((state) => EventApplication.submitEventApplication({ state, input }));
     },
 
     clearNotifications: () => commit(User.clearNotifications(get())),

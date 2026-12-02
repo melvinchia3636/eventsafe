@@ -12,7 +12,6 @@ export * from "./user";
 export * from "./role";
 export * from "./outcome";
 export * from "./fieldType";
-export * from "./compliance";
 export * from "./application";
 export * from "./event";
 export * from "./checklist";

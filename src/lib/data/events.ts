@@ -15,10 +15,10 @@ export const ORG_EVENTS: OrgEvent[] = [
     company: "Pace Events Sdn Bhd",
     status: "CONFIRM_ITEMS",
     documents: [
-      { name: "event-plan-harbour-night-run.pdf", meta: "Event plan • required • 3.1 MB" },
-      { name: "route-map-10km.pdf", meta: "Site map / route • 1.8 MB" },
-      { name: "crowd-management-plan-v2.pdf", meta: "Supporting document • 2.4 MB" },
-      { name: "public-liability-insurance.pdf", meta: "Supporting document • 0.6 MB" },
+      { fileName: "event-plan-harbour-night-run.pdf", documentType: "Event plan", required: true, sizeBytes: 3250585 },
+      { fileName: "route-map-10km.pdf", documentType: "Site map / route", required: false, sizeBytes: 1887436 },
+      { fileName: "crowd-management-plan-v2.pdf", documentType: "Supporting document", required: false, sizeBytes: 2516582 },
+      { fileName: "public-liability-insurance.pdf", documentType: "Supporting document", required: false, sizeBytes: 629145 },
     ],
   }),
   new OrgEvent({
@@ -32,8 +32,8 @@ export const ORG_EVENTS: OrgEvent[] = [
     company: "Pace Events Sdn Bhd",
     status: "SUBMITTED",
     documents: [
-      { name: "harbour-lights-market-event-plan.pdf", meta: "Event plan • required • 2.2 MB" },
-      { name: "fire-safety-plan.pdf", meta: "Supporting document • 1.1 MB" },
+      { fileName: "harbour-lights-market-event-plan.pdf", documentType: "Event plan", required: true, sizeBytes: 2306867 },
+      { fileName: "fire-safety-plan.pdf", documentType: "Supporting document", required: false, sizeBytes: 1153433 },
     ],
   }),
   new OrgEvent({
@@ -47,7 +47,7 @@ export const ORG_EVENTS: OrgEvent[] = [
     company: "Pace Events Sdn Bhd",
     status: "AWAITING_COMPLIANCE",
     documents: [
-      { name: "waterfront-5k-event-plan.pdf", meta: "Event plan • required • 2.8 MB" },
+      { fileName: "waterfront-5k-event-plan.pdf", documentType: "Event plan", required: true, sizeBytes: 2936012 },
     ],
   }),
   new OrgEvent({
@@ -65,7 +65,7 @@ export const ORG_EVENTS: OrgEvent[] = [
     organizerSignedAt: "4 Nov 2026, 10:30 MYT",
     certificateId: "CERT-2026-0046",
     documents: [
-      { name: "kids-fun-run-event-plan.pdf", meta: "Event plan • required • 1.4 MB" },
+      { fileName: "kids-fun-run-event-plan.pdf", documentType: "Event plan", required: true, sizeBytes: 1468006 },
     ],
   }),
   new OrgEvent({
@@ -79,8 +79,8 @@ export const ORG_EVENTS: OrgEvent[] = [
     company: "Pace Events Sdn Bhd",
     status: "SUBMITTED",
     documents: [
-      { name: "lakeside-lantern-parade-event-plan.pdf", meta: "Event plan • required • 1.9 MB" },
-      { name: "lantern-route-map.pdf", meta: "Site map / route • 0.8 MB" },
+      { fileName: "lakeside-lantern-parade-event-plan.pdf", documentType: "Event plan", required: true, sizeBytes: 1992294 },
+      { fileName: "lantern-route-map.pdf", documentType: "Site map / route", required: false, sizeBytes: 838860 },
     ],
   }),
   new OrgEvent({
@@ -94,8 +94,8 @@ export const ORG_EVENTS: OrgEvent[] = [
     company: "Pace Events Sdn Bhd",
     status: "SUBMITTED",
     documents: [
-      { name: "old-town-food-fair-event-plan.pdf", meta: "Event plan • required • 2.6 MB" },
-      { name: "fire-safety-plan.pdf", meta: "Supporting document • 1.1 MB" },
+      { fileName: "old-town-food-fair-event-plan.pdf", documentType: "Event plan", required: true, sizeBytes: 2726297 },
+      { fileName: "fire-safety-plan.pdf", documentType: "Supporting document", required: false, sizeBytes: 1153433 },
     ],
   }),
   new OrgEvent({
@@ -109,8 +109,8 @@ export const ORG_EVENTS: OrgEvent[] = [
     company: "Pace Events Sdn Bhd",
     status: "CONFIRM_ITEMS",
     documents: [
-      { name: "botanic-garden-10k-event-plan.pdf", meta: "Event plan • required • 2.3 MB" },
-      { name: "botanic-route-map.pdf", meta: "Site map / route • 1.2 MB" },
+      { fileName: "botanic-garden-10k-event-plan.pdf", documentType: "Event plan", required: true, sizeBytes: 2411724 },
+      { fileName: "botanic-route-map.pdf", documentType: "Site map / route", required: false, sizeBytes: 1258291 },
     ],
   }),
   new OrgEvent({
@@ -124,8 +124,8 @@ export const ORG_EVENTS: OrgEvent[] = [
     company: "Pace Events Sdn Bhd",
     status: "AWAITING_COMPLIANCE",
     documents: [
-      { name: "riverbank-night-market-event-plan.pdf", meta: "Event plan • required • 2.0 MB" },
-      { name: "stall-layout.pdf", meta: "Site map / route • 1.5 MB" },
+      { fileName: "riverbank-night-market-event-plan.pdf", documentType: "Event plan", required: true, sizeBytes: 2097152 },
+      { fileName: "stall-layout.pdf", documentType: "Site map / route", required: false, sizeBytes: 1572864 },
     ],
   }),
   new OrgEvent({
@@ -143,8 +143,8 @@ export const ORG_EVENTS: OrgEvent[] = [
     organizerSignedAt: "19 Nov 2026, 09:15 MYT",
     certificateId: "CERT-2026-0051",
     documents: [
-      { name: "city-lights-parade-event-plan.pdf", meta: "Event plan • required • 3.4 MB" },
-      { name: "parade-route-map.pdf", meta: "Site map / route • 1.1 MB" },
+      { fileName: "city-lights-parade-event-plan.pdf", documentType: "Event plan", required: true, sizeBytes: 3565158 },
+      { fileName: "parade-route-map.pdf", documentType: "Site map / route", required: false, sizeBytes: 1153433 },
     ],
   }),
 ];

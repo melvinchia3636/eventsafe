@@ -42,11 +42,14 @@ export class ChecklistAssignment {
     return DemoClock.hoursSince(this.submittedAt);
   }
 
-  static approve(
-    state: SeedState,
-    id: string,
-    stamp: string,
-  ): WorkflowOutcome | null {
+  static approve({
+    state,
+    assignmentId: id,
+  }: {
+    state: SeedState;
+    assignmentId: string;
+  }): WorkflowOutcome | null {
+    const stamp = DemoClock.nowStamp();
     const assignment = state.checklistAssignments.find((row) => row.id === id);
     if (!assignment) return null;
     const event = state.apps.find((row) => row.id === assignment.appId);
@@ -64,9 +67,8 @@ export class ChecklistAssignment {
         ),
         apps: state.apps.map((app) =>
           app.id === assignment.appId
-            ? new EventApplication(app).publish(
-                "AR",
-                `Done • ${assignment.checklistName} ${assignment.checklistVersion}`,
+            ? new EventApplication(app).markPublished(
+                assignment.checklistVersion,
               )
             : app,
         ),
@@ -87,12 +89,16 @@ export class ChecklistAssignment {
     });
   }
 
-  static reject(
-    state: SeedState,
-    id: string,
-    stamp: string,
-    reason: string,
-  ): WorkflowOutcome | null {
+  static reject({
+    state,
+    assignmentId: id,
+    reason,
+  }: {
+    state: SeedState;
+    assignmentId: string;
+    reason: string;
+  }): WorkflowOutcome | null {
+    const stamp = DemoClock.nowStamp();
     const assignment = state.checklistAssignments.find((row) => row.id === id);
     if (!assignment) return null;
     const event = state.apps.find((row) => row.id === assignment.appId);
@@ -147,11 +153,14 @@ export class ChecklistReview {
     return DemoClock.hoursSince(this.submittedAt);
   }
 
-  static approve(
-    state: SeedState,
-    id: string,
-    stamp: string,
-  ): WorkflowOutcome | null {
+  static approve({
+    state,
+    reviewId: id,
+  }: {
+    state: SeedState;
+    reviewId: string;
+  }): WorkflowOutcome | null {
+    const stamp = DemoClock.nowStamp();
     const review = state.checklistReviews.find((row) => row.id === id);
     if (!review) return null;
 
@@ -265,12 +274,16 @@ export class ChecklistReview {
     });
   }
 
-  static reject(
-    state: SeedState,
-    id: string,
-    stamp: string,
-    reason: string,
-  ): WorkflowOutcome | null {
+  static reject({
+    state,
+    reviewId: id,
+    reason,
+  }: {
+    state: SeedState;
+    reviewId: string;
+    reason: string;
+  }): WorkflowOutcome | null {
+    const stamp = DemoClock.nowStamp();
     const review = state.checklistReviews.find((row) => row.id === id);
     if (!review) return null;
 

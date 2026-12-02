@@ -201,12 +201,7 @@ export class StatePersistenceService {
             (row) => row.stage === "AWAITING" && !assignedAppIds.has(row.id),
           )) {
             const detail = app.details ? app : parsed.appDetail ?? app;
-            const suggestions = detail.suggestions ?? [];
-            const choice = detail.choice ?? "";
-            const suggestion = suggestions.find(
-              (row) => row.id === choice || row.name === choice,
-            );
-            const checklistName = suggestion?.name ?? choice;
+            const checklistName = detail.selectedChecklistName ?? "";
             const checklistVersion =
               parsed.checklists.find(
                 (checklist) => checklist.name === checklistName,

@@ -13,7 +13,7 @@ import { APPS } from "./applications";
 import { BUILDER, CHECKLISTS, ORG_CHECKLISTS, SUBMITTED_CHECKLISTS } from "./checklists";
 import { buildChecklistAuditLogs, buildEventAuditLogs, ORG_EVENTS } from "./events";
 import { AUDIT_ALERTS, CHECKLIST_ASSIGNMENTS, CHECKLIST_REVIEWS, REVIEW_SECTIONS } from "./reviews";
-import { SeedStateFactory } from "../models";
+import { OrgEvent, SeedStateFactory } from "../models";
 import { SeedState } from "../models/state";
 
 for (const [key, sections] of Object.entries(REVIEW_SECTIONS)) {
@@ -21,6 +21,52 @@ for (const [key, sections] of Object.entries(REVIEW_SECTIONS)) {
   const checklist = CHECKLISTS.find((row) => row.name === name);
   const version = checklist?.version(ver);
   if (version && !version.sections.length) version.sections = sections;
+}
+
+for (const app of APPS) {
+  if (ORG_EVENTS.some((event) => event.id === app.id)) continue;
+  const fileSlug = app.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  ORG_EVENTS.push(
+    new OrgEvent({
+      id: app.id,
+      name: app.name,
+      type: app.type,
+      date: app.details.find(([label]) => label === "Date and time")?.[1] ?? "To be confirmed",
+      jur: app.jur,
+      submittedBy: "Event Organizer",
+      company: app.company,
+      status:
+        app.stage === "PUBLISHED"
+          ? "CLEARED"
+          : app.stage === "AWAITING"
+            ? "AWAITING_COMPLIANCE"
+            : "SUBMITTED",
+      documents: [
+        {
+          fileName: `${fileSlug}-event-plan.pdf`,
+          documentType: "Event plan",
+          required: true,
+          sizeBytes: 2 * 1024 * 1024,
+        },
+      ],
+    }),
+  );
+}
+
+for (const app of APPS) {
+  if (app.details?.length) continue;
+  const event = ORG_EVENTS.find((row) => row.id === app.id);
+  app.by = app.by ?? "Event Organizer";
+  app.when = app.when ?? app.submittedAt;
+  app.details = [
+    ["Event type", app.type],
+    ["Date and time", event?.date ?? "To be confirmed"],
+    ["Venue / route", "To be confirmed"],
+    ["Jurisdiction", app.jur],
+  ];
 }
 
 export class SeedFactory {

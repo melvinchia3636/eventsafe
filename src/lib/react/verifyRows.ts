@@ -1,5 +1,8 @@
-import type { OrgChecklist, OrgChecklistItem } from "./checklist";
-import type { OrgEvent } from "./event";
+import type {
+  OrgChecklist,
+  OrgChecklistItem,
+  OrgEvent,
+} from "../models";
 
 export class VerifyRow {
   event!: OrgEvent;
