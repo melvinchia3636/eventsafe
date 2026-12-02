@@ -7,6 +7,7 @@ type FieldProps = {
   hint?: ReactNode;
   error?: string;
   htmlFor?: string;
+  required?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -17,6 +18,7 @@ export function Field({
   hint,
   error,
   htmlFor,
+  required,
   className,
   children,
 }: FieldProps) {
@@ -27,6 +29,11 @@ export function Field({
           {label ? (
             <label htmlFor={htmlFor} className="text-[12px] font-medium">
               {label}
+              {required ? (
+                <span className="ml-0.5 text-danger" aria-hidden="true">
+                  *
+                </span>
+              ) : null}
             </label>
           ) : (
             <span />

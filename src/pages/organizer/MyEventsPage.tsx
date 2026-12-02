@@ -21,6 +21,7 @@ import {
 } from "../../components/ui";
 import { EventOrganizer, type OrgEventStatus } from "../../lib/data";
 import { useStore } from "../../lib/react/store";
+import { ChecklistProgress } from "../../lib/react/checklistProgress";
 
 const LANES: { key: OrgEventStatus; title: string; blurb: string }[] = [
   { key: "SUBMITTED", title: "Submitted", blurb: "Waiting for checklist assignment" },
@@ -53,7 +54,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
     orgChecklists.find((checklist) => checklist.eventId === eventId);
   const remainingFor = (eventId: string) => {
     const checklist = checklistFor(eventId);
-    return checklist ? checklist.progress().notConfirmed : 0;
+    return checklist ? new ChecklistProgress(checklist).notConfirmed : 0;
   };
 
   const counts = useMemo(() => {
@@ -227,7 +228,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                   ) : (
                     cards.map((event) => {
                       const checklist = checklistFor(event.id);
-                      const progress = checklist ? checklist.progress() : null;
+                      const progress = checklist ? new ChecklistProgress(checklist) : null;
                       return (
                         <Link
                           key={event.id}

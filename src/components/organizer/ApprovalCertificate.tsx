@@ -1,5 +1,6 @@
 import type { OrgChecklist, OrgEvent } from "../../lib/data";
 import { useStore } from "../../lib/react/store";
+import { ChecklistProgress } from "../../lib/react/checklistProgress";
 import { Button, EventIdBadge, Icon, Logo } from "../ui";
 
 export function ApprovalCertificate({
@@ -10,7 +11,7 @@ export function ApprovalCertificate({
   checklist: OrgChecklist;
 }) {
   const { notify } = useStore();
-  const progress = checklist.progress();
+  const progress = new ChecklistProgress(checklist);
 
   return (
     <div className="mx-auto max-w-3xl">

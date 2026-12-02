@@ -263,7 +263,7 @@ export function AssignmentDetailPage() {
       >
         <p className="text-[12px] leading-5 text-muted">
           The Content Specialist will see this reason and can revise the checklist
-          choice or custom risk items before resubmitting.
+          checklist or custom risk items before resubmitting.
         </p>
         <TextareaField
           label="Reason for rejection"

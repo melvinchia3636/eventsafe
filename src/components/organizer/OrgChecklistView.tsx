@@ -4,6 +4,7 @@ import { FieldTypeChip } from "../checklist/FieldTypeChip";
 import { Button, ChecklistProgressBar, Count, Icon } from "../ui";
 import type { OrgChecklist, OrgChecklistItem } from "../../lib/data";
 import { useStore } from "../../lib/react/store";
+import { ChecklistProgress, SectionProgress } from "../../lib/react/checklistProgress";
 
 function ItemStatus({
   item,
@@ -130,7 +131,7 @@ function ItemRow({
 
 export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
   const { orgEvents, confirmOrgItem } = useStore();
-  const progress = checklist.progress();
+  const progress = new ChecklistProgress(checklist);
   const event = orgEvents.find((row) => row.id === checklist.eventId);
 
   return (
@@ -164,7 +165,7 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
 
       <div className="mt-4 flex flex-col gap-4">
         {checklist.sections.map((section) => {
-          const counts = section.progress();
+          const counts = new SectionProgress(section);
           return (
             <section key={section.id} className="border border-ink">
               <header className="flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-wash px-4 py-2.5">

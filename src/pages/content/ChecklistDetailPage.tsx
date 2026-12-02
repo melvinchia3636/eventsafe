@@ -32,7 +32,14 @@ const DRAG_SECTION = "application/x-eventsafe-section";
 const DRAG_ITEM = "application/x-eventsafe-item";
 const DRAG_FIELD = "application/x-eventsafe-field";
 
-const HISTORY_TABS = ["All", "EFFECTIVE", "PENDING_APPROVAL", "REJECTED", "Drafts", "SUPERSEDED"];
+const HISTORY_TABS = [
+  "All",
+  "DRAFT",
+  "EFFECTIVE",
+  "PENDING_APPROVAL",
+  "REJECTED",
+  "SUPERSEDED",
+];
 
 export function ChecklistDetailPage({
   tab,
@@ -690,19 +697,18 @@ function HistoryView({ checklistName }: { checklistName: string }) {
   const counts = useMemo(() => {
     const result: Record<string, number> = { All: versions.length };
     for (const version of versions) {
-      const key = VERSION_STATUS_LABEL[version.status] ?? version.status;
-      result[key] = (result[key] ?? 0) + 1;
+      result[version.status] = (result[version.status] ?? 0) + 1;
     }
     return result;
   }, [versions]);
 
   const statusMap: Record<string, string | null> = {
     All: null,
-    Drafts: "DRAFT",
-    Effective: "EFFECTIVE",
-    "Pending approval": "PENDING_APPROVAL",
-    Rejected: "REJECTED",
-    Superseded: "SUPERSEDED",
+    DRAFT: "DRAFT",
+    EFFECTIVE: "EFFECTIVE",
+    PENDING_APPROVAL: "PENDING_APPROVAL",
+    REJECTED: "REJECTED",
+    SUPERSEDED: "SUPERSEDED",
   };
 
   const rows = versions.filter((version) => {
@@ -734,7 +740,8 @@ function HistoryView({ checklistName }: { checklistName: string }) {
           key,
           label: (
             <>
-              {key} <Count value={counts[key] ?? 0} />
+              {key === "All" ? "All" : VERSION_STATUS_LABEL[key] ?? key}{" "}
+              <Count value={counts[key] ?? 0} />
             </>
           ),
         }))}

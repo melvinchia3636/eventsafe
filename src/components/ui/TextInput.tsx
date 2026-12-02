@@ -9,6 +9,7 @@ type TextInputProps = InputHTMLAttributes<HTMLInputElement> & {
   right?: ReactNode;
   hint?: ReactNode;
   error?: string;
+  required?: boolean;
   fieldClassName?: string;
 };
 
@@ -17,6 +18,7 @@ export function TextInput({
   right,
   hint,
   error,
+  required,
   fieldClassName,
   id,
   className,
@@ -30,6 +32,7 @@ export function TextInput({
       right={right}
       hint={hint}
       error={error}
+      required={required}
       htmlFor={inputId}
       className={fieldClassName}
     >

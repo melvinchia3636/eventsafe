@@ -2,32 +2,53 @@ import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { SubmittedChecklistView } from "../../components/checklist/SubmittedChecklistView";
 import { useStore } from "../../lib/react/store";
+import { DocumentPresenter } from "../../lib/react/documentPresenter";
+import { ItemEditorModal } from "../../components/ItemEditorModal";
 import { Alert, BackLink, Button, Chip, Count, EventIdBadge, Icon, Modal, TextInput } from "../../components/ui";
+import { DraftItem } from "../../lib/data";
 
 export function AppDetailPage() {
   const { id } = useParams();
-  const { apps, orgEvents, setChoice, assignChecklist, checklistRows, submittedChecklists, notify } =
+  const { apps, orgEvents, selectChecklist, assignChecklist, addCustomRiskItem, checklistRows, submittedChecklists, notify } =
     useStore();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerQuery, setPickerQuery] = useState("");
+  const [riskOpen, setRiskOpen] = useState(false);
   const navigate = useNavigate();
   const app = apps.find((row) => row.id === id) ?? apps[0];
   const detail = app;
   const submitted = submittedChecklists[app.id];
   const documents = orgEvents.find((event) => event.id === app.id)?.documents ?? [];
-  const eventPlans = documents.filter((doc) => doc.meta.startsWith("Event plan"));
+  const eventPlans = documents.filter((doc) => doc.documentType === "Event plan");
   const supportingDocs = documents.filter(
-    (doc) => !doc.meta.startsWith("Event plan"),
+    (doc) => doc.documentType !== "Event plan",
   );
 
   const options = useMemo(
     () => checklistRows().filter((list) => list.status === "EFFECTIVE"),
     [checklistRows],
   );
-  const selectedName =
-    detail.suggestions.find((suggestion) => suggestion.id === detail.choice)?.name ??
-    detail.choice;
-  const selectedSuggestion = detail.suggestions.find(
+  const suggestions = useMemo(
+    () =>
+      options
+        .filter(
+          (list) => list.type === app.type || list.jur === app.jur,
+        )
+        .map((list) => ({
+          id: list.name,
+          name: list.name,
+          meta: `${list.ver} • EFFECTIVE • ${list.jur}`,
+          why:
+            list.type === app.type && list.jur === app.jur
+              ? "Same event type and jurisdiction"
+              : list.type === app.type
+                ? "Same event type"
+                : "Same jurisdiction",
+        })),
+    [options, app.type, app.jur],
+  );
+  const selectedName = app.selectedChecklistName;
+  const selectedSuggestion = suggestions.find(
     (suggestion) => suggestion.name === selectedName,
   );
   const selectedOption = options.find((list) => list.name === selectedName) ?? null;
@@ -67,7 +88,7 @@ export function AppDetailPage() {
         </div>
         <Chip className="px-3 py-1.5">
           <Icon icon="tabler:clock" className="h-3.5 w-3.5" />
-          {stageLabel} • {app.stage === "PUBLISHED" ? app.done : `waiting ${app.waitingHours}h of 24h`}
+          {stageLabel} • {app.stage === "PUBLISHED" ? `Done in ${app.completionHours ?? 0}h • ${app.checklistVersion ?? "—"}` : `waiting ${app.waitingHours}h of 24h`}
         </Chip>
       </div>
 
@@ -121,13 +142,13 @@ export function AppDetailPage() {
                 </h2>
               </div>
               {eventPlans.map((doc) => (
-                <div key={doc.name} className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0">
+                <div key={doc.fileName} className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0">
                   <Icon icon="tabler:file-text" className="h-4 w-4 shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium">{doc.name}</div>
-                    <div className="text-[11px] text-muted">{doc.meta}</div>
+                    <div className="truncate text-sm font-medium">{doc.fileName}</div>
+                    <div className="text-[11px] text-muted">{DocumentPresenter.meta(doc)}</div>
                   </div>
-                  <Button className="h-8 px-3 text-[12px]" onClick={() => notify(`${doc.name} opened (preview placeholder)`, "info")}>
+                  <Button className="h-8 px-3 text-[12px]" onClick={() => notify(`${doc.fileName} opened (preview placeholder)`, "info")}>
                     <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View
                   </Button>
                 </div>
@@ -145,13 +166,13 @@ export function AppDetailPage() {
               <p className="px-4 py-3 text-sm text-muted">No supporting documents uploaded.</p>
             ) : (
               supportingDocs.map((doc) => (
-                <div key={doc.name} className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0">
+                <div key={doc.fileName} className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0">
                   <Icon icon="tabler:file-text" className="h-4 w-4 shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium">{doc.name}</div>
-                    <div className="text-[11px] text-muted">{doc.meta}</div>
+                    <div className="truncate text-sm font-medium">{doc.fileName}</div>
+                    <div className="text-[11px] text-muted">{DocumentPresenter.meta(doc)}</div>
                   </div>
-                  <Button className="h-8 px-3 text-[12px]" onClick={() => notify(`${doc.name} opened (preview placeholder)`, "info")}>
+                  <Button className="h-8 px-3 text-[12px]" onClick={() => notify(`${doc.fileName} opened (preview placeholder)`, "info")}>
                     <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View
                   </Button>
                 </div>
@@ -186,13 +207,13 @@ export function AppDetailPage() {
                   Published versions matching this event type. Effective version for {app.jur} listed first.
                 </p>
                 <div className="mt-3 flex flex-col gap-2">
-                  {detail.suggestions.map((suggestion) => {
+                  {suggestions.map((suggestion) => {
                     const active = selectedName === suggestion.name;
                     return (
                       <button
                         key={suggestion.id}
                         type="button"
-                        onClick={() => setChoice(app.id, suggestion.name)}
+                        onClick={() => selectChecklist(app.id, suggestion.name)}
                         className={`flex items-start gap-2 border p-3 text-left ${active ? "border-2 border-ink" : "border-ink"}`}
                       >
                         <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border border-ink ${active ? "bg-ink text-white" : ""}`}>
@@ -257,6 +278,16 @@ export function AppDetailPage() {
                 </div>
               ))}
             </div>
+
+            {!readOnly && (
+              <Button
+                className="mt-3 h-10 w-full"
+                onClick={() => setRiskOpen(true)}
+              >
+                <Icon icon="tabler:plus" className="h-4 w-4" /> Add custom
+                checklist item
+              </Button>
+            )}
           </section>
 
         </div>
@@ -317,7 +348,7 @@ export function AppDetailPage() {
                   key={list.name}
                   type="button"
                   onClick={() => {
-                    setChoice(app.id, list.name);
+                    selectChecklist(app.id, list.name);
                     setPickerOpen(false);
                     notify(`Checklist “${list.name}” selected`, "success");
                   }}
@@ -344,6 +375,25 @@ export function AppDetailPage() {
           )}
         </div>
       </Modal>
+
+      {riskOpen && (
+        <ItemEditorModal
+          item={DraftItem.create(`custom-${app.id}`, "YES/NO")}
+          mode="custom"
+          onClose={() => setRiskOpen(false)}
+          onSave={(draft) => {
+            addCustomRiskItem(app.id, {
+              text: draft.text.trim(),
+              fieldType: draft.type,
+              helpText: draft.help?.trim() || undefined,
+              required: draft.req ?? true,
+              weight: draft.weight ?? 0,
+              reason: draft.reason?.trim() ?? "",
+              options: draft.options,
+            });
+          }}
+        />
+      )}
     </div>
   );
 }

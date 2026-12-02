@@ -14,8 +14,9 @@ import {
   Tabs,
   TextInput,
 } from "../../components/ui";
-import { VerifyRow } from "../../lib/data";
+import { VerifyRow } from "../../lib/react/verifyRows";
 import type { ChecklistAssignment, ChecklistReview } from "../../lib/data";
+import { ChecklistItemPresenter } from "../../lib/react/checklistItemPresenter";
 import { useStore } from "../../lib/react/store";
 import { usePagination } from "../../lib/react/usePagination";
 import { useSortableRows } from "../../lib/react/useSortableRows";
@@ -148,9 +149,9 @@ export function ReviewQueuesPage() {
     {
       item: (row) => row.item.text,
       event: (row) => row.event.name,
-      organizer: (row) => row.item.confirmedActor(),
+      organizer: (row) => ChecklistItemPresenter.confirmedActor(row.item),
       confirmed: (row) =>
-        row.item.confirmedTime(),
+        ChecklistItemPresenter.confirmedTime(row.item),
       eventDate: (row) => Date.parse(row.event.date),
       weight: (row) => row.item.weight ?? 0,
     },
@@ -658,7 +659,7 @@ export function ReviewQueuesPage() {
                   </tr>
                 ) : (
                   itemsPaged.pageItems.map(({ event, item, kind }) => {
-                    const actor = item.confirmedActor();
+                    const actor = ChecklistItemPresenter.confirmedActor(item);
                     const at = item.confirmedBy?.split(" • ")[1] ?? "—";
                     return (
                       <tr

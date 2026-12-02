@@ -256,7 +256,7 @@ export function QueuePage() {
                   const laneTitle =
                     LANES.find((lane) => lane.stages.includes(app.stage))?.title ?? "—";
                   const waitLabel = app.stage === "PUBLISHED"
-                    ? app.done
+                    ? `Done in ${app.completionHours ?? 0}h • ${app.checklistVersion ?? "—"}`
                     : over
                       ? `Waiting ${app.waitingHours}h • over target`
                       : `Waiting ${app.waitingHours}h of 24h`;
@@ -271,7 +271,7 @@ export function QueuePage() {
                       <td className="px-3 py-3"><Chip className="uppercase tracking-wide">{app.type}</Chip></td>
                       <td className="px-3 py-3">{app.company.name}</td>
                       <td className="px-3 py-3">{app.jur}</td>
-                      <td className="px-3 py-3">{app.submitted}</td>
+                      <td className="px-3 py-3">{app.submittedAt}</td>
                       <td className="px-3 py-3">{laneTitle}</td>
                       <td className={`px-3 py-3 ${over ? "font-medium text-danger" : ""}`}>{waitLabel}</td>
                     </tr>
@@ -299,7 +299,7 @@ export function QueuePage() {
 function AppCard({ app }: { app: EventApplication }) {
   const over = app.waitingHours > 24 && app.stage !== "PUBLISHED";
   const pct = app.stage === "PUBLISHED" || over ? 100 : Math.round((app.waitingHours / 24) * 100);
-  const waitLabel = app.stage === "PUBLISHED" ? app.done : over ? `Waiting ${app.waitingHours}h • over target` : `Waiting ${app.waitingHours}h of 24h`;
+  const waitLabel = app.stage === "PUBLISHED" ? `Done in ${app.completionHours ?? 0}h • ${app.checklistVersion ?? "—"}` : over ? `Waiting ${app.waitingHours}h • over target` : `Waiting ${app.waitingHours}h of 24h`;
   return (
     <Link
       to={`/app/${app.id}`}
@@ -319,7 +319,7 @@ function AppCard({ app }: { app: EventApplication }) {
       <dl className="mt-2 grid grid-cols-[78px_1fr] gap-y-1 text-[11px]">
         <dt className="text-muted">Company</dt><dd>{app.company.name}</dd>
         <dt className="text-muted">Jurisdiction</dt><dd>{app.jur}</dd>
-        <dt className="text-muted">Submitted</dt><dd>{app.submitted}</dd>
+        <dt className="text-muted">Submitted</dt><dd>{app.submittedAt}</dd>
         <dt className="text-muted">Documents</dt><dd>{app.docs} files</dd>
       </dl>
       <div
