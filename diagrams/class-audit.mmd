@@ -2,21 +2,23 @@
 classDiagram
   class AuditEntry:::audit {
     - id : String
-    - at : String
+    - occurredAt : String
     - actor : String
     - action : String
     - detail : String?
     - kind : AuditKind
+    +create(actor, action, detail, kind)
   }
   class ChainedAuditEntry:::audit {
     - entry : AuditEntry
     - hash : String
-    - previous : String
-    - sequence : Number
+    - previousHash : String
+    - sequenceNumber : Number
+    +verifyHash()
   }
   class AuditChain:::audit {
-    - previous : String
-    - sequence : Number
+    - previousHash : String
+    - sequenceNumber : Number
     +head : String
     +length : Number
     +headFor(entries) String
@@ -24,6 +26,7 @@ classDiagram
     -entryHash(previous, entry) String
     +append(entry) ChainedAuditEntry
     +verifyIntegrity(entries) Boolean
+    +reset()
   }
   class AuditAlert:::audit {
     - id : String
@@ -31,10 +34,11 @@ classDiagram
     - detail : String
     - entity : String
     - group : String
-    - at : String
+    - occurredAt : String
     - resolvedAt : String?
-    +resolve(stamp) AuditAlert
-    +resolveAlert(state, id, stamp)
+    +create(title, detail, entity, group)
+    +resolve() AuditAlert
+    +reopen()
   }
 
   AuditChain *-- ChainedAuditEntry : append

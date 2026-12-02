@@ -2,83 +2,122 @@
 classDiagram
   class User:::actor {
     - email : String
-    - initials : String
     - name : String
     - role : Role
-    +roleName : String
-    +fromRole(users, role) User
-    +findByEmail(users, email) User
-    +login(state, email, users)
-    +logout(state)
-    +clearNotifications(state)
+    +register(email, name, role)
+    +updateProfile(name)
+    +login(email)
+    +logout()
+    +clearNotifications()
+    +changeRole(role)
   }
   class ContentSpecialist:::actor {
+    +assignChecklist(application, checklist, customItems)
+    +submitChecklist(builder)
   }
   class ComplianceOfficer:::actor {
+    +approveChecklist(review)
+    +rejectChecklist(review, reason)
+    +approveAssignment(assignment)
+    +rejectAssignment(assignment, reason)
+    +verifyChecklistItem(checklist, item)
+    +rejectChecklistItem(checklist, item, reason)
+    +resolveAlert(alert)
   }
   class EventOrganizer:::actor {
     - company : Company
+    +submitApplication(details)
+    +confirmChecklistItem(checklist, itemId, response)
+    +reviseChecklistItem(checklist, itemId, response)
+    +downloadCertificate(event)
   }
-
   class Company:::actor {
     - name : String
+    +findByName(name)
+    +rename(name)
   }
-  class DocRow:::application {
-    - name : String
-    - meta : String
+  class DocRow:::runtime {
+    - fileName : String
+    - documentType : String
+    - required : Boolean
+    - sizeBytes : Number
+    +remove()
+    +validate()
   }
-  class Suggestion:::application {
-    - id : String
-    - name : String
-    - meta : String
-    - why : String
-  }
-
   class ChecklistSection:::checklist {
     - id : String
     - name : String
+    +findItem(itemId)
+    +rename(name)
   }
   class ChecklistItem:::checklist {
     - id : String
     - type : String
     - text : String
-    - help : String?
+    - helpText : String?
     - weight : Number?
-    - req : Boolean?
+    - required : Boolean?
     - code : String?
     - reason : String?
+    - options : String[]?
+    +update(patch)
+    +validate()
+    +setWeight(weight)
+  }
+  class ChecklistFieldType:::checklist {
+    - type : String
+    - options : String[]?
+    +supportsOptions()
+    +validateValue(value)
+  }
+  class ChecklistFieldTypeRegistry:::checklist {
+    +register(fieldType)
+    +get(type) ChecklistFieldType
+    +all() ChecklistFieldType[]
+    +validate(type, value)
   }
 
+  class EventApplicationDetails:::application {
+    - name : String
+    - description : String
+    - type : String
+    - date : String
+    - jurisdiction : String
+    - submittedBy : String
+    - company : Company
+    - documents : DocRow[]
+    +validate()
+  }
   class EventApplication:::application {
     - id : String
     - type : String
     - name : String
     - company : Company
-    - jur : String
-    - submitted : String
-    - docs : Number
+    - jurisdiction : String
+    - submittedAt : String
     - stage : AppStage
-    - assignee : String?
-    - done : String?
-    - by : String
-    - when : String
+    - completedAt : String?
     - details : [String, String][]
-    - suggestions : Suggestion[]
-    - choice : String
-    - crc : RiskItem[]
-    +assignChecklist(state, id, submittedBy, stamp)
-    +submit(state, input, stamp)
-    +publish(assignee, done)
-    +reopenForAssignment()
+    - selectedChecklistName : String
+    - customRiskItems : OrgChecklistItem[]
     +waitingHours : Number
+    +completionHours : Number?
+    +create(details)
+    +addCustomRisk(item)
+    +updateDetails(details)
+    +assignChecklist(checklist, customItems, assignedBy)
+    +submitForChecklistAssignment(details)
+    +publish()
+    +reopenForAssignment()
+    +cancel()
   }
-  class OrgEvent:::application {
+  class OrgEvent:::runtime {
     - id : String
     - name : String
     - type : String?
     - description : String?
     - date : String
-    - jur : String
+    - jurisdiction : String
     - submittedBy : String
     - company : Company
     - status : OrgEventStatus
@@ -87,127 +126,161 @@ classDiagram
     - organizerSignedAt : String?
     - certificateId : String?
     - documents : DocRow[]
+    +removeDocument(fileName)
     +transitionTo(status)
-    +clearForRelease(stamp)
+    +clearForRelease(actor)
+    +attachDocument(document)
+    +issueCertificate()
   }
 
   class Builder:::builder {
     - name : String
     - eventType : String
-    - jur : String
+    - jurisdiction : String
     - version : String
     - status : BuilderStatus
     - sections : BuilderSection[]
-    +update(state, patch)
-    +addSection(state, name)
-    +moveSection(state, id, toIndex)
-    +removeSection(state, id)
-    +saveDraft(state)
-    +submit(state, submittedBy, stamp)
+    +create(name, eventType, jurisdiction)
+    +addSection(name)
+    +findSection(name)
+    +update(patch)
+    +delete()
+    +removeSection(sectionId)
+    +moveSection(sectionId, toIndex)
+    +saveDraft()
+    +submitForApproval(submittedBy)
     +items() DraftItem[]
     +missingWeights() DraftItem[]
     +reviewSections() ReviewChecklistSection[]
   }
   class BuilderSection:::builder {
     - items : DraftItem[]
-    +updateItem(state, id, patch)
-    +addField(state, type, sectionId, index)
-    +moveItem(state, id, toSectionId, index)
-    +renameSection(state, id, name)
-    +removeItem(state, id)
+    +addItem(fieldType, index)
+    +findItem(itemId)
+    +updateItem(itemId, patch)
+    +removeItem(itemId)
+    +moveItem(itemId, toSectionId, index)
+    +rename(name)
+    +itemCount()
   }
   class DraftItem:::builder {
     - rule : String
     - effect : String
-    - cond : Condition?
-    +create(id, type) DraftItem
+    - condition : Condition?
+    +create(fieldType) DraftItem
+    +update(patch)
+    +validate()
+    +setCondition(condition)
   }
   class Condition:::builder {
     - field : String
-    - op : String
-    - val : String
+    - operator : String
+    - value : String
+    +evaluate(value)
   }
   class ChecklistVersion:::checklist {
     - id : String
-    - ver : String
+    - versionNumber : String
     - status : VersionStatus
-    - decision : String
-  }
-  class RiskItem:::builder {
-    - id : String
-    - text : String
-    - weight : Number
-    - reason : String
-    +createEventItem() OrgChecklistItem
+    - decidedAt : String?
+    - decidedBy : String?
+    - rejectionReason : String?
+    - sections : ReviewChecklistSection[]
+    +approve(actor)
+    +reject(actor, reason)
+    +supersede()
+    +isEffective()
+    +sectionCount()
   }
   class Checklist:::checklist {
     - name : String
     - type : String
-    - jur : String
+    - jurisdiction : String
     - versions : ChecklistVersion[]
     +effectiveVersion : ChecklistVersion?
-    +ver : String
+    +versionNumber : String
     +status : String
-    +decision : String
     +versionCount : Number
-    +fromVersions(versions) Checklist[]
+    +create(name, type, jurisdiction)
+    +addVersion(version)
+    +listVersions()
+    +version(ver) ChecklistVersion?
+    +withVersion(version) Checklist
+    +supersedeOthers(version)
   }
 
   class OrgChecklistItem:::runtime {
-    - options : String[]?
     - response : String?
     - state : OrgItemState
     - confirmedBy : String?
+    - confirmedAt : String?
     - verifiedBy : String?
+    - verifiedAt : String?
     - rejectedBy : String?
+    - rejectedAt : String?
     - reason : String?
-    +confirm(actor)
+    +confirm(actor, response)
     +verify(actor)
     +reject(actor, reason)
-    +confirmedActor() String
-    +confirmedTime() Number
+    +reset()
+    +isConfirmed()
+    +isVerified()
   }
   class OrgChecklistSection:::runtime {
     - items : OrgChecklistItem[]
-    +progress()
+    +addItem(item)
+    +findItem(itemId)
+    +itemCount()
   }
   class OrgChecklist:::runtime {
     - eventId : String
     - checklistName : String
     - version : String
-    - jur : String
+    - jurisdiction : String
     - eventDate : String
     - sections : OrgChecklistSection[]
     - customRiskItems : OrgChecklistItem[]
-    +confirmItem(state, id, response, stamp)
-    +verifyItem(state, eventId, itemId, stamp)
-    +rejectItem(state, eventId, itemId, stamp, reason)
-    +items() OrgChecklistItem[]
+    +createFromAssignment(assignment)
+    +addCustomRisk(item)
     +updateItem(itemId, patch)
+    +confirmItem(itemId, actor, response)
+    +verifyItem(itemId, actor)
+    +rejectItem(itemId, actor, reason)
+    +items() OrgChecklistItem[]
     +isCleared() Boolean
     +isAwaitingCompliance() Boolean
-    +progress()
+    +completionCount()
   }
 
   class ReviewChecklistItem:::builder {
+    +fromDraft(draftItem)
+    +fromChecklistItem(item)
   }
   class ReviewChecklistSection:::builder {
     - items : ReviewChecklistItem[]
+    +findItem(itemId)
+    +fromBuilderSection(section)
+    +itemCount()
   }
   class ChecklistAssignment:::application {
     - id : String
-    - appId : String
+    - applicationId : String
     - eventDate : String?
     - checklistName : String
     - checklistVersion : String
     - submittedBy : String
     - submittedAt : String
     - status : ReviewStatus
-    - decision : String?
+    - decidedAt : String?
+    - decidedBy : String?
+    - rejectionReason : String?
     - customItems : ReviewChecklistItem[]
     +waitingHours : Number
-    +approve(state, id, stamp)
-    +reject(state, id, stamp, reason)
+    +create(application, checklist, assignedBy)
+    +approve(actor)
+    +reject(actor, reason)
+    +withdraw()
+    +isPending()
   }
   class ChecklistReview:::builder {
     - id : String
@@ -219,20 +292,15 @@ classDiagram
     - submittedBy : String
     - submittedAt : String
     - status : ReviewStatus
-    - decision : String?
+    - decidedAt : String?
+    - decidedBy : String?
+    - rejectionReason : String?
     +waitingHours : Number
-    +approve(state, id, stamp)
-    +reject(state, id, stamp, reason)
-  }
-
-  class ChecklistFieldType:::checklist {
-    - label : String
-    - type : String
-    - icon : String
-  }
-  class ChecklistFieldTypeRegistry:::checklist {
-    +all(types) ChecklistFieldType[]
-    +get(types, type) ChecklistFieldType
+    +create(checklist, version)
+    +approve(actor)
+    +reject(actor, reason)
+    +withdraw()
+    +isPending()
   }
 
   ChecklistSection <|-- BuilderSection
@@ -258,6 +326,7 @@ classDiagram
   EventApplication --> Company : submitted by
   OrgEvent --> Company : organized by
   ChecklistAssignment --> Company : assigned to
+  EventApplication ..> EventApplicationDetails : accepts
   EventApplication ..> OrgEvent : creates
   EventApplication ..> ChecklistAssignment : creates
 
@@ -266,7 +335,6 @@ classDiagram
   Builder ..> ChecklistVersion : publishes
   BuilderSection *-- DraftItem : items
   DraftItem *-- Condition : cond
-  RiskItem ..> OrgChecklistItem : creates
   Builder ..> Checklist : authors
   Checklist *-- ChecklistVersion : versions
   ChecklistVersion *-- ReviewChecklistSection : content
@@ -275,8 +343,7 @@ classDiagram
   OrgChecklist *-- OrgChecklistSection : sections
   OrgChecklist *-- OrgChecklistItem : custom risks
   OrgChecklistSection *-- OrgChecklistItem : items
-  EventApplication *-- Suggestion : suggestions
-  EventApplication *-- RiskItem : crc
+  EventApplication *-- OrgChecklistItem : custom risks
   OrgEvent *-- DocRow : documents
   OrgEvent --> OrgChecklist : has
 
@@ -284,4 +351,3 @@ classDiagram
   ChecklistReview ..> ChecklistVersion : approves or rejects
   ChecklistAssignment *-- ReviewChecklistItem : custom items
   ChecklistAssignment ..> EventApplication : publishes
-
