@@ -5,41 +5,45 @@ actor CO("Compliance Officer")
 actor EO("Event Organizer")
 
 systemBoundary SYS["EventSafe Custom Checklist Management"]
-  UC1("Create/Edit Checklist")
-  UC2("Configure Dynamic Checklist Schema")
-  UC3("Publish and Version Management")
+  UC19("Download Release Certificate")
+  UC18("Resolve Audit Alert")
+  UC17("View Checklist Version History")
+  UC16("Review Event Applications")
+  UC15("View Checklist Audit Trail")
+  UC13("Resubmit Rejected Items")
+  UC11("Review, Verify, or Reject Checklist Items")
+  UC10("Confirm Checklist Items")
+  UC9("View Assigned Checklist and Custom Risk Items")
+  UC8("Review, Approve, or Reject Checklist Assignment")
+  UC7("Review, Approve, or Reject Checklist Version")
+  UC6("Add Custom Risk Items to Event Application")
+  UC5("Assign or Reassign Checklist to Event Application")
   UC4("Track Event Applications")
-  UC5("View Applicable Checklist")
-  UC6("Confirm Checklist Items")
-  UC7("Review Pending Checklist Items")
-  UC8("Record Compliance Signature and Release")
-  UC9("Reject and Resubmit")
-  UC10("View and Record Audit Log")
-  UC11("Export Audit Report")
-  UC12("Integrity Check")
-  UC13("Review and Approve Checklist")
-  UC14("Recommend Matching Checklists")
-  UC15("Submit Event Application")
+  UC3("Submit or Resubmit Checklist Version for Approval")
+  UC1("Create, Edit and Configure Checklist")
+  UC20("Submit Event Application")
+  UC21("View Event Audit Trail")
 end
 
 CS -- UC1
-CS -- UC2
 CS -- UC3
-CS -- UC4
-EO -- UC5
-EO -- UC6
-CS -- UC14
-EO -- UC15
+CS -- UC16
+CS -- UC15
+CS -- UC5
+CS -- UC6
+CS -- UC17
+
 CO -- UC7
 CO -- UC8
-CO -- UC9
-CO -- UC10
 CO -- UC11
-CO -- UC12
-CO -- UC13
+CO -- UC15
+CO -- UC18
+CO -- UC21
 
-UC6 ..> : include UC10
-UC8 ..> : include UC10
-UC11 ..> : include UC10
-UC12 ..> : include UC10
-UC13 ..> : include UC10
+EO -- UC20
+EO -- UC4
+EO -- UC9
+EO -- UC10
+EO -- UC13
+EO -- UC19
+EO -- UC21
