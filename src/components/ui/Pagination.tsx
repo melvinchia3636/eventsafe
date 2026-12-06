@@ -37,7 +37,6 @@ export function Pagination({
           type="button"
           onClick={() => onChange(page - 1)}
           disabled={page <= 1}
-          aria-label={`Previous ${label} page`}
           className="inline-flex h-8 cursor-pointer items-center gap-1 border border-ink bg-white px-2.5 font-medium hover:bg-wash disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Icon icon="tabler:arrow-left" className="h-3.5 w-3.5" />
@@ -50,7 +49,6 @@ export function Pagination({
           type="button"
           onClick={() => onChange(page + 1)}
           disabled={page >= totalPages}
-          aria-label={`Next ${label} page`}
           className="inline-flex h-8 cursor-pointer items-center gap-1 border border-ink bg-white px-2.5 font-medium hover:bg-wash disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next

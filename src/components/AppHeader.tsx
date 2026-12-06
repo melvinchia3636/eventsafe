@@ -34,7 +34,7 @@ export function AppHeader() {
         <div className="relative">
           <button
             type="button"
-            aria-label="Notifications"
+            aria-label={`Notifications${notes.length ? `, ${notes.length} unread` : ""}`}
             onClick={() => setOpen(open === "bell" ? null : "bell")}
             className="relative grid h-11 w-11 cursor-pointer place-items-center border border-ink hover:bg-wash"
           >

@@ -62,7 +62,7 @@ export function LoginPage() {
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] opacity-80">
+            <p className="mt-1.5 text-[11px]">
               Click an account to fill the email. Any password and any 6-digit code will sign
               you in.
             </p>

@@ -123,7 +123,7 @@ export function AuditTrailPage() {
             title={alert.title}
           >
             {alert.detail}
-            <div className="mt-1 text-[11px] opacity-80">
+            <div className="mt-1 text-[11px]">
               {alert.entity} • raised {alert.at}
             </div>
           </Alert>
