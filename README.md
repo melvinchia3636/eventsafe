@@ -19,9 +19,10 @@ bun run dev
 Other scripts:
 
 ```bash
-bun run build    # type-check + production build
-bun run preview  # preview the production build
-bun run lint     # oxlint
+bun run build     # type-check + production build
+bun run preview   # preview the production build
+bun run lint      # oxlint
+bun run test:e2e  # Playwright functional suite
 ```
 
 ## Demo accounts
@@ -33,6 +34,16 @@ The login page lists the demo accounts; clicking one fills the form. Any passwor
 | Content Specialist | priya.lim@civicagov.com |
 | Event Organizer | daniel.ong@paceevents.com.my |
 | Compliance Officer | aisha.rahman@civicagov.com |
+
+## Testing
+
+The reproducible functional suite lives in `tests/functional.spec.ts` and runs against the dev server on port 4173 using the installed Chrome channel.
+
+```bash
+bun run test:e2e
+```
+
+It covers 14 checks: role login and RBAC, application queue and detail, checklist builder and history, version and assignment review, grouped event verification, audit integrity, application submission, Yes/No confirmation and the release certificate. Playwright starts the dev server automatically when one is not already running.
 
 The Content Specialist, Event Organizer and Compliance Officer workflows are implemented end to end.
 

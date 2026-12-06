@@ -29,3 +29,7 @@ dist-ssr
 
 # Reference screenshots
 temp/
+
+# Playwright
+test-results/
+playwright-report/
