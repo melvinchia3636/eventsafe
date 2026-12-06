@@ -13,12 +13,14 @@ Sprint 6 — Domain refinement and checklist authoring polish.
 
 - Shared item editor support for creating and customizing checklist items, including required-field markers.
 - Yes/No checklist fields now render as a toggle switch with direct No/Yes selection.
+- Compliance verification is grouped by event: officers open an event, verify items individually, or verify all confirmed items in one action.
 
 ### Changed
 
 - Refactored the domain layer into OOP models with normalized seed data and React presenters.
 - Bound the UI and store to the domain model, replacing the previous monolithic store.
 - Migrated UI icons to Tabler.
+- Removed the dedicated per-item verification page; verification now happens inside the event workspace.
 - Updated the class, use-case and workflow diagrams to match the refactored domain and revised use cases.
 
 ### Fixed
