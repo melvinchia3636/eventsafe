@@ -50,6 +50,7 @@ export function OrgItemField({
       <SelectField
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        aria-label={item.text}
         className="h-10"
       >
         <option value="">Choose…</option>
