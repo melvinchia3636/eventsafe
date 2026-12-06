@@ -1,0 +1,41 @@
+sequenceDiagram
+  autonumber
+  actor CS as Content Specialist
+  actor CO as Compliance Officer
+  participant S as EventSafe System
+  participant DB as Checklist Repository
+  participant A as Audit Log
+
+  CS->>S: Create or edit checklist sections and items
+  CS->>S: Save draft
+  S->>DB: Store draft checklist
+
+  CS->>S: Submit checklist version for approval
+  S->>S: Validate required fields and scoring weights
+
+  alt Validation failed
+    S-->>CS: Return errors including missing required weights and keep the draft
+  else Validation passed
+    S->>DB: Mark version PENDING_APPROVAL
+    S->>DB: Create or update ChecklistReview
+    S->>A: Write version submitted event
+    S->>CO: Notify compliance officer
+  end
+
+  CO->>S: Review checklist version and approve or reject
+
+  alt Rejected
+    S->>DB: Mark version REJECTED
+    S->>DB: Mark review REJECTED with reason
+    S->>S: Return the builder to DRAFT
+    S->>A: Write rejection event
+    S-->>CS: Notify rejection and reason
+  else Approved
+    S->>DB: Mark version EFFECTIVE
+    S->>DB: Supersede the previous effective version
+    S->>DB: Mark review APPROVED
+    S->>S: Mark the builder APPROVED
+    S->>A: Write approval, publication and supersession events
+    S-->>CS: Notify approval and published version
+    S-->>CO: Confirm effective version published
+  end

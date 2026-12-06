@@ -5,6 +5,28 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
+Sprint 6 — Domain refinement and checklist authoring polish.
+
+### Added
+
+- Shared item editor support for creating and customizing checklist items, including required-field markers.
+- Yes/No checklist fields now render as a toggle switch with direct No/Yes selection.
+- Compliance verification is grouped by event: officers open an event, verify items individually, or verify all confirmed items in one action.
+
+### Changed
+
+- Refactored the domain layer into OOP models with normalized seed data and React presenters.
+- Bound the UI and store to the domain model, replacing the previous monolithic store.
+- Migrated UI icons to Tabler.
+- Removed the dedicated per-item verification page; verification now happens inside the event workspace.
+- Updated the class, use-case and workflow diagrams to match the refactored domain and revised use cases.
+
+### Fixed
+
+- Rejection reasons are now included in notifications.
+
 ## [0.7.0] - 2026-12-01
 
 Sprint 5 — Compliance Officer workflow.
@@ -34,7 +56,7 @@ Sprint 5 — Compliance Officer workflow.
 - Required checklist items in version review use a red asterisk instead of a “Required” label.
 - Checklist version reviews show only template items; custom risk items are reviewed with the event-specific checklist assignment.
 - Removed the redundant “Proposed checklist” header from the version review; section and item counts now sit in the subtitle.
-- Removed the redundant “Section ·” prefix from builder section headers, keeping only the item count.
+- Removed the redundant “Section •” prefix from builder section headers, keeping only the item count.
 - Added a danger-ghost button variant with a red foreground and transparent background; the builder section delete icon uses it.
 - Builder drag targets now accept only their matching payload, so sections can no longer be dropped into item rows.
 - Builder items are draggable only from their grip handle; clicking the rest of the row opens the item editor.

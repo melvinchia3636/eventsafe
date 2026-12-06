@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { AuditLog } from "../../components/AuditLog";
+import { EventStatusChip } from "../../components/organizer/EventStatusChip";
 import { ApplicationTracker } from "../../components/organizer/ApplicationTracker";
 import { ApprovalCertificate } from "../../components/organizer/ApprovalCertificate";
 import { OrgChecklistView } from "../../components/organizer/OrgChecklistView";
@@ -14,8 +15,9 @@ import {
   Icon,
   Tabs,
 } from "../../components/ui";
-import { ORG_STATUS_META, orgProgress } from "../../lib/org";
-import { useStore } from "../../lib/store";
+import { useStore } from "../../lib/react/store";
+import { DocumentPresenter } from "../../lib/react/documentPresenter";
+import { ChecklistProgress } from "../../lib/react/checklistProgress";
 
 export function EventDetailPage({
   tab = "overview",
@@ -34,7 +36,7 @@ export function EventDetailPage({
           Back to my events
         </BackLink>
         <EmptyState
-          icon={<Icon icon="lucide:calendar-x" className="h-8 w-8" />}
+          icon={<Icon icon="tabler:calendar-x" className="h-8 w-8" />}
           title="Event not found"
           body="This event is not part of your company’s applications."
         />
@@ -42,14 +44,13 @@ export function EventDetailPage({
     );
   }
 
-  const meta = ORG_STATUS_META[event.status];
   const documents = event.documents ?? [];
-  const eventPlans = documents.filter((doc) => doc.meta.startsWith("Event plan"));
+  const eventPlans = documents.filter((doc) => doc.documentType === "Event plan");
   const supportingDocs = documents.filter(
-    (doc) => !doc.meta.startsWith("Event plan"),
+    (doc) => doc.documentType !== "Event plan",
   );
   const checklist = orgChecklists.find((row) => row.eventId === event.id) ?? null;
-  const progress = checklist ? orgProgress(checklist) : null;
+  const progress = checklist ? new ChecklistProgress(checklist) : null;
   const base = `/events/${event.id}`;
 
   const tabs = [
@@ -57,7 +58,7 @@ export function EventDetailPage({
       key: "overview",
       label: (
         <span className="inline-flex items-center gap-1.5">
-          <Icon icon="lucide:clipboard-list" className="h-3.5 w-3.5" /> Overview
+          <Icon icon="tabler:clipboard-list" className="h-3.5 w-3.5" /> Overview
         </span>
       ),
     },
@@ -65,7 +66,7 @@ export function EventDetailPage({
       key: "checklist",
       label: (
         <span className="inline-flex items-center gap-1.5">
-          <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" /> Checklist
+          <Icon icon="tabler:list-check" className="h-3.5 w-3.5" /> Checklist
         </span>
       ),
     },
@@ -73,17 +74,17 @@ export function EventDetailPage({
       key: "audit",
       label: (
         <span className="inline-flex items-center gap-1.5">
-          <Icon icon="lucide:scroll-text" className="h-3.5 w-3.5" /> Audit log
+          <Icon icon="tabler:file-description" className="h-3.5 w-3.5" /> Audit log
         </span>
       ),
     },
-    ...(event.status === "cleared"
+    ...(event.status === "CLEARED"
       ? [
           {
             key: "approval",
             label: (
               <span className="inline-flex items-center gap-1.5">
-                <Icon icon="lucide:shield-check" className="h-3.5 w-3.5" /> Approval
+                <Icon icon="tabler:shield-check" className="h-3.5 w-3.5" /> Approval
               </span>
             ),
           },
@@ -99,13 +100,10 @@ export function EventDetailPage({
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <EventIdBadge id={event.reference} />
+          <EventIdBadge id={event.id} />
           <h1 className="mt-2 text-[30px] font-semibold leading-tight">{event.name}</h1>
         </div>
-        <Chip tone={meta.solid ? "solid" : "default"} dashed={meta.dashed}>
-          <Icon icon={meta.icon} className="h-3 w-3" />
-          {meta.label}
-        </Chip>
+        <EventStatusChip status={event.status} />
       </div>
 
       <Tabs
@@ -131,11 +129,11 @@ export function EventDetailPage({
         </div>
       ) : tab === "approval" ? (
         <div className="mt-6">
-          {checklist && event.status === "cleared" ? (
+          {checklist && event.status === "CLEARED" ? (
             <ApprovalCertificate event={event} checklist={checklist} />
           ) : (
             <EmptyState
-              icon={<Icon icon="lucide:shield-check" className="h-8 w-8" />}
+              icon={<Icon icon="tabler:shield-check" className="h-8 w-8" />}
               title="Certificate not available"
               body="The release certificate appears once the event is cleared."
             />
@@ -177,21 +175,21 @@ export function EventDetailPage({
                 </div>
                 {eventPlans.map((doc) => (
                   <div
-                    key={doc.name}
+                    key={doc.fileName}
                     className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0"
                   >
-                    <Icon icon="lucide:file-text" className="h-4 w-4 shrink-0" />
+                    <Icon icon="tabler:file-text" className="h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{doc.name}</div>
-                      <div className="text-[11px] text-muted">{doc.meta}</div>
+                      <div className="truncate text-sm font-medium">{doc.fileName}</div>
+                      <div className="text-[11px] text-muted">{DocumentPresenter.meta(doc)}</div>
                     </div>
                     <Button
                       className="h-8 px-3 text-[12px]"
                       onClick={() =>
-                        notify(`${doc.name} opened (preview placeholder)`, "info")
+                        notify(`${doc.fileName} opened (preview placeholder)`, "info")
                       }
                     >
-                      <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                      <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View
                     </Button>
                   </div>
                 ))}
@@ -211,21 +209,21 @@ export function EventDetailPage({
               ) : (
                 supportingDocs.map((doc) => (
                   <div
-                    key={doc.name}
+                    key={doc.fileName}
                     className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0"
                   >
-                    <Icon icon="lucide:file-text" className="h-4 w-4 shrink-0" />
+                    <Icon icon="tabler:file-text" className="h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{doc.name}</div>
-                      <div className="text-[11px] text-muted">{doc.meta}</div>
+                      <div className="truncate text-sm font-medium">{doc.fileName}</div>
+                      <div className="text-[11px] text-muted">{DocumentPresenter.meta(doc)}</div>
                     </div>
                     <Button
                       className="h-8 px-3 text-[12px]"
                       onClick={() =>
-                        notify(`${doc.name} opened (preview placeholder)`, "info")
+                        notify(`${doc.fileName} opened (preview placeholder)`, "info")
                       }
                     >
-                      <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                      <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View
                     </Button>
                   </div>
                 ))
@@ -237,11 +235,11 @@ export function EventDetailPage({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="flex items-center gap-2 text-[18px] font-semibold">
-                      <Icon icon="lucide:list-checks" className="h-4 w-4" />
+                      <Icon icon="tabler:list-check" className="h-4 w-4" />
                       Safety checklist
                     </h2>
                     <p className="mt-1 text-[12px] text-muted">
-                      {checklist.checklistName} · {checklist.version} (effective)
+                      {checklist.checklistName} • {checklist.version} (effective)
                     </p>
                   </div>
                   <Chip tone={progress.notConfirmed > 0 ? "solid" : "default"}>
@@ -268,7 +266,7 @@ export function EventDetailPage({
                   className="mt-4 h-11"
                   onClick={() => navigate(`${base}/checklist`)}
                 >
-                  <Icon icon="lucide:list-checks" className="h-4 w-4" />
+                  <Icon icon="tabler:list-check" className="h-4 w-4" />
                   {progress.notConfirmed > 0 ? "Open checklist" : "View checklist"}
                 </Button>
               </section>
@@ -280,7 +278,7 @@ export function EventDetailPage({
       ) : checklist ? (
         <div className="mt-5">
           <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted">
-            <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" />
+            <Icon icon="tabler:list-check" className="h-3.5 w-3.5" />
             <span>
               “{checklist.checklistName}” {checklist.version} (effective)
             </span>
@@ -293,7 +291,7 @@ export function EventDetailPage({
       ) : (
         <div className="mt-5">
           <EmptyState
-            icon={<Icon icon="lucide:list-checks" className="h-8 w-8" />}
+            icon={<Icon icon="tabler:list-check" className="h-8 w-8" />}
             title="No checklist assigned yet"
             body="The content team will assign a checklist to this event. It will appear here when ready."
           />

@@ -1,0 +1,49 @@
+usecase-beta
+direction LR
+actor CS("Content Specialist")
+actor CO("Compliance Officer")
+actor EO("Event Organizer")
+
+systemBoundary SYS["EventSafe Custom Checklist Management"]
+  UC19("Download Release Certificate")
+  UC18("Resolve Audit Alert")
+  UC17("View Checklist Version History")
+  UC16("Review Event Applications")
+  UC15("View Checklist Audit Trail")
+  UC13("Resubmit Rejected Items")
+  UC11("Review, Verify, or Reject Checklist Items")
+  UC10("Confirm Checklist Items")
+  UC9("View Assigned Checklist and Custom Risk Items")
+  UC8("Review, Approve, or Reject Checklist Assignment")
+  UC7("Review, Approve, or Reject Checklist Version")
+  UC6("Add Custom Risk Items to Event Application")
+  UC5("Assign or Reassign Checklist to Event Application")
+  UC4("Track Event Applications")
+  UC3("Submit or Resubmit Checklist Version for Approval")
+  UC1("Create, Edit and Configure Checklist")
+  UC20("Submit Event Application")
+  UC21("View Event Audit Trail")
+end
+
+CS -- UC1
+CS -- UC3
+CS -- UC16
+CS -- UC15
+CS -- UC5
+CS -- UC6
+CS -- UC17
+
+CO -- UC7
+CO -- UC8
+CO -- UC11
+CO -- UC15
+CO -- UC18
+CO -- UC21
+
+EO -- UC20
+EO -- UC4
+EO -- UC9
+EO -- UC10
+EO -- UC13
+EO -- UC19
+EO -- UC21

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { SortState } from "../../lib/useSortableRows";
+import type { SortState } from "../../lib/react/useSortableRows";
 import { Icon } from "./Icon";
 import { cn } from "./cn";
 
@@ -36,7 +36,7 @@ export function SortableTh({
         {label}
         {active ? (
           <Icon
-            icon={sort.direction === "asc" ? "lucide:arrow-up" : "lucide:arrow-down"}
+            icon={sort.direction === "asc" ? "tabler:arrow-up" : "tabler:arrow-down"}
             className="h-3 w-3"
           />
         ) : null}

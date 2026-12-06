@@ -7,7 +7,7 @@ A clickable prototype of **EventSafe**, a civic event-safety checklist platform.
 - Bun + Vite + React + TypeScript
 - Tailwind CSS v4
 - React Router
-- Iconify (offline Lucide set)
+- Iconify (offline Tabler set)
 
 ## Getting started
 
@@ -19,9 +19,11 @@ bun run dev
 Other scripts:
 
 ```bash
-bun run build    # type-check + production build
-bun run preview  # preview the production build
-bun run lint     # oxlint
+bun run build     # type-check + production build
+bun run preview   # preview the production build
+bun run lint      # oxlint
+bun run test:e2e  # Playwright functional suite
+bun run test:a11y # WCAG 2.1 A/AA accessibility audit
 ```
 
 ## Demo accounts
@@ -33,6 +35,18 @@ The login page lists the demo accounts; clicking one fills the form. Any passwor
 | Content Specialist | priya.lim@civicagov.com |
 | Event Organizer | daniel.ong@paceevents.com.my |
 | Compliance Officer | aisha.rahman@civicagov.com |
+
+## Testing
+
+The reproducible functional suite lives in `tests/functional.spec.ts` and runs against the dev server on port 4173 using the installed Chrome channel.
+
+```bash
+bun run test:e2e
+```
+
+It covers 14 checks: role login and RBAC, application queue and detail, checklist builder and history, version and assignment review, grouped event verification, audit integrity, application submission, Yes/No confirmation and the release certificate.
+
+The accessibility suite audits 11 pages against WCAG 2.1 A/AA with axe-core (`tests/accessibility.spec.ts`) and adds behaviour checks for keyboard reachability, focus indicators, error placement, status icons and text resize (`tests/accessibility-behaviour.spec.ts`). Playwright starts the dev server automatically when one is not already running.
 
 The Content Specialist, Event Organizer and Compliance Officer workflows are implemented end to end.
 

@@ -10,6 +10,7 @@ type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   right?: ReactNode;
   hint?: ReactNode;
   error?: string;
+  required?: boolean;
   fieldClassName?: string;
 };
 
@@ -18,6 +19,7 @@ export function SelectField({
   right,
   hint,
   error,
+  required,
   fieldClassName,
   id,
   className,
@@ -32,6 +34,7 @@ export function SelectField({
       right={right}
       hint={hint}
       error={error}
+      required={required}
       htmlFor={selectId}
       className={fieldClassName}
     >
@@ -50,7 +53,7 @@ export function SelectField({
           {children}
         </select>
         <Icon
-          icon="lucide:chevron-down"
+          icon="tabler:chevron-down"
           className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
         />
       </div>

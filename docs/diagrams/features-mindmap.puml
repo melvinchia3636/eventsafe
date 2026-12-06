@@ -1,0 +1,50 @@
+@startmindmap
+skinparam shadowing true
+skinparam defaultFontName "DM Sans"
+skinparam dpi 200
+<style>
+mindmapDiagram {
+  node {
+    LineColor #64748B
+    LineThickness 1
+    RoundCorner 10
+    FontColor #1F2937
+  }
+}
+</style>
+*[#FFFFFF] EventSafe
+left side
+**[#EEF2FF] <b>Event application</b>
+***[#EEF2FF] Submit event details\n<size:12><color:#64748B>Event Organizer</color></size>
+***[#EEF2FF] Upload supporting documents\n<size:12><color:#64748B>Event Organizer</color></size>
+***[#EEF2FF] Review application\n<size:12><color:#64748B>Content Specialist</color></size>
+***[#EEF2FF] Track application status\n<size:12><color:#64748B>Event Organizer</color></size>
+**[#F5F3FF] <b>Checklists</b>
+***[#F5F3FF] Manage versioned checklists\n<size:12><color:#64748B>Content Specialist</color></size>
+***[#F5F3FF] Create custom checklist items\n<size:12><color:#64748B>Content Specialist</color></size>
+***[#F5F3FF] Configure sectioned risk items\n<size:12><color:#64748B>Content Specialist</color></size>
+***[#F5F3FF] Submit checklist version for approval\n<size:12><color:#64748B>Content Specialist</color></size>
+***[#F5F3FF] Assign checklist to event\n<size:12><color:#64748B>Content Specialist</color></size>
+***[#F5F3FF] Submit assignment for approval\n<size:12><color:#64748B>Content Specialist</color></size>
+**[#FCE7F3] <b>Compliance approvals</b>
+***[#FCE7F3] Approve checklist version\n<size:12><color:#64748B>Compliance Officer</color></size>
+***[#FCE7F3] Reject checklist version\n<size:12><color:#64748B>Compliance Officer</color></size>
+***[#FCE7F3] Approve assignment\n<size:12><color:#64748B>Compliance Officer</color></size>
+***[#FCE7F3] Reject assignment\n<size:12><color:#64748B>Compliance Officer</color></size>
+***[#FCE7F3] Manage approval queue\n<size:12><color:#64748B>Compliance Officer</color></size>
+right side
+**[#FFF7ED] <b>Checklist item verification</b>
+***[#FFF7ED] Confirm checklist items\n<size:12><color:#64748B>Event Organizer</color></size>
+***[#FFF7ED] Verify checklist items\n<size:12><color:#64748B>Compliance Officer</color></size>
+***[#FFF7ED] Reject checklist items\n<size:12><color:#64748B>Compliance Officer</color></size>
+***[#FFF7ED] Resubmit rejected items\n<size:12><color:#64748B>Event Organizer</color></size>
+**[#ECFEFF] <b>Audit trail</b>
+***[#ECFEFF] Log actions automatically\n<size:12><color:#64748B>EventSafe System</color></size>
+***[#ECFEFF] View and inspect audit history\n<size:12><color:#64748B>All users</color></size>
+***[#ECFEFF] Filter audit events\n<size:12><color:#64748B>All users</color></size>
+***[#ECFEFF] Export audit logs\n<size:12><color:#64748B>Compliance Officer</color></size>
+**[#ECFDF5] <b>Clearance</b>
+***[#ECFDF5] Clear event\n<size:12><color:#64748B>EventSafe System</color></size>
+***[#ECFDF5] Issue safety certificate\n<size:12><color:#64748B>EventSafe System</color></size>
+***[#ECFDF5] Track ready-to-run status\n<size:12><color:#64748B>Event Organizer</color></size>
+@endmindmap

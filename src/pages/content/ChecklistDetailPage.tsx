@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { useStore } from "../../lib/store";
-import { usePagination } from "../../lib/usePagination";
-import { useSortableRows } from "../../lib/useSortableRows";
+import { useStore } from "../../lib/react/store";
+import { usePagination } from "../../lib/react/usePagination";
+import { useSortableRows } from "../../lib/react/useSortableRows";
 import { AuditLog } from "../../components/AuditLog";
 import { ItemEditorModal } from "../../components/ItemEditorModal";
 import { FieldTypeChip } from "../../components/checklist/FieldTypeChip";
-import { FIELD_TYPES } from "../../lib/itemTypes";
+import { BUILDER_ROUTE, FIELD_TYPES, ChecklistFieldTypeRegistry } from "../../lib/data";
 import {
   Alert,
   BackLink,
@@ -32,7 +32,14 @@ const DRAG_SECTION = "application/x-eventsafe-section";
 const DRAG_ITEM = "application/x-eventsafe-item";
 const DRAG_FIELD = "application/x-eventsafe-field";
 
-const HISTORY_TABS = ["All", "Effective", "Pending approval", "Rejected", "Drafts", "Superseded"];
+const HISTORY_TABS = [
+  "All",
+  "DRAFT",
+  "EFFECTIVE",
+  "PENDING_APPROVAL",
+  "REJECTED",
+  "SUPERSEDED",
+];
 
 export function ChecklistDetailPage({
   tab,
@@ -41,18 +48,19 @@ export function ChecklistDetailPage({
 }) {
   const { name = "" } = useParams();
   const navigate = useNavigate();
-  const { builder, versionsFor, checklistAuditLogs } = useStore();
+  const { builder, checklistRows, checklistAuditLogs } = useStore();
   const decodedName = decodeURIComponent(name);
-  const isMain = decodedName === builder.routeName;
-  const versions = versionsFor(decodedName);
+  const isMain = decodedName === BUILDER_ROUTE;
+  const checklist = checklistRows().find((row) => row.name === decodedName);
+  const versions = checklist?.versions ?? [];
   const activeVersion = versions.find((version) => version.ver === builder.version) ?? versions[0];
   const items = builder.sections.flatMap((section) => section.items);
   const base = `/checklists/${encodeURIComponent(decodedName)}`;
 
   const tabs = [
-    { key: "builder", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:hammer" className="h-3.5 w-3.5" /> Builder</span> },
-    { key: "history", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:history" className="h-3.5 w-3.5" /> Version history</span> },
-    { key: "audit", label: <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:scroll-text" className="h-3.5 w-3.5" /> Audit log</span> },
+    { key: "builder", label: <span className="inline-flex items-center gap-1.5"><Icon icon="tabler:hammer" className="h-3.5 w-3.5" /> Builder</span> },
+    { key: "history", label: <span className="inline-flex items-center gap-1.5"><Icon icon="tabler:history" className="h-3.5 w-3.5" /> Version history</span> },
+    { key: "audit", label: <span className="inline-flex items-center gap-1.5"><Icon icon="tabler:file-description" className="h-3.5 w-3.5" /> Audit log</span> },
   ];
 
   return (
@@ -66,8 +74,8 @@ export function ChecklistDetailPage({
         </h1>
       </div>
       <p className="mt-1 text-[12px] text-muted">
-        Checklist {isMain ? builder.version : activeVersion?.ver ?? "—"} ·{" "}
-        {isMain ? builder.jur : activeVersion?.jur ?? "—"} · {isMain ? items.length : 0} items
+        Checklist {isMain ? builder.version : activeVersion?.ver ?? "—"} •{" "}
+        {isMain ? builder.jur : checklist?.jur ?? "—"} • {isMain ? items.length : 0} items
       </p>
 
       <div className="mt-4">
@@ -101,9 +109,9 @@ export function ChecklistDetailPage({
               <Button
                 variant="primary"
                 className="h-11"
-                onClick={() => navigate(`/checklists/${encodeURIComponent(builder.routeName)}`)}
+                onClick={() => navigate(`/checklists/${encodeURIComponent(BUILDER_ROUTE)}`)}
               >
-                <Icon icon="lucide:arrow-right" className="h-4 w-4" />
+                <Icon icon="tabler:arrow-right" className="h-4 w-4" />
                 Open Street Marathon – Harbour City
               </Button>
             }
@@ -124,7 +132,6 @@ function BuilderView() {
     missingWeights,
     updateBuilder,
     updateItem,
-    selectItem,
     addField,
     moveItem,
     addSection,
@@ -207,7 +214,6 @@ function BuilderView() {
                 type="button"
                 className="font-medium underline"
                 onClick={() => {
-                  selectItem(missing[0].id);
                   setEditingId(missing[0].id);
                 }}
               >
@@ -229,7 +235,7 @@ function BuilderView() {
           <div className="text-[12px] font-semibold uppercase tracking-wide">Field types</div>
           <p className="mt-1 text-[11px] text-muted">Drag onto the checklist (or click to add)</p>
           <div className="mt-3 flex flex-col gap-2">
-            {FIELD_TYPES.map((field) => (
+            {ChecklistFieldTypeRegistry.all(FIELD_TYPES).map((field) => (
               <button
                 key={field.type}
                 type="button"
@@ -241,7 +247,7 @@ function BuilderView() {
                   event.dataTransfer.setData(DRAG_FIELD, field.type);
                   event.dataTransfer.setData(
                     "text/plain",
-                    JSON.stringify({ kind: "new", type: field.type }),
+                    JSON.stringify({ kind: "NEW", type: field.type }),
                   );
                 }}
                 onDragEnd={() => setIsDragging(false)}
@@ -260,7 +266,7 @@ function BuilderView() {
 
         <section>
           <p className="mb-2 text-[11px] text-muted">
-            {builder.sections.length} sections · {items.length} items · drag the handle to reorder
+            {builder.sections.length} sections • {items.length} items • drag the handle to reorder
           </p>
           <div className="flex flex-col gap-4">
             {builder.sections.map((section, index) => (
@@ -312,7 +318,7 @@ function BuilderView() {
                     try {
                       const payload = JSON.parse(
                         event.dataTransfer.getData("text/plain"),
-                      ) as { kind: "new" | "item" | "section"; type?: string; id?: string };
+                      ) as { kind: "NEW" | "item" | "section"; type?: string; id?: string };
                       if (payload.kind === "section" && payload.id) {
                         moveSection(payload.id, index);
                       }
@@ -322,7 +328,7 @@ function BuilderView() {
                   }}
                   className="flex cursor-grab items-center gap-2 border-b border-ink bg-wash px-3 py-2 active:cursor-grabbing"
                 >
-                  <Icon icon="lucide:grip-vertical" className="h-4 w-4 text-muted" />
+                  <Icon icon="tabler:grip-vertical" className="h-4 w-4 text-muted" />
                   <input
                     value={section.name}
                     disabled={locked}
@@ -343,7 +349,7 @@ function BuilderView() {
                     aria-label={`Delete section ${section.name}`}
                     className="h-7 w-7 shrink-0 gap-0 px-0!"
                   >
-                    <Icon icon="lucide:trash-2" className="h-4 w-4" />
+                    <Icon icon="tabler:trash" className="h-4 w-4" />
                   </Button>
                 </div>
                 <div className="flex flex-col">
@@ -387,10 +393,10 @@ function BuilderView() {
                           try {
                             const payload = JSON.parse(
                               event.dataTransfer.getData("text/plain"),
-                            ) as { kind: "new" | "item"; type?: string; id?: string };
+                            ) as { kind: "NEW" | "item"; type?: string; id?: string };
                             if (payload.kind === "item" && payload.id) {
                               moveItem(payload.id, section.id, index);
-                            } else if (payload.kind === "new" && payload.type) {
+                            } else if (payload.kind === "NEW" && payload.type) {
                               addField(payload.type, section.id, index);
                             }
                           } catch {
@@ -402,7 +408,6 @@ function BuilderView() {
                             suppressClick.current = false;
                             return;
                           }
-                          selectItem(item.id);
                           setEditingId(item.id);
                         }}
                         className={`flex min-h-11 cursor-pointer items-center gap-3 border-b border-ink/10 px-3 py-2 text-left focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 last:border-b-0 ${
@@ -434,7 +439,7 @@ function BuilderView() {
                           title="Drag to reorder"
                         >
                           <Icon
-                            icon="lucide:grip-vertical"
+                            icon="tabler:grip-vertical"
                             className="h-4 w-4 text-muted"
                           />
                         </span>
@@ -449,7 +454,7 @@ function BuilderView() {
                           </Chip>
                         )}
                         {bad ? (
-                          <span className="flex items-center gap-1 text-[11px] font-medium text-danger"><Icon icon="lucide:triangle-alert" className="h-3.5 w-3.5" /> Weight required</span>
+                          <span className="flex items-center gap-1 text-[11px] font-medium text-danger"><Icon icon="tabler:alert-triangle" className="h-3.5 w-3.5" /> Weight required</span>
                         ) : (
                           <Chip>W {item.weight ?? "–"}/10</Chip>
                         )}
@@ -494,10 +499,10 @@ function BuilderView() {
                       try {
                         const payload = JSON.parse(
                           event.dataTransfer.getData("text/plain"),
-                        ) as { kind: "new" | "item"; type?: string; id?: string };
+                        ) as { kind: "NEW" | "item"; type?: string; id?: string };
                         if (payload.kind === "item" && payload.id) {
                           moveItem(payload.id, section.id, section.items.length);
-                        } else if (payload.kind === "new" && payload.type) {
+                        } else if (payload.kind === "NEW" && payload.type) {
                           addField(payload.type, section.id, section.items.length);
                         }
                       } catch {
@@ -525,7 +530,7 @@ function BuilderView() {
                 setSectionModal(true);
               }}
             >
-              <Icon icon="lucide:plus" className="h-4 w-4" /> Add section
+              <Icon icon="tabler:plus" className="h-4 w-4" /> Add section
             </button>
           </div>
         </section>
@@ -536,13 +541,11 @@ function BuilderView() {
           item={editingItem}
           locked={locked}
           onClose={() => {
-            selectItem(null);
             setEditingId(null);
           }}
           onSave={(next) => updateItem(next.id, next)}
           onRemove={() => {
             removeItem(editingItem.id);
-            selectItem(null);
             setEditingId(null);
           }}
         />
@@ -551,10 +554,10 @@ function BuilderView() {
 
       <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-ink pt-4">
         <Button className="h-11" onClick={() => setPreview(true)}>
-          <Icon icon="lucide:eye" className="h-4 w-4" /> Preview as organizer
+          <Icon icon="tabler:eye" className="h-4 w-4" /> Preview as organizer
         </Button>
         <Button className="h-11" disabled={locked} onClick={saveDraft}>
-          <Icon icon="lucide:save" className="h-4 w-4" /> Save draft
+          <Icon icon="tabler:device-floppy" className="h-4 w-4" /> Save draft
         </Button>
         {missing.length > 0 ? (
           <Tooltip
@@ -567,7 +570,7 @@ function BuilderView() {
               disabled
               onClick={submit}
             >
-              <Icon icon="lucide:send" className="h-4 w-4" />
+              <Icon icon="tabler:send" className="h-4 w-4" />
               Submit for compliance approval
             </Button>
           </Tooltip>
@@ -578,8 +581,8 @@ function BuilderView() {
             disabled={locked}
             onClick={submit}
           >
-            <Icon icon="lucide:send" className="h-4 w-4" />
-            {builder.status === "PENDING" ? "Submitted · pending approval" : "Submit for compliance approval"}
+            <Icon icon="tabler:send" className="h-4 w-4" />
+            {builder.status === "PENDING" ? "Submitted • pending approval" : "Submit for compliance approval"}
           </Button>
         )}
       </div>
@@ -601,7 +604,7 @@ function BuilderView() {
                 setDeletingSection(null);
               }}
             >
-              <Icon icon="lucide:trash-2" className="h-4 w-4" /> Delete section
+              <Icon icon="tabler:trash" className="h-4 w-4" /> Delete section
             </Button>
           </div>
         }
@@ -633,7 +636,7 @@ function BuilderView() {
                 setSectionModal(false);
               }}
             >
-              <Icon icon="lucide:plus" className="h-4 w-4" /> Add section
+              <Icon icon="tabler:plus" className="h-4 w-4" /> Add section
             </Button>
           </div>
         }
@@ -652,7 +655,7 @@ function BuilderView() {
           <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto border border-ink bg-white p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-semibold">Preview as organizer</h3>
-              <button type="button" onClick={() => setPreview(false)} aria-label="Close"><Icon icon="lucide:x" className="h-5 w-5" /></button>
+              <button type="button" onClick={() => setPreview(false)} aria-label="Close"><Icon icon="tabler:x" className="h-5 w-5" /></button>
             </div>
             <Alert variant="info" className="mt-3">
               Read-only. This is what the organizer sees once the version is approved.
@@ -677,6 +680,14 @@ function BuilderView() {
   );
 }
 
+const VERSION_STATUS_LABEL: Record<string, string> = {
+  DRAFT: "Drafts",
+  EFFECTIVE: "Effective",
+  PENDING_APPROVAL: "Pending approval",
+  REJECTED: "Rejected",
+  SUPERSEDED: "Superseded",
+};
+
 function HistoryView({ checklistName }: { checklistName: string }) {
   const { versionsFor, builder } = useStore();
   const [tab, setTab] = useState("All");
@@ -686,19 +697,18 @@ function HistoryView({ checklistName }: { checklistName: string }) {
   const counts = useMemo(() => {
     const result: Record<string, number> = { All: versions.length };
     for (const version of versions) {
-      const key = version.status === "Draft" ? "Drafts" : version.status;
-      result[key] = (result[key] ?? 0) + 1;
+      result[version.status] = (result[version.status] ?? 0) + 1;
     }
     return result;
   }, [versions]);
 
   const statusMap: Record<string, string | null> = {
     All: null,
-    Effective: "Effective",
-    "Pending approval": "Pending approval",
-    Rejected: "Rejected",
-    Drafts: "Draft",
-    Superseded: "Superseded",
+    DRAFT: "DRAFT",
+    EFFECTIVE: "EFFECTIVE",
+    PENDING_APPROVAL: "PENDING_APPROVAL",
+    REJECTED: "REJECTED",
+    SUPERSEDED: "SUPERSEDED",
   };
 
   const rows = versions.filter((version) => {
@@ -730,7 +740,8 @@ function HistoryView({ checklistName }: { checklistName: string }) {
           key,
           label: (
             <>
-              {key} <Count value={counts[key] ?? 0} />
+              {key === "All" ? "All" : VERSION_STATUS_LABEL[key] ?? key}{" "}
+              <Count value={counts[key] ?? 0} />
             </>
           ),
         }))}
@@ -748,7 +759,7 @@ function HistoryView({ checklistName }: { checklistName: string }) {
           className="h-10"
         />
         <div className="flex h-10 items-center gap-2 border border-ink px-3 text-[12px]">
-          <Icon icon="lucide:list-checks" className="h-4 w-4" /> {builder.name}
+          <Icon icon="tabler:list-check" className="h-4 w-4" /> {builder.name}
         </div>
       </div>
 
@@ -774,10 +785,10 @@ function HistoryView({ checklistName }: { checklistName: string }) {
                   <td className="px-3 py-3">
                     <div className="flex gap-1.5">
                       <Button className="h-8 px-3 text-[12px]">
-                        <Icon icon="lucide:git-compare" className="h-3.5 w-3.5" /> Compare
+                        <Icon icon="tabler:git-compare" className="h-3.5 w-3.5" /> Compare
                       </Button>
                       <Link to={`/checklists/${encodeURIComponent(checklistName)}`} className="inline-flex h-8 items-center gap-1.5 border border-ink px-3 text-[12px] no-underline hover:bg-wash">
-                        <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                        <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View
                       </Link>
                     </div>
                   </td>

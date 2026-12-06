@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import dayjs from "dayjs";
 import { useNavigate } from "react-router-dom";
 import {
   Alert,
@@ -13,27 +14,27 @@ import {
   Tabs,
   TextInput,
 } from "../../components/ui";
-import {
-  confirmedActor,
-  organizerCompany,
-  shortEventDate,
-  stampTime,
-  verifyRows,
-} from "../../lib/compliance";
-import type { ComplianceReview } from "../../lib/data";
-import { useStore } from "../../lib/store";
-import { usePagination } from "../../lib/usePagination";
-import { useSortableRows } from "../../lib/useSortableRows";
+import { VerifyRow } from "../../lib/react/verifyRows";
+import type { ChecklistAssignment, ChecklistReview } from "../../lib/data";
+import { useStore } from "../../lib/react/store";
+import { usePagination } from "../../lib/react/usePagination";
+import { useSortableRows } from "../../lib/react/useSortableRows";
 
 export function ReviewQueuesPage() {
   const {
-    complianceReviews,
+    checklistReviews,
     checklistAssignments,
+    checklistRows,
+    apps,
     orgEvents,
     orgChecklists,
     auditAlerts,
     resolveAuditAlert,
   } = useStore();
+  const appFor = (assignment: ChecklistAssignment) =>
+    apps.find((row) => row.id === assignment.appId);
+  const checklistFor = (review: ChecklistReview) =>
+    checklistRows().find((row) => row.name === review.name);
   const navigate = useNavigate();
   const [tab, setTab] = useState<"versions" | "assignments" | "items">(
     "versions",
@@ -48,28 +49,27 @@ export function ReviewQueuesPage() {
   const [assignmentJur, setAssignmentJur] = useState("all");
   const [itemQuery, setItemQuery] = useState("");
   const [itemJur, setItemJur] = useState("all");
-  const [itemEvent, setItemEvent] = useState("all");
 
   const pendingReviews = useMemo(
     () =>
-      complianceReviews
-        .filter((review) => review.status === "pending")
+      checklistReviews
+        .filter((review) => review.status === "PENDING")
         .sort((a, b) => b.waitingHours - a.waitingHours),
-    [complianceReviews],
+    [checklistReviews],
   );
   const pendingAssignments = useMemo(
     () =>
       checklistAssignments
-        .filter((assignment) => assignment.status === "pending")
+        .filter((assignment) => assignment.status === "PENDING")
         .sort((a, b) => b.waitingHours - a.waitingHours),
     [checklistAssignments],
   );
   const confirmedRows = useMemo(
-    () => verifyRows(orgEvents, orgChecklists, "confirmed"),
+    () => VerifyRow.forState(orgEvents, orgChecklists, "CONFIRMED"),
     [orgEvents, orgChecklists],
   );
   const rejectedRows = useMemo(
-    () => verifyRows(orgEvents, orgChecklists, "rejected"),
+    () => VerifyRow.forState(orgEvents, orgChecklists, "REJECTED"),
     [orgEvents, orgChecklists],
   );
   const openAlerts = auditAlerts.filter((alert) => !alert.resolvedAt);
@@ -77,48 +77,81 @@ export function ReviewQueuesPage() {
 
   const filteredReviews = useMemo(() => {
     const query = versionQuery.trim().toLowerCase();
+    const checklistFor = (review: ChecklistReview) =>
+      checklistRows().find((row) => row.name === review.name);
     return pendingReviews.filter(
       (review) =>
-        (versionJur === "all" || review.jur === versionJur) &&
-        (versionType === "all" || review.type === versionType) &&
+        (versionJur === "all" || (checklistFor(review)?.jur ?? "") === versionJur) &&
+        (versionType === "all" || (checklistFor(review)?.type ?? "") === versionType) &&
         (!query ||
-          `${review.name} ${review.version} ${review.jur} ${review.submittedBy} ${review.scope}`
+          `${review.name} ${review.version} ${checklistFor(review)?.jur ?? ""} ${review.submittedBy} ${review.scope}`
             .toLowerCase()
             .includes(query)),
     );
-  }, [pendingReviews, versionQuery, versionJur, versionType]);
+  }, [pendingReviews, versionQuery, versionJur, versionType, checklistRows]);
 
   const filteredAssignments = useMemo(() => {
     const query = assignmentQuery.trim().toLowerCase();
+    const appFor = (assignment: ChecklistAssignment) =>
+      apps.find((row) => row.id === assignment.appId);
     return pendingAssignments.filter(
       (assignment) =>
-        (assignmentJur === "all" || assignment.jur === assignmentJur) &&
+        (assignmentJur === "all" ||
+          (appFor(assignment)?.jur ?? "") === assignmentJur) &&
         (!query ||
-          `${assignment.eventName} ${assignment.appId} ${assignment.company} ${assignment.checklistName} ${assignment.checklistVersion} ${assignment.jur}`
+          `${appFor(assignment)?.name ?? ""} ${assignment.appId} ${appFor(assignment)?.company.name ?? ""} ${assignment.checklistName} ${assignment.checklistVersion} ${appFor(assignment)?.jur ?? ""}`
             .toLowerCase()
             .includes(query)),
     );
-  }, [pendingAssignments, assignmentQuery, assignmentJur]);
+  }, [pendingAssignments, assignmentQuery, assignmentJur, apps]);
 
-  const filteredRows = useMemo(() => {
+  const filteredEventGroups = useMemo(() => {
     const query = itemQuery.trim().toLowerCase();
-    return confirmedRows.filter(
-      (row) =>
-        (itemJur === "all" || row.event.jur === itemJur) &&
-        (itemEvent === "all" || row.event.id === itemEvent) &&
-        (!query ||
-          `${row.item.text} ${row.event.name} ${row.event.reference} ${row.event.submittedBy} ${row.event.jur} ${row.item.confirmedBy ?? ""}`
-            .toLowerCase()
-            .includes(query)),
-    );
-  }, [confirmedRows, itemQuery, itemJur, itemEvent]);
+    const groups = new Map<
+      string,
+      {
+        event: VerifyRow["event"];
+        checklist: VerifyRow["checklist"];
+        rows: VerifyRow[];
+        pending: number;
+        custom: number;
+      }
+    >();
+    for (const row of confirmedRows) {
+      if (itemJur !== "all" && row.event.jur !== itemJur) continue;
+      const current = groups.get(row.event.id) ?? {
+        event: row.event,
+        checklist: row.checklist,
+        rows: [],
+        pending: 0,
+        custom: 0,
+      };
+      current.rows.push(row);
+      current.pending += 1;
+      if (row.kind === "Custom risk item") current.custom += 1;
+      groups.set(row.event.id, current);
+    }
+    return [...groups.values()]
+      .filter((group) => {
+        if (!query) return true;
+        const eventText =
+          `${group.event.name} ${group.event.id} ${group.event.company.name} ${group.event.submittedBy} ${group.event.jur}`.toLowerCase();
+        return (
+          eventText.includes(query) ||
+          group.rows.some((row) =>
+            row.item.text.toLowerCase().includes(query),
+          )
+        );
+      })
+      .sort((a, b) => Date.parse(a.event.date) - Date.parse(b.event.date));
+  }, [confirmedRows, itemQuery, itemJur]);
 
   const versionsSorted = useSortableRows(
     filteredReviews,
     {
       name: (review) => review.name,
       version: (review) => review.version,
-      jur: (review) => review.jur,
+      jur: (review) => checklistFor(review)?.jur ?? "",
       scope: (review) => review.scope,
       submittedBy: (review) => review.submittedBy,
       waiting: (review) => review.waitingHours,
@@ -128,28 +161,16 @@ export function ReviewQueuesPage() {
   const assignmentsSorted = useSortableRows(
     filteredAssignments,
     {
-      eventName: (assignment) => assignment.eventName,
+      eventName: (assignment) => appFor(assignment)?.name ?? "",
       checklistName: (assignment) => assignment.checklistName,
       customItems: (assignment) => assignment.customItems.length,
-      jur: (assignment) => assignment.jur,
+      jur: (assignment) => appFor(assignment)?.jur ?? "",
       submittedBy: (assignment) => assignment.submittedBy,
       waiting: (assignment) => assignment.waitingHours,
     },
     { key: "waiting", direction: "desc" },
   );
-  const itemsSorted = useSortableRows(
-    filteredRows,
-    {
-      item: (row) => row.item.text,
-      event: (row) => row.event.name,
-      organizer: (row) => confirmedActor(row.item.confirmedBy),
-      confirmed: (row) =>
-        stampTime(row.item.confirmedBy?.split(" · ")[1]),
-      eventDate: (row) => Date.parse(row.event.date),
-      weight: (row) => row.item.weight ?? 0,
-    },
-    { key: "eventDate", direction: "asc" },
-  );
+
 
   const versionsPaged = usePagination(
     versionsSorted.rows,
@@ -161,10 +182,10 @@ export function ReviewQueuesPage() {
     10,
     `${assignmentQuery}|${assignmentJur}|${assignmentsSorted.sort.key}|${assignmentsSorted.sort.direction}`,
   );
-  const itemsPaged = usePagination(
-    itemsSorted.rows,
+  const eventGroupsPaged = usePagination(
+    filteredEventGroups,
     10,
-    `${itemQuery}|${itemJur}|${itemEvent}|${itemsSorted.sort.key}|${itemsSorted.sort.direction}`,
+    `${itemQuery}|${itemJur}`,
   );
 
   return (
@@ -197,8 +218,8 @@ export function ReviewQueuesPage() {
             <Icon
               icon={
                 openAlerts.length > 0
-                  ? "lucide:triangle-alert"
-                  : "lucide:shield-check"
+                  ? "tabler:alert-triangle"
+                  : "tabler:shield-check"
               }
               className={`h-3.5 w-3.5 ${
                 openAlerts.length > 0 ? "" : "text-success"
@@ -301,7 +322,7 @@ export function ReviewQueuesPage() {
               className="h-10"
             >
               <option value="all">All jurisdictions</option>
-              {[...new Set(pendingReviews.map((review) => review.jur))].map(
+              {[...new Set(pendingReviews.map((review) => checklistFor(review)?.jur ?? ""))].map(
                 (value) => (
                   <option key={value} value={value}>
                     {value}
@@ -317,7 +338,7 @@ export function ReviewQueuesPage() {
               className="h-10"
             >
               <option value="all">All types</option>
-              {[...new Set(pendingReviews.map((review) => review.type))].map(
+              {[...new Set(pendingReviews.map((review) => checklistFor(review)?.type ?? ""))].map(
                 (value) => (
                   <option key={value} value={value}>
                     {value}
@@ -430,7 +451,7 @@ export function ReviewQueuesPage() {
             >
               <option value="all">All jurisdictions</option>
               {[
-                ...new Set(pendingAssignments.map((assignment) => assignment.jur)),
+                ...new Set(pendingAssignments.map((assignment) => appFor(assignment)?.jur ?? "")),
               ].map((value) => (
                 <option key={value} value={value}>
                   {value}
@@ -496,9 +517,9 @@ export function ReviewQueuesPage() {
                       className="border-b border-ink/10 last:border-b-0"
                     >
                       <td className="px-3 py-3">
-                        <div className="font-medium">{assignment.eventName}</div>
+                        <div className="font-medium">{appFor(assignment)?.name ?? assignment.appId}</div>
                         <div className="text-[11px] text-muted">
-                          {assignment.appId} · {assignment.company}
+                          {assignment.appId} • {appFor(assignment)?.company.name ?? "—"}
                         </div>
                       </td>
                       <td className="px-3 py-3">
@@ -511,7 +532,7 @@ export function ReviewQueuesPage() {
                         {assignment.customItems.length} item
                         {assignment.customItems.length === 1 ? "" : "s"}
                       </td>
-                      <td className="px-3 py-3">{assignment.jur}</td>
+                      <td className="px-3 py-3">{appFor(assignment)?.jur ?? "—"}</td>
                       <td className="px-3 py-3">{assignment.submittedBy}</td>
                       <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px] font-medium">
                         {assignment.waitingHours}h
@@ -525,7 +546,7 @@ export function ReviewQueuesPage() {
                         >
                           Review{" "}
                           <Icon
-                            icon="lucide:arrow-right"
+                            icon="tabler:arrow-right"
                             className="h-3.5 w-3.5"
                           />
                         </Button>
@@ -583,137 +604,76 @@ export function ReviewQueuesPage() {
                 ),
               )}
             </SelectField>
-            <SelectField
-              label="Event"
-              value={itemEvent}
-              onChange={(event) => setItemEvent(event.target.value)}
-              fieldClassName="w-[220px]"
-              className="h-10"
-            >
-              <option value="all">All events</option>
-              {[
-                ...new Map(
-                  confirmedRows.map((row) => [row.event.id, row.event]),
-                ).values(),
-              ].map((event) => (
-                <option key={event.id} value={event.id}>
-                  {event.name}
-                </option>
-              ))}
-            </SelectField>
           </div>
 
           <div className="mt-3 overflow-x-auto border border-ink">
-            <table className="w-full min-w-[1080px] border-collapse text-sm">
+            <table className="w-full min-w-[980px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-ink bg-wash text-left">
-                  <SortableTh
-                    label="Item"
-                    sortKey="item"
-                    sort={itemsSorted.sort}
-                    onSort={itemsSorted.toggle}
-                  />
-                  <SortableTh
-                    label="Event"
-                    sortKey="event"
-                    sort={itemsSorted.sort}
-                    onSort={itemsSorted.toggle}
-                  />
-                  <SortableTh
-                    label="Organizer"
-                    sortKey="organizer"
-                    sort={itemsSorted.sort}
-                    onSort={itemsSorted.toggle}
-                  />
-                  <SortableTh
-                    label="Organizer confirmed"
-                    sortKey="confirmed"
-                    sort={itemsSorted.sort}
-                    onSort={itemsSorted.toggle}
-                  />
-                  <SortableTh
-                    label="Event date"
-                    sortKey="eventDate"
-                    sort={itemsSorted.sort}
-                    onSort={itemsSorted.toggle}
-                  />
-                  <th className="px-3 py-2.5 text-[12px] font-semibold">
-                    Status
-                  </th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Event</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Company</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Jurisdiction</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Organizer</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Event date</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Awaiting verification</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Custom risk items</th>
                   <th className="px-3 py-2.5" />
                 </tr>
               </thead>
               <tbody>
-                {itemsPaged.pageItems.length === 0 ? (
+                {eventGroupsPaged.pageItems.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-3 py-10 text-center text-muted">
+                    <td colSpan={8} className="px-3 py-10 text-center text-muted">
                       Nothing is waiting for verification.
                     </td>
                   </tr>
                 ) : (
-                  itemsPaged.pageItems.map(({ event, item, kind }) => {
-                    const actor = confirmedActor(item.confirmedBy);
-                    const at = item.confirmedBy?.split(" · ")[1] ?? "—";
-                    return (
-                      <tr
-                        key={`${event.id}-${item.id}`}
-                        className="border-b border-ink/10 last:border-b-0"
-                      >
-                        <td className="max-w-[300px] px-3 py-3">
-                          <div className="font-medium">{item.text}</div>
-                          <div className="text-[11px] text-muted">
-                            {kind}
-                            {item.weight ? ` · weight ${item.weight}` : ""}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3">{event.name}</td>
-                        <td className="px-3 py-3">
-                          <div>{actor}</div>
-                          <div className="text-[11px] text-muted">
-                            {organizerCompany(event)}
-                          </div>
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-3 text-[13px]">
-                          <span className="inline-flex items-center gap-1">
-                            <Icon
-                              icon="lucide:check"
-                              className="h-3 w-3 text-success"
-                            />
-                            {at}
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-3">
-                          {shortEventDate(event.date)}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-3 text-[12px]">
-                          Awaiting verification
-                        </td>
-                        <td className="px-3 py-3 text-right">
-                          <Button
-                            className="h-9 px-3 text-[12px]"
-                            onClick={() =>
-                              navigate(`/verify/${event.id}/${item.id}`)
-                            }
-                          >
-                            Verify{" "}
-                            <Icon icon="lucide:arrow-right" className="h-3.5 w-3.5" />
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })
+                  eventGroupsPaged.pageItems.map((group) => (
+                    <tr
+                      key={group.event.id}
+                      className="border-b border-ink/10 last:border-b-0"
+                    >
+                      <td className="px-3 py-3">
+                        <div className="font-medium">{group.event.name}</div>
+                        <div className="text-[11px] text-muted">{group.event.id}</div>
+                      </td>
+                      <td className="px-3 py-3">{group.event.company.name}</td>
+                      <td className="px-3 py-3">{group.event.jur}</td>
+                      <td className="px-3 py-3">{group.event.submittedBy}</td>
+                      <td className="whitespace-nowrap px-3 py-3">
+                        {dayjs(group.event.date).isValid()
+                          ? dayjs(group.event.date).format("ddd D MMM YYYY")
+                          : group.event.date}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px] font-medium">
+                        {group.pending} item{group.pending === 1 ? "" : "s"}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3 text-[12px]">
+                        {group.custom}
+                      </td>
+                      <td className="px-3 py-3 text-right">
+                        <Button
+                          className="h-9 px-3 text-[12px]"
+                          onClick={() => navigate(`/verify/${group.event.id}`)}
+                        >
+                          Review items{" "}
+                          <Icon icon="tabler:arrow-right" className="h-3.5 w-3.5" />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
           </div>
           <Pagination
-            page={itemsPaged.page}
-            totalPages={itemsPaged.totalPages}
-            start={itemsPaged.start}
-            end={itemsPaged.end}
-            total={itemsPaged.total}
-            onChange={itemsPaged.setPage}
-            label="items"
+            page={eventGroupsPaged.page}
+            totalPages={eventGroupsPaged.totalPages}
+            start={eventGroupsPaged.start}
+            end={eventGroupsPaged.end}
+            total={eventGroupsPaged.total}
+            onChange={eventGroupsPaged.setPage}
+            label="events"
           />
         </section>
       )}
@@ -723,7 +683,7 @@ export function ReviewQueuesPage() {
       confirmedRows.length === 0 ? (
         <div className="mt-8">
           <EmptyState
-            icon={<Icon icon="lucide:badge-check" className="h-8 w-8" />}
+            icon={<Icon icon="tabler:rosette-discount-check" className="h-8 w-8" />}
             title="Queue clear"
             body="Every checklist template, event checklist assignment and confirmed event item has a decision."
           />
@@ -737,9 +697,11 @@ function ReviewRow({
   review,
   onOpen,
 }: {
-  review: ComplianceReview;
+  review: ChecklistReview;
   onOpen: () => void;
 }) {
+  const { checklistRows } = useStore();
+  const checklist = checklistRows().find((row) => row.name === review.name);
   return (
     <tr className="border-b border-ink/10 last:border-b-0">
       <td className="max-w-[320px] px-3 py-3">
@@ -749,7 +711,7 @@ function ReviewRow({
       <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px]">
         {review.version}
       </td>
-      <td className="px-3 py-3">{review.jur}</td>
+      <td className="px-3 py-3">{checklist?.jur ?? "—"}</td>
       <td className="px-3 py-3">{review.scope}</td>
       <td className="px-3 py-3">{review.submittedBy}</td>
       <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px] font-medium">
@@ -757,7 +719,7 @@ function ReviewRow({
       </td>
       <td className="px-3 py-3 text-right">
         <Button className="h-9 px-3 text-[12px]" onClick={onOpen}>
-          Review <Icon icon="lucide:arrow-right" className="h-3.5 w-3.5" />
+          Review <Icon icon="tabler:arrow-right" className="h-3.5 w-3.5" />
         </Button>
       </td>
     </tr>

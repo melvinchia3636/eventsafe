@@ -1,5 +1,5 @@
 import type { OrgChecklistItem } from "../../lib/data";
-import { Icon, SelectField, TextInput } from "../ui";
+import { cn, Icon, SelectField, TextInput, ToggleSwitch } from "../ui";
 
 export function OrgItemField({
   item,
@@ -12,15 +12,36 @@ export function OrgItemField({
 }) {
   if (item.type === "YES/NO") {
     return (
-      <SelectField
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-10"
-      >
-        <option value="">Choose…</option>
-        <option value="Yes">Yes</option>
-        <option value="No">No</option>
-      </SelectField>
+      <div className="flex h-10 items-center gap-3">
+        <button
+          type="button"
+          onClick={() => onChange("No")}
+          className={cn(
+            "cursor-pointer text-[12px] transition-colors",
+            value === "No" ? "font-medium text-ink" : "text-muted hover:text-ink",
+          )}
+        >
+          No
+        </button>
+        <ToggleSwitch
+          checked={value === "Yes"}
+          onChange={(checked) => onChange(checked ? "Yes" : "No")}
+          label={item.text}
+        />
+        <button
+          type="button"
+          onClick={() => onChange("Yes")}
+          className={cn(
+            "cursor-pointer text-[12px] transition-colors",
+            value === "Yes" ? "font-medium text-ink" : "text-muted hover:text-ink",
+          )}
+        >
+          Yes
+        </button>
+        {!value && (
+          <span className="text-[11px] text-muted">Select an answer</span>
+        )}
+      </div>
     );
   }
 
@@ -29,6 +50,7 @@ export function OrgItemField({
       <SelectField
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        aria-label={item.text}
         className="h-10"
       >
         <option value="">Choose…</option>
@@ -44,7 +66,7 @@ export function OrgItemField({
   if (item.type === "FILE") {
     return (
       <label className="flex cursor-pointer items-center gap-2 border border-dashed border-ink/60 px-3 py-2 text-[12px] hover:bg-wash">
-        <Icon icon="lucide:upload" className="h-4 w-4" />
+        <Icon icon="tabler:upload" className="h-4 w-4" />
         <span className="min-w-0 flex-1 truncate">
           {value || "Choose a file to attach"}
         </span>

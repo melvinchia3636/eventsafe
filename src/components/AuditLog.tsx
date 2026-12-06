@@ -1,31 +1,34 @@
-import { entryHash } from "../lib/audit";
-import type { AuditEntry, AuditKind } from "../lib/data";
-import { useStore } from "../lib/store";
+import { AuditChain } from "../lib/models/audit";
+import type { AuditEntry } from "../lib/data";
+import { useStore } from "../lib/react/store";
 import { Icon } from "./ui";
 
-const KIND_ICON: Record<AuditKind, string> = {
-  submit: "lucide:send",
-  assign: "lucide:file-text",
-  confirm: "lucide:check",
-  verify: "lucide:check-check",
-  reject: "lucide:circle-x",
-  approve: "lucide:badge-check",
-  publish: "lucide:upload",
-  update: "lucide:pencil",
-  certificate: "lucide:shield-check",
+const KIND_ICON: Record<string, string> = {
+  SUBMIT: "tabler:send",
+  ASSIGN: "tabler:file-text",
+  CONFIRM: "tabler:check",
+  VERIFY: "tabler:checks",
+  REJECT: "tabler:circle-x",
+  APPROVE: "tabler:rosette-discount-check",
+  PUBLISH: "tabler:upload",
+  UPDATE: "tabler:pencil",
+  CERTIFICATE: "tabler:shield-check",
 };
 
 export function AuditLog({ entries }: { entries: AuditEntry[] }) {
   const { notify } = useStore();
 
-  let previous = "00000000";
-  const chained = entries.map((entry, index) => {
-    const hash = entryHash(previous, entry);
-    const item = { ...entry, hash, previous, sequence: index + 1 };
-    previous = hash;
-    return item;
+  const chain = new AuditChain();
+  const chained = entries.map((entry) => {
+    const link = chain.append(entry);
+    return {
+      ...link.entry,
+      hash: link.hash,
+      previous: link.previous,
+      sequence: link.sequence,
+    };
   });
-  const head = chained[chained.length - 1]?.hash ?? "00000000";
+  const head = chain.head;
   const ordered = [...chained].reverse();
 
   return (
@@ -34,11 +37,11 @@ export function AuditLog({ entries }: { entries: AuditEntry[] }) {
         <h2 className="text-[16px] font-semibold">Audit log</h2>
         <div className="flex flex-wrap items-center gap-3 text-[11px]">
           <span className="inline-flex items-center gap-1 font-medium text-success">
-            <Icon icon="lucide:shield-check" className="h-3.5 w-3.5" />
+            <Icon icon="tabler:shield-check" className="h-3.5 w-3.5" />
             Tamper-evident
           </span>
           <span className="font-mono text-[10px] text-muted">
-            {entries.length} entries · head {head.slice(0, 8)}
+            {entries.length} entries • head {head.slice(0, 8)}
           </span>
           <button
             type="button"
@@ -60,7 +63,7 @@ export function AuditLog({ entries }: { entries: AuditEntry[] }) {
         ) : (
           <ol className="relative ml-2 flex flex-col gap-5 border-l border-ink/20 pl-5">
             {ordered.map((entry) => {
-              const rejected = entry.kind === "reject";
+              const rejected = entry.kind === "REJECT";
               return (
                 <li key={entry.id} className="relative">
                   <span
@@ -85,8 +88,8 @@ export function AuditLog({ entries }: { entries: AuditEntry[] }) {
                     <p className="mt-0.5 text-[12px]">{entry.detail}</p>
                   ) : null}
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-muted">
-                    <Icon icon="lucide:link" className="h-3 w-3" />
-                    #{String(entry.sequence).padStart(3, "0")} · {entry.hash}
+                    <Icon icon="tabler:link" className="h-3 w-3" />
+                    #{String(entry.sequence).padStart(3, "0")} • {entry.hash}
                     <span className="opacity-60">
                       chained from {entry.previous.slice(0, 8)}
                     </span>

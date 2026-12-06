@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { USERS } from "../../lib/data";
-import { useStore } from "../../lib/store";
+import { Company, USERS } from "../../lib/data";
+import { useStore } from "../../lib/react/store";
 import { Button, Icon, SelectField, TextareaField, TextInput } from "../ui";
 
 const EVENT_TYPES = ["Street marathon", "Festival", "Night market", "Parade", "Fun run", "Other"];
@@ -19,8 +19,8 @@ const JURISDICTIONS = [
 ];
 
 const INITIAL_DOCS = [
-  { name: "route-map-10km.pdf", size: "1.8 MB" },
-  { name: "public-liability-insurance.pdf", size: "0.6 MB" },
+  { fileName: "route-map-10km.pdf", sizeBytes: 1887436 },
+  { fileName: "public-liability-insurance.pdf", sizeBytes: 629145 },
 ];
 
 function formatSize(bytes: number) {
@@ -50,7 +50,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
   const [attendance, setAttendance] = useState("");
   const [jurisdiction, setJurisdiction] = useState("");
   const [notes, setNotes] = useState("");
-  const [planFile, setPlanFile] = useState<{ name: string; size: string } | null>(null);
+  const [planFile, setPlanFile] = useState<{ fileName: string; sizeBytes: number } | null>(null);
   const [docs, setDocs] = useState(INITIAL_DOCS);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const docInput = useRef<HTMLInputElement>(null);
@@ -58,7 +58,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
   const addPlan = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      setPlanFile({ name: file.name, size: formatSize(file.size) });
+      setPlanFile({ fileName: file.name, sizeBytes: file.size });
       setErrors((current) => ({ ...current, plan: "" }));
     }
   };
@@ -68,7 +68,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
     if (!files.length) return;
     setDocs((current) => [
       ...current,
-      ...files.map((file) => ({ name: file.name, size: formatSize(file.size) })),
+      ...files.map((file) => ({ fileName: file.name, sizeBytes: file.size })),
     ]);
     event.target.value = "";
   };
@@ -102,14 +102,25 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
       type: eventType,
       date: formatEventDate(startsAt),
       jur: jurisdiction,
-      submittedBy: USERS.org.name,
+      submittedBy: USERS.EVENT_ORGANIZER.name,
+      company:
+        USERS.EVENT_ORGANIZER.company ?? new Company({ name: "Pace Events Sdn Bhd" }),
       documents: [
         ...(planFile
-          ? [{ name: planFile.name, meta: `Event plan · required · ${planFile.size}` }]
+          ? [
+              {
+                fileName: planFile.fileName,
+                documentType: "Event plan",
+                required: true,
+                sizeBytes: planFile.sizeBytes,
+              },
+            ]
           : []),
         ...docs.map((doc) => ({
-          name: doc.name,
-          meta: `Supporting document · ${doc.size}`,
+          fileName: doc.fileName,
+          documentType: "Supporting document",
+          required: false,
+          sizeBytes: doc.sizeBytes,
         })),
       ],
     });
@@ -209,7 +220,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
               event.preventDefault();
               const file = event.dataTransfer.files?.[0];
               if (file) {
-                setPlanFile({ name: file.name, size: formatSize(file.size) });
+                setPlanFile({ fileName: file.name, sizeBytes: file.size });
                 setErrors((current) => ({ ...current, plan: "" }));
               }
             }}
@@ -217,9 +228,9 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
               errors.plan ? "border-danger" : "border-ink/60"
             }`}
           >
-            <Icon icon="lucide:upload" className="h-5 w-5" />
+            <Icon icon="tabler:upload" className="h-5 w-5" />
             <span className="text-[13px] font-medium">Drag a file here or choose a file</span>
-            <span className="text-[11px] text-muted">PDF, JPG or PNG · up to 20 MB</span>
+            <span className="text-[11px] text-muted">PDF, JPG or PNG • up to 20 MB</span>
             <input
               type="file"
               accept=".pdf,.jpg,.jpeg,.png"
@@ -230,10 +241,10 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
           {planFile && (
             <div className="flex items-center justify-between gap-3 border border-ink/20 px-3 py-2 text-[12px]">
               <span className="flex min-w-0 items-center gap-1.5">
-                <Icon icon="lucide:check" className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{planFile.name}</span>
+                <Icon icon="tabler:check" className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{planFile.fileName}</span>
               </span>
-              <span className="shrink-0 text-muted">{planFile.size}</span>
+              <span className="shrink-0 text-muted">{formatSize(planFile.sizeBytes)}</span>
             </div>
           )}
           {errors.plan && (
@@ -248,12 +259,12 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
           <div className="border border-ink">
             {docs.map((doc) => (
               <div
-                key={`${doc.name}-${doc.size}`}
+                key={`${doc.fileName}-${doc.sizeBytes}`}
                 className="flex items-center gap-3 border-b border-ink/10 px-3 py-2 text-[12px] last:border-b-0"
               >
-                <Icon icon="lucide:check" className="h-3.5 w-3.5 shrink-0" />
+                <Icon icon="tabler:check" className="h-3.5 w-3.5 shrink-0" />
                 <span className="min-w-0 flex-1 truncate">
-                  {doc.name} · {doc.size}
+                  {doc.fileName} • {formatSize(doc.sizeBytes)}
                 </span>
                 <button
                   type="button"
@@ -274,7 +285,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
               className="h-10 w-full"
               onClick={() => docInput.current?.click()}
             >
-              <Icon icon="lucide:plus" className="h-4 w-4" /> Add another document
+              <Icon icon="tabler:plus" className="h-4 w-4" /> Add another document
             </Button>
             <input ref={docInput} type="file" multiple className="hidden" onChange={addDocs} />
           </div>
@@ -285,12 +296,12 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
         <Button
           type="button"
           className="h-11"
-          onClick={() => notify("Draft saved · application not submitted", "info")}
+          onClick={() => notify("Draft saved • application not submitted", "info")}
         >
-          <Icon icon="lucide:save" className="h-4 w-4" /> Save as draft
+          <Icon icon="tabler:device-floppy" className="h-4 w-4" /> Save as draft
         </Button>
         <Button type="submit" variant="primary" className="h-11">
-          <Icon icon="lucide:send" className="h-4 w-4" /> Submit application
+          <Icon icon="tabler:send" className="h-4 w-4" /> Submit application
         </Button>
       </div>
     </form>

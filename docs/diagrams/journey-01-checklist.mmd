@@ -1,0 +1,21 @@
+---
+title: "Step 1 of 3 — Get your checklist"
+---
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "DM Sans", "fontSize": "16px", "primaryColor": "#EEF2FF", "primaryBorderColor": "#6366F1", "primaryTextColor": "#1F2937", "lineColor": "#64748B"}, "flowchart": {"curve": "basis", "nodeSpacing": 45, "rankSpacing": 55, "padding": 12}}}%%
+flowchart TB
+  S(["Start"]) --> A("<b>Event Organizer</b><br/>1. Submits event details")
+  A --> B("<b>Content Specialist</b><br/>2. Reviews the application")
+  B --> B2("<b>Content Specialist</b><br/>3. Assigns the checklist and optional custom items")
+  B2 --> P("<b>Compliance Officer</b><br/>4. Reviews and approves the assignment")
+  P --> C("<b>EventSafe System</b><br/>5. Sends the event checklist to the Event Organizer")
+  C --> T(["Next: confirm your items"])
+  classDef organizer fill:#EEF2FF,stroke:#6366F1,color:#1F2937
+  classDef content fill:#F5F3FF,stroke:#8B5CF6,color:#1F2937
+  classDef compliance fill:#FFF7ED,stroke:#F59E0B,color:#7C2D12
+  classDef system fill:#ECFEFF,stroke:#06B6D4,color:#164E63
+  classDef startend fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class A organizer
+  class B,B2 content
+  class P compliance
+  class C system
+  class S,T startend

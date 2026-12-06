@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { useStore } from "../lib/store";
-import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { useStore } from "../lib/react/store";
+import { useDocumentTitle } from "../lib/react/useDocumentTitle";
 import { USERS } from "../lib/data";
 import { Alert, Button, CodeInput, Icon, Logo, TextInput } from "../components/ui";
 import { Toast } from "../components/ui/Toast";
 
-const DEMO_ACCOUNTS = [USERS.cs, USERS.org, USERS.co];
+const DEMO_ACCOUNTS = [USERS.CONTENT_SPECIALIST, USERS.EVENT_ORGANIZER, USERS.COMPLIANCE_OFFICER];
 
 export function LoginPage() {
   const { role, login, notify } = useStore();
@@ -62,7 +62,7 @@ export function LoginPage() {
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] opacity-80">
+            <p className="mt-1.5 text-[11px]">
               Click an account to fill the email. Any password and any 6-digit code will sign
               you in.
             </p>
@@ -71,7 +71,7 @@ export function LoginPage() {
 
         <div className="mt-7 flex flex-col gap-5">
           <TextInput
-            label={<span className="inline-flex items-center gap-1.5"><Icon icon="lucide:mail" className="h-3.5 w-3.5" /> Email address</span>}
+            label={<span className="inline-flex items-center gap-1.5"><Icon icon="tabler:mail" className="h-3.5 w-3.5" /> Email address</span>}
             type="email"
             autoComplete="username"
             value={email}
@@ -81,7 +81,7 @@ export function LoginPage() {
           />
 
           <TextInput
-            label={<span className="inline-flex items-center gap-1.5"><Icon icon="lucide:lock" className="h-3.5 w-3.5" /> Password</span>}
+            label={<span className="inline-flex items-center gap-1.5"><Icon icon="tabler:lock" className="h-3.5 w-3.5" /> Password</span>}
             type="password"
             autoComplete="current-password"
             value={password}
@@ -100,19 +100,19 @@ export function LoginPage() {
           />
 
           <CodeInput
-            label={<span className="inline-flex items-center gap-1.5"><Icon icon="lucide:key-round" className="h-3.5 w-3.5" /> 6-digit security code</span>}
+            label={<span className="inline-flex items-center gap-1.5"><Icon icon="tabler:key" className="h-3.5 w-3.5" /> 6-digit security code</span>}
             value={code}
             onChange={setCode}
             error={errors.code}
           />
 
           <Button type="submit" variant="primary" className="h-12 w-full">
-            <Icon icon="lucide:log-in" className="h-4 w-4" />
+            <Icon icon="tabler:login" className="h-4 w-4" />
             Sign in
           </Button>
 
           <p className="flex items-center gap-2 text-[11px] leading-4 text-muted">
-            <Icon icon="lucide:shield-check" className="h-4 w-4 shrink-0" />
+            <Icon icon="tabler:shield-check" className="h-4 w-4 shrink-0" />
             Encrypted connection (TLS 1.2+). Every sign-in is written to the audit log.
           </p>
         </div>

@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { verifyRows } from "../lib/compliance";
-import { useStore } from "../lib/store";
+import { VerifyRow } from "../lib/react/verifyRows";
+import { useStore } from "../lib/react/store";
+
+const REVIEW_STATUS_LABEL: Record<string, string> = {
+  PENDING: "Pending",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+};
 import { Icon } from "./ui";
 
 interface SearchResult {
@@ -18,8 +24,8 @@ export function GlobalSearch() {
     apps,
     orgEvents,
     orgChecklists,
-    versions,
-    complianceReviews,
+    checklists,
+    checklistReviews,
     checklistAssignments,
   } = useStore();
   const navigate = useNavigate();
@@ -43,108 +49,110 @@ export function GlobalSearch() {
       values.some((value) => value?.toLowerCase().includes(term));
     const items: SearchResult[] = [];
 
-    if (role === "co") {
-      for (const review of complianceReviews) {
+    if (role === "COMPLIANCE_OFFICER") {
+      for (const review of checklistReviews) {
+        const checklist = checklists.find((row) => row.name === review.name);
         if (
-          (review.status === "pending" || review.status === "rejected") &&
-          matches(review.name, review.version, review.jur, review.submittedBy)
+          (review.status === "PENDING" || review.status === "REJECTED") &&
+          matches(review.name, review.version, checklist?.jur, review.submittedBy)
         ) {
           items.push({
             key: `review-${review.id}`,
-            label: `${review.name} · ${review.version}`,
-            meta: `Checklist version · ${review.status}`,
-            icon: "lucide:list-checks",
+            label: `${review.name} • ${review.version}`,
+            meta: `Checklist version • ${REVIEW_STATUS_LABEL[review.status] ?? review.status}`,
+            icon: "tabler:list-check",
             to: `/review/${review.id}`,
           });
         }
       }
       for (const assignment of checklistAssignments) {
+        const event = apps.find((row) => row.id === assignment.appId);
         if (
-          (assignment.status === "pending" ||
-            assignment.status === "rejected") &&
+          (assignment.status === "PENDING" ||
+            assignment.status === "REJECTED") &&
           matches(
-            assignment.eventName,
+            event?.name,
             assignment.appId,
-            assignment.company,
+            event?.company.name,
             assignment.checklistName,
-            assignment.jur,
+            event?.jur,
           )
         ) {
           items.push({
             key: `assignment-${assignment.id}`,
-            label: `${assignment.eventName} · ${assignment.checklistName}`,
-            meta: `Event checklist · ${assignment.status}`,
-            icon: "lucide:clipboard-check",
+            label: `${event?.name ?? assignment.appId} • ${assignment.checklistName}`,
+            meta: `Event checklist • ${REVIEW_STATUS_LABEL[assignment.status] ?? assignment.status}`,
+            icon: "tabler:clipboard-check",
             to: `/assignment/${assignment.id}`,
           });
         }
       }
-      for (const row of verifyRows(orgEvents, orgChecklists, "confirmed")) {
+      for (const row of VerifyRow.forState(orgEvents, orgChecklists, "CONFIRMED")) {
         if (
-          matches(row.item.text, row.event.name, row.event.reference, row.event.jur)
+          matches(row.item.text, row.event.name, row.event.id, row.event.jur)
         ) {
           items.push({
             key: `verify-${row.event.id}-${row.item.id}`,
             label: row.item.text,
-            meta: `${row.event.name} · awaiting verification`,
-            icon: "lucide:check-check",
-            to: `/verify/${row.event.id}/${row.item.id}`,
+            meta: `${row.event.name} • awaiting verification`,
+            icon: "tabler:checks",
+            to: `/verify/${row.event.id}`,
           });
         }
       }
       for (const event of orgEvents) {
-        if (matches(event.name, event.reference, event.jur, event.submittedBy)) {
+        if (matches(event.name, event.id, event.jur, event.submittedBy)) {
           items.push({
             key: `event-${event.id}`,
             label: event.name,
-            meta: `Event trail · ${event.reference}`,
-            icon: "lucide:scroll-text",
+            meta: `Event trail • ${event.id}`,
+            icon: "tabler:file-description",
             to: `/audit/event/${event.id}`,
           });
         }
       }
-      for (const name of new Set(versions.map((version) => version.name))) {
+      for (const name of new Set(checklists.map((checklist) => checklist.name))) {
         if (matches(name)) {
           items.push({
             key: `checklist-${name}`,
             label: name,
             meta: "Checklist trail",
-            icon: "lucide:list-checks",
+            icon: "tabler:list-check",
             to: `/audit/checklist/${encodeURIComponent(name)}`,
           });
         }
       }
-    } else if (role === "org") {
+    } else if (role === "EVENT_ORGANIZER") {
       for (const event of orgEvents) {
-        if (matches(event.name, event.reference, event.jur, event.submittedBy)) {
+        if (matches(event.name, event.id, event.jur, event.submittedBy)) {
           items.push({
             key: event.id,
             label: event.name,
-            meta: `${event.reference} · ${event.date}`,
-            icon: "lucide:calendar-days",
+            meta: `${event.id} • ${event.date}`,
+            icon: "tabler:calendar-event",
             to: `/events/${event.id}`,
           });
         }
       }
     } else {
       for (const app of apps) {
-        if (matches(app.name, app.id, app.company, app.jur)) {
+        if (matches(app.name, app.id, app.company.name, app.jur)) {
           items.push({
             key: app.id,
             label: app.name,
-            meta: `${app.id} · ${app.company}`,
-            icon: "lucide:clipboard-list",
+            meta: `${app.id} • ${app.company.name}`,
+            icon: "tabler:clipboard-list",
             to: `/app/${app.id}`,
           });
         }
       }
-      for (const name of new Set(versions.map((version) => version.name))) {
+      for (const name of new Set(checklists.map((checklist) => checklist.name))) {
         if (matches(name)) {
           items.push({
             key: name,
             label: name,
             meta: "Checklist",
-            icon: "lucide:list-checks",
+            icon: "tabler:list-check",
             to: `/checklists/${encodeURIComponent(name)}`,
           });
         }
@@ -155,12 +163,12 @@ export function GlobalSearch() {
   }, [
     apps,
     checklistAssignments,
-    complianceReviews,
+    checklistReviews,
     orgChecklists,
     orgEvents,
     query,
     role,
-    versions,
+    checklists,
   ]);
 
   const select = (result: SearchResult) => {
@@ -173,7 +181,7 @@ export function GlobalSearch() {
     <div ref={rootRef} className="relative ml-6 hidden min-w-0 max-w-[520px] flex-1 lg:block">
       <div className="relative">
         <Icon
-          icon="lucide:search"
+          icon="tabler:search"
           className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
         />
         <input

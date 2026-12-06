@@ -3,8 +3,8 @@ import { OrgItemField } from "./OrgItemField";
 import { FieldTypeChip } from "../checklist/FieldTypeChip";
 import { Button, ChecklistProgressBar, Count, Icon } from "../ui";
 import type { OrgChecklist, OrgChecklistItem } from "../../lib/data";
-import { orgProgress, sectionProgress } from "../../lib/org";
-import { useStore } from "../../lib/store";
+import { useStore } from "../../lib/react/store";
+import { ChecklistProgress, SectionProgress } from "../../lib/react/checklistProgress";
 
 function ItemStatus({
   item,
@@ -15,12 +15,12 @@ function ItemStatus({
   ready: boolean;
   onConfirm: () => void;
 }) {
-  if (item.state === "not-confirmed") {
+  if (item.state === "NOT_CONFIRMED") {
     return (
       <div className="flex shrink-0 items-center gap-4">
         <div className="text-right">
           <div className="flex items-center justify-end gap-1.5 text-[12px]">
-            <Icon icon="lucide:circle" className="h-3 w-3" /> Not confirmed
+            <Icon icon="tabler:circle" className="h-3 w-3" /> Not confirmed
           </div>
           <div className="text-[11px] text-muted">Waiting for you</div>
         </div>
@@ -36,22 +36,22 @@ function ItemStatus({
     );
   }
 
-  if (item.state === "confirmed") {
+  if (item.state === "CONFIRMED") {
     return (
       <div className="shrink-0 text-right">
         <div className="flex items-center justify-end gap-1.5 text-[12px] font-medium">
-          <Icon icon="lucide:check" className="h-3 w-3" /> Confirmed by you
+          <Icon icon="tabler:check" className="h-3 w-3" /> Confirmed by you
         </div>
         <div className="text-[11px] text-muted">{item.confirmedBy}</div>
       </div>
     );
   }
 
-  if (item.state === "verified") {
+  if (item.state === "VERIFIED") {
     return (
       <div className="shrink-0 text-right">
         <div className="flex items-center justify-end gap-1.5 text-[12px] font-medium">
-          <Icon icon="lucide:check-check" className="h-3 w-3" /> Verified by compliance
+          <Icon icon="tabler:checks" className="h-3 w-3" /> Verified by compliance
         </div>
         <div className="text-[11px] text-muted">{item.confirmedBy}</div>
         <div className="text-[11px] text-muted">{item.verifiedBy}</div>
@@ -63,7 +63,7 @@ function ItemStatus({
     <div className="flex shrink-0 items-start gap-4">
       <div className="text-right text-danger">
         <div className="flex items-center justify-end gap-1.5 text-[12px] font-medium">
-          <Icon icon="lucide:circle-x" className="h-3 w-3" /> Rejected by compliance ·
+          <Icon icon="tabler:circle-x" className="h-3 w-3" /> Rejected by compliance •
           update and confirm again
         </div>
         {item.reason && <div className="text-[11px]">{item.reason}</div>}
@@ -83,11 +83,11 @@ function ItemStatus({
 
 function ItemRow({
   item,
-  reference,
+  code,
   onConfirm,
 }: {
   item: OrgChecklistItem;
-  reference?: string;
+  code?: string;
   onConfirm: (response: string) => void;
 }) {
   const [response, setResponse] = useState(item.response ?? "");
@@ -96,25 +96,25 @@ function ItemRow({
   return (
     <div className="flex items-start justify-between gap-4 border-b border-ink/10 px-4 py-3 last:border-b-0">
       <div className="min-w-0 flex-1">
-        {reference && <div className="text-[11px] text-muted">{reference}</div>}
+        {code && <div className="text-[11px] text-muted">{code}</div>}
         <div className="text-[13px] font-medium">{item.text}</div>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted">
           <FieldTypeChip type={item.type} />
           <span>
             {item.help}
-            {item.help && item.weight ? " · " : ""}
+            {item.help && item.weight ? " • " : ""}
             {item.weight ? `weight ${item.weight}/10` : ""}
           </span>
         </div>
 
-        {(item.state === "not-confirmed" || item.state === "rejected") && (
+        {(item.state === "NOT_CONFIRMED" || item.state === "REJECTED") && (
           <div className="mt-2">
             <OrgItemField item={item} value={response} onChange={setResponse} />
           </div>
         )}
 
         {item.response &&
-          (item.state === "confirmed" || item.state === "verified") && (
+          (item.state === "CONFIRMED" || item.state === "VERIFIED") && (
             <div className="mt-1 text-[11px]">
               Response: <span className="text-muted">{item.response}</span>
             </div>
@@ -131,7 +131,7 @@ function ItemRow({
 
 export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
   const { orgEvents, confirmOrgItem } = useStore();
-  const progress = orgProgress(checklist);
+  const progress = new ChecklistProgress(checklist);
   const event = orgEvents.find((row) => row.id === checklist.eventId);
 
   return (
@@ -165,7 +165,7 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
 
       <div className="mt-4 flex flex-col gap-4">
         {checklist.sections.map((section) => {
-          const counts = sectionProgress(section);
+          const counts = new SectionProgress(section);
           return (
             <section key={section.id} className="border border-ink">
               <header className="flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-wash px-4 py-2.5">
@@ -173,7 +173,7 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
                 <span className="text-[11px] text-muted">
                   {counts.confirmed} of {counts.total} confirmed
                   {counts.rejected > 0 && (
-                    <span className="text-danger"> · {counts.rejected} rejected</span>
+                    <span className="text-danger"> • {counts.rejected} rejected</span>
                   )}
                 </span>
               </header>
@@ -190,7 +190,7 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
 
         <section className="border-2 border-ink">
           <header className="flex items-center gap-2 border-b border-ink bg-wash px-4 py-2.5">
-            <Icon icon="lucide:shield-check" className="h-4 w-4" />
+            <Icon icon="tabler:shield-check" className="h-4 w-4" />
             <h2 className="text-[15px] font-semibold">
               Custom risk items for this event{" "}
               <Count value={checklist.customRiskItems.length} />
@@ -204,9 +204,9 @@ export function OrgChecklistView({ checklist }: { checklist: OrgChecklist }) {
             <ItemRow
               key={item.id}
               item={item}
-              reference={
+              code={
                 item.code
-                  ? `${event?.reference ? `${event.reference}-` : ""}${item.code}`
+                  ? `${event?.id ? `${event.id}-` : ""}${item.code}`
                   : undefined
               }
               onConfirm={(response) => confirmOrgItem(item.id, response)}

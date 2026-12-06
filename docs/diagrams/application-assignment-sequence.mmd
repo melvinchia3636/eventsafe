@@ -1,0 +1,35 @@
+sequenceDiagram
+  autonumber
+  actor O as Event Organizer
+  actor CS as Content Specialist
+  actor CO as Compliance Officer
+  participant S as EventSafe System
+  participant APPS as Application Repository
+  participant CK as Checklist Repository
+  participant A as Audit Log
+
+  O->>S: Submit event application with details and documents
+  S->>APPS: Create event application and OrgEvent
+  S->>A: Write application submitted event
+  S-->>CS: Notify new application in the queue
+
+  CS->>S: Open the application and choose a checklist
+  S->>CK: Resolve the effective checklist version
+  CS->>S: Assign checklist with optional custom risk items
+  S->>APPS: Move application to AWAITING and assign the Compliance Officer
+  S->>CK: Create ChecklistAssignment as PENDING
+  S-->>CO: Notify assignment awaiting approval
+
+  CO->>S: Review the checklist assignment
+
+  alt Assignment rejected
+    CO->>S: Reject with a reason
+    S->>CK: Mark assignment REJECTED
+    S->>APPS: Reopen the application for assignment
+    S-->>CS: Notify rejection and reason
+  else Assignment approved
+    S->>CK: Mark assignment APPROVED
+    S->>APPS: Publish the application with the checklist version
+    S-->>CS: Notify the event checklist was approved
+    S-->>O: Notify the checklist is ready
+  end

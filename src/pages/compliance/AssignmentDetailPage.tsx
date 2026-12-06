@@ -12,12 +12,13 @@ import {
   Modal,
   TextareaField,
 } from "../../components/ui";
-import { useStore } from "../../lib/store";
+import { useStore } from "../../lib/react/store";
 
 export function AssignmentDetailPage() {
   const { assignmentId } = useParams();
   const {
     checklistAssignments,
+    apps,
     approveAssignment,
     rejectAssignment,
   } = useStore();
@@ -28,6 +29,11 @@ export function AssignmentDetailPage() {
     (row) => row.id === assignmentId,
   );
 
+  const event = apps.find((row) => row.id === assignment?.appId);
+  const eventName = event?.name ?? assignment?.appId ?? "";
+  const jurisdiction = event?.jur ?? "—";
+  const companyName = event?.company.name ?? "—";
+
   if (!assignment) {
     return (
       <div>
@@ -35,7 +41,7 @@ export function AssignmentDetailPage() {
           Back to review queues
         </BackLink>
         <EmptyState
-          icon={<Icon icon="lucide:list-x" className="h-8 w-8" />}
+          icon={<Icon icon="tabler:clipboard-x" className="h-8 w-8" />}
           title="Assignment not found"
           body="This event checklist is no longer waiting for approval."
         />
@@ -43,7 +49,7 @@ export function AssignmentDetailPage() {
     );
   }
 
-  const pending = assignment.status === "pending";
+  const pending = assignment.status === "PENDING";
 
   return (
     <div>
@@ -56,41 +62,41 @@ export function AssignmentDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             <EventIdBadge id={assignment.appId} />
             <Chip>
-              <Icon icon="lucide:list-checks" className="h-3 w-3" />
+              <Icon icon="tabler:list-check" className="h-3 w-3" />
               Event checklist
             </Chip>
           </div>
           <h1 className="mt-2 text-[30px] font-semibold leading-tight">
-            {assignment.eventName}
+            {eventName}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {assignment.company} · {assignment.eventDate ?? "Date not set"} ·{" "}
-            {assignment.jur}
+            {companyName} • {assignment.eventDate ?? "Date not set"} •{" "}
+            {jurisdiction}
           </p>
         </div>
         <Chip
           tone={
-            assignment.status === "approved"
+            assignment.status === "APPROVED"
               ? "success"
-              : assignment.status === "rejected"
+              : assignment.status === "REJECTED"
                 ? "danger"
                 : "warning"
           }
         >
           <Icon
             icon={
-              assignment.status === "approved"
-                ? "lucide:badge-check"
-                : assignment.status === "rejected"
-                  ? "lucide:circle-x"
-                  : "lucide:clock"
+              assignment.status === "APPROVED"
+                ? "tabler:rosette-discount-check"
+                : assignment.status === "REJECTED"
+                  ? "tabler:circle-x"
+                  : "tabler:clock"
             }
             className="h-3 w-3"
           />
-          {assignment.status === "approved"
+          {assignment.status === "APPROVED"
             ? "Approved and assigned"
-            : assignment.status === "rejected"
-              ? "Rejected"
+            : assignment.status === "REJECTED"
+              ? "REJECTED"
               : "Awaiting approval"}
         </Chip>
       </div>
@@ -109,7 +115,7 @@ export function AssignmentDetailPage() {
                 </span>
               </div>
               <p className="mt-1 text-[12px] text-muted">
-                Assigned to {assignment.eventName} by {assignment.submittedBy}. The
+                Assigned to {eventName} by {assignment.submittedBy}. The
                 checklist and its custom risk items are published to the organizer only
                 after compliance approval.
               </p>
@@ -119,7 +125,7 @@ export function AssignmentDetailPage() {
           <section className="border border-ink">
             <header className="flex items-center justify-between gap-2 border-b border-ink bg-wash px-3 py-2">
               <h2 className="flex items-center gap-1 text-[15px] font-medium">
-                <Icon icon="lucide:shield-alert" className="h-4 w-4" />
+                <Icon icon="tabler:shield-exclamation" className="h-4 w-4" />
                 Custom risk items
                 <Count value={assignment.customItems.length} />
               </h2>
@@ -167,12 +173,12 @@ export function AssignmentDetailPage() {
             <h2 className="text-[16px] font-semibold">Decision</h2>
             <dl className="mt-3 grid grid-cols-[110px_1fr] gap-y-2 text-[12px]">
               <dt className="text-muted">Event</dt>
-              <dd>{assignment.eventName}</dd>
+              <dd>{eventName}</dd>
               <dt className="text-muted">Company</dt>
-              <dd>{assignment.company}</dd>
+              <dd>{companyName}</dd>
               <dt className="text-muted">Checklist</dt>
               <dd>
-                {assignment.checklistName} · {assignment.checklistVersion}
+                {assignment.checklistName} • {assignment.checklistVersion}
               </dd>
               <dt className="text-muted">Submitted by</dt>
               <dd>{assignment.submittedBy}</dd>
@@ -206,7 +212,7 @@ export function AssignmentDetailPage() {
                       navigate("/");
                     }}
                   >
-                    <Icon icon="lucide:badge-check" className="h-4 w-4" />
+                    <Icon icon="tabler:rosette-discount-check" className="h-4 w-4" />
                     Approve &amp; assign
                   </Button>
                   <Button
@@ -214,14 +220,14 @@ export function AssignmentDetailPage() {
                     className="h-11 w-full"
                     onClick={() => setRejectOpen(true)}
                   >
-                    <Icon icon="lucide:circle-x" className="h-4 w-4" />
+                    <Icon icon="tabler:circle-x" className="h-4 w-4" />
                     Reject…
                   </Button>
                 </div>
               </>
             ) : (
               <Button className="mt-4 h-10 w-full" onClick={() => navigate("/")}>
-                <Icon icon="lucide:arrow-left" className="h-4 w-4" />
+                <Icon icon="tabler:arrow-left" className="h-4 w-4" />
                 Back to review queues
               </Button>
             )}
@@ -233,7 +239,7 @@ export function AssignmentDetailPage() {
         open={rejectOpen}
         onClose={() => setRejectOpen(false)}
         title="Reject event checklist"
-        subtitle={`${assignment.eventName} · ${assignment.checklistName}`}
+        subtitle={`${eventName} • ${assignment.checklistName}`}
         footer={
           <>
             <Button className="h-10" onClick={() => setRejectOpen(false)}>
@@ -249,7 +255,7 @@ export function AssignmentDetailPage() {
                 navigate("/");
               }}
             >
-              <Icon icon="lucide:circle-x" className="h-4 w-4" />
+              <Icon icon="tabler:circle-x" className="h-4 w-4" />
               Reject assignment
             </Button>
           </>
@@ -257,7 +263,7 @@ export function AssignmentDetailPage() {
       >
         <p className="text-[12px] leading-5 text-muted">
           The Content Specialist will see this reason and can revise the checklist
-          choice or custom risk items before resubmitting.
+          checklist or custom risk items before resubmitting.
         </p>
         <TextareaField
           label="Reason for rejection"

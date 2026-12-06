@@ -8,7 +8,7 @@ const STEPS = [
   },
   {
     title: "Checklist being assigned",
-    detail: "Content team · expected by Wed 4 Nov, 09:00 MYT",
+    detail: "Content team • expected by Wed 4 Nov, 09:00 MYT",
   },
   {
     title: "Compliance approves content",
@@ -25,15 +25,15 @@ const STEPS = [
 ];
 
 const CURRENT_STEP: Record<OrgEvent["status"], number> = {
-  submitted: 1,
-  "confirm-items": 3,
-  "awaiting-compliance": 4,
-  cleared: 5,
+  SUBMITTED: 1,
+  "CONFIRM_ITEMS": 3,
+  "AWAITING_COMPLIANCE": 4,
+  CLEARED: 5,
 };
 
 export function ApplicationTracker({ event }: { event: OrgEvent }) {
   const current = CURRENT_STEP[event.status];
-  const complete = event.status === "cleared";
+  const complete = event.status === "CLEARED";
 
   return (
     <section className="border border-ink bg-white p-4">
@@ -56,7 +56,7 @@ export function ApplicationTracker({ event }: { event: OrgEvent }) {
                         : "border-ink text-muted",
                   )}
                 >
-                  {done ? <Icon icon="lucide:check" className="h-3.5 w-3.5" /> : index + 1}
+                  {done ? <Icon icon="tabler:check" className="h-3.5 w-3.5" /> : index + 1}
                 </span>
                 {index < STEPS.length - 1 && (
                   <span className="my-1 w-px flex-1 bg-ink/20" />
