@@ -5,6 +5,26 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
+Sprint 6 — Domain refinement and checklist authoring polish.
+
+### Added
+
+- Shared item editor support for creating and customizing checklist items, including required-field markers.
+- Yes/No checklist fields now render as a toggle switch with direct No/Yes selection.
+
+### Changed
+
+- Refactored the domain layer into OOP models with normalized seed data and React presenters.
+- Bound the UI and store to the domain model, replacing the previous monolithic store.
+- Migrated UI icons to Tabler.
+- Updated the class, use-case and workflow diagrams to match the refactored domain and revised use cases.
+
+### Fixed
+
+- Rejection reasons are now included in notifications.
+
 ## [0.7.0] - 2026-12-01
 
 Sprint 5 — Compliance Officer workflow.
