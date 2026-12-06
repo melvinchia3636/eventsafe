@@ -23,6 +23,7 @@ bun run build     # type-check + production build
 bun run preview   # preview the production build
 bun run lint      # oxlint
 bun run test:e2e  # Playwright functional suite
+bun run test:a11y # WCAG 2.1 A/AA accessibility audit
 ```
 
 ## Demo accounts
@@ -43,7 +44,9 @@ The reproducible functional suite lives in `tests/functional.spec.ts` and runs a
 bun run test:e2e
 ```
 
-It covers 14 checks: role login and RBAC, application queue and detail, checklist builder and history, version and assignment review, grouped event verification, audit integrity, application submission, Yes/No confirmation and the release certificate. Playwright starts the dev server automatically when one is not already running.
+It covers 14 checks: role login and RBAC, application queue and detail, checklist builder and history, version and assignment review, grouped event verification, audit integrity, application submission, Yes/No confirmation and the release certificate.
+
+The accessibility suite in `tests/accessibility.spec.ts` audits 11 pages against WCAG 2.1 A/AA with axe-core. Playwright starts the dev server automatically when one is not already running.
 
 The Content Specialist, Event Organizer and Compliance Officer workflows are implemented end to end.
 
