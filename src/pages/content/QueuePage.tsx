@@ -96,16 +96,16 @@ export function QueuePage() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Pending applications" value={open.length + 3} icon={<Icon icon="lucide:inbox" className="h-4 w-4" />} mono={false} />
-        <StatCard label="Average processing time (7 days)" value="16.5h" icon={<Icon icon="lucide:timer" className="h-4 w-4" />} mono={false} />
+        <StatCard label="Pending applications" value={open.length + 3} icon={<Icon icon="tabler:inbox" className="h-4 w-4" />} mono={false} />
+        <StatCard label="Average processing time (7 days)" value="16.5h" icon={<Icon icon="tabler:stopwatch" className="h-4 w-4" />} mono={false} />
         <StatCard
           label="Waiting over 24h"
           value={over}
-          icon={<Icon icon="lucide:triangle-alert" className="h-4 w-4" />}
+          icon={<Icon icon="tabler:alert-triangle" className="h-4 w-4" />}
           tone={over > 0 ? "danger" : "default"}
           mono={false}
         />
-        <StatCard label="Awaiting compliance approval" value={awaiting} icon={<Icon icon="lucide:shield-check" className="h-4 w-4" />} mono={false} />
+        <StatCard label="Awaiting compliance approval" value={awaiting} icon={<Icon icon="tabler:shield-check" className="h-4 w-4" />} mono={false} />
       </div>
 
       <div className="mt-6 flex flex-wrap items-end gap-3">
@@ -171,8 +171,8 @@ export function QueuePage() {
       <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
         <div className="inline-flex border border-ink">
           {[
-            { key: "board" as const, label: "Board", icon: "lucide:layout-grid" },
-            { key: "list" as const, label: "List", icon: "lucide:list" },
+            { key: "board" as const, label: "Board", icon: "tabler:layout-grid" },
+            { key: "list" as const, label: "List", icon: "tabler:list" },
           ].map((option) => (
             <button
               key={option.key}
@@ -194,7 +194,7 @@ export function QueuePage() {
 
       {view === "board" ? (
         lanes.length === 0 ? (
-          <EmptyState icon={<Icon icon="lucide:inbox" className="h-8 w-8" />} title="No applications" body="Change the filters to see applications." />
+          <EmptyState icon={<Icon icon="tabler:inbox" className="h-8 w-8" />} title="No applications" body="Change the filters to see applications." />
         ) : (
           <div
             className={`mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 ${
@@ -327,7 +327,7 @@ function AppCard({ app }: { app: AppRow }) {
           over ? "text-danger" : ""
         }`}
       >
-        <Icon icon="lucide:clock" className="h-3.5 w-3.5" /> {wait}
+        <Icon icon="tabler:clock" className="h-3.5 w-3.5" /> {wait}
       </div>
       <div className={`mt-1.5 h-1.5 w-full border ${over ? "border-danger/40" : "border-ink/30"}`}>
         <div

@@ -27,7 +27,7 @@ export function AppHeader() {
       <GlobalSearch />
       <div ref={rootRef} className="ml-auto flex items-center gap-4">
         <span className="hidden items-center gap-1.5 text-[12px] text-muted sm:flex">
-          <Icon icon="lucide:globe" className="h-3.5 w-3.5" />
+          <Icon icon="tabler:world" className="h-3.5 w-3.5" />
           MYT · UTC+8
         </span>
 
@@ -38,7 +38,7 @@ export function AppHeader() {
             onClick={() => setOpen(open === "bell" ? null : "bell")}
             className="relative grid h-11 w-11 cursor-pointer place-items-center border border-ink hover:bg-wash"
           >
-            <Icon icon="lucide:bell" className="h-[18px] w-[18px]" />
+            <Icon icon="tabler:bell" className="h-[18px] w-[18px]" />
             {notes.length > 0 && (
               <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-[9px] font-medium text-white">
                 {notes.length}
@@ -48,7 +48,7 @@ export function AppHeader() {
           {open === "bell" && (
             <div className="absolute right-0 top-12 z-40 w-80 border border-ink bg-white shadow-lg">
               <div className="flex items-center gap-2 border-b border-ink px-4 py-3 text-[12px] font-semibold uppercase tracking-wide">
-                <Icon icon="lucide:bell-ring" className="h-3.5 w-3.5" />
+                <Icon icon="tabler:bell-ringing" className="h-3.5 w-3.5" />
                 Notifications
               </div>
               {notes.length === 0 ? (
@@ -56,7 +56,7 @@ export function AppHeader() {
               ) : (
                 notes.map((note) => (
                   <div key={note} className="flex gap-2 border-b border-ink/10 px-4 py-3 text-sm">
-                    <Icon icon="lucide:dot" className="mt-1 h-4 w-4 shrink-0" />
+                    <Icon icon="tabler:circle-dot" className="mt-1 h-4 w-4 shrink-0" />
                     {note}
                   </div>
                 ))
@@ -70,7 +70,7 @@ export function AppHeader() {
                   }}
                   className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm underline"
                 >
-                  <Icon icon="lucide:check-check" className="h-4 w-4" />
+                  <Icon icon="tabler:checks" className="h-4 w-4" />
                   Mark all as read
                 </button>
               )}
@@ -95,14 +95,14 @@ export function AppHeader() {
                 <Chip>{user.role}</Chip>
               </span>
             </span>
-            <Icon icon="lucide:chevron-down" className="h-3.5 w-3.5 text-muted" />
+            <Icon icon="tabler:chevron-down" className="h-3.5 w-3.5 text-muted" />
           </button>
           {open === "user" && (
             <div className={cn("absolute right-0 top-12 z-40 w-64 border border-ink bg-white shadow-lg")}>
               <div className="border-b border-ink px-4 py-3">
                 <div className="text-sm font-medium">{user.name}</div>
                 <div className="flex items-center gap-1.5 text-[11px] text-muted">
-                  <Icon icon="lucide:mail" className="h-3 w-3" />
+                  <Icon icon="tabler:mail" className="h-3 w-3" />
                   {user.email}
                 </div>
               </div>
@@ -114,7 +114,7 @@ export function AppHeader() {
                 }}
                 className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium hover:bg-wash"
               >
-                <Icon icon="lucide:log-out" className="h-4 w-4" />
+                <Icon icon="tabler:logout" className="h-4 w-4" />
                 Sign out
               </button>
             </div>

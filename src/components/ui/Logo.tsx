@@ -5,7 +5,7 @@ export function Logo({ size = "md" }: { size?: "md" | "sm" }) {
   return (
     <span className="inline-flex items-center gap-2">
       <Icon
-        icon="lucide:shield-check"
+        icon="tabler:shield-check"
         className={size === "sm" ? "h-5 w-5" : "h-[22px] w-[22px]"}
       />
       <span

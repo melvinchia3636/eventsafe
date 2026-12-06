@@ -57,7 +57,7 @@ export function Modal({
             {subtitle ? <p className="mt-0.5 text-[11px] text-muted">{subtitle}</p> : null}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="cursor-pointer p-1 hover:bg-wash">
-            <Icon icon="lucide:x" className="h-5 w-5" />
+            <Icon icon="tabler:x" className="h-5 w-5" />
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>

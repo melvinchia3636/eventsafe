@@ -125,7 +125,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
           className="h-11"
           onClick={() => navigate("/submit")}
         >
-          <Icon icon="lucide:plus" className="h-4 w-4" /> Submit event application
+          <Icon icon="tabler:plus" className="h-4 w-4" /> Submit event application
         </Button>
       </div>
 
@@ -183,8 +183,8 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
       <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
         <div className="inline-flex border border-ink">
           {[
-            { key: "board" as const, label: "Board", icon: "lucide:layout-grid" },
-            { key: "list" as const, label: "List", icon: "lucide:list" },
+            { key: "board" as const, label: "Board", icon: "tabler:layout-grid" },
+            { key: "list" as const, label: "List", icon: "tabler:list" },
           ].map((option) => (
             <button
               key={option.key}
@@ -349,14 +349,14 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                               className="h-8 px-3 text-[12px]"
                               onClick={() => navigate(`/events/${event.id}`)}
                             >
-                              <Icon icon="lucide:eye" className="h-3.5 w-3.5" /> View
+                              <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View
                             </Button>
                             {checklistFor(event.id) && (
                               <Button
                                 className="h-8 px-3 text-[12px]"
                                 onClick={() => navigate(`/events/${event.id}/checklist`)}
                               >
-                                <Icon icon="lucide:list-checks" className="h-3.5 w-3.5" />
+                                <Icon icon="tabler:list-check" className="h-3.5 w-3.5" />
                                 Checklist
                               </Button>
                             )}
@@ -365,7 +365,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                                 className="h-8 px-3 text-[12px]"
                                 onClick={() => navigate(`/events/${event.id}/approval`)}
                               >
-                                <Icon icon="lucide:shield-check" className="h-3.5 w-3.5" />
+                                <Icon icon="tabler:shield-check" className="h-3.5 w-3.5" />
                                 Certificate
                               </Button>
                             )}

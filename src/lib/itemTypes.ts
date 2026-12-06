@@ -1,10 +1,10 @@
 export const FIELD_TYPES: { label: string; type: string; icon: string }[] = [
-  { label: "Yes / No", type: "YES/NO", icon: "lucide:toggle-left" },
-  { label: "Text", type: "TEXT", icon: "lucide:type" },
-  { label: "Number", type: "NUMBER", icon: "lucide:hash" },
-  { label: "Dropdown", type: "DROPDOWN", icon: "lucide:chevron-down" },
-  { label: "File upload", type: "FILE", icon: "lucide:upload" },
-  { label: "Map pin (custom)", type: "MAP PIN", icon: "lucide:map-pin" },
+  { label: "Yes / No", type: "YES/NO", icon: "tabler:toggle-left" },
+  { label: "Text", type: "TEXT", icon: "tabler:typography" },
+  { label: "Number", type: "NUMBER", icon: "tabler:hash" },
+  { label: "Dropdown", type: "DROPDOWN", icon: "tabler:chevron-down" },
+  { label: "File upload", type: "FILE", icon: "tabler:upload" },
+  { label: "Map pin (custom)", type: "MAP PIN", icon: "tabler:map-pin" },
 ];
 
 export function fieldTypeMeta(type: string) {
