@@ -11,9 +11,9 @@ import { MyEventsPage } from "./pages/organizer/MyEventsPage";
 import { AuditTrailDetailPage } from "./pages/compliance/AuditTrailDetailPage";
 import { AuditTrailPage } from "./pages/compliance/AuditTrailPage";
 import { AssignmentDetailPage } from "./pages/compliance/AssignmentDetailPage";
+import { EventVerificationPage } from "./pages/compliance/EventVerificationPage";
 import { ReviewDetailPage } from "./pages/compliance/ReviewDetailPage";
 import { ReviewQueuesPage } from "./pages/compliance/ReviewQueuesPage";
-import { VerifyItemPage } from "./pages/compliance/VerifyItemPage";
 
 function Fallback() {
   const { role } = useStore();
@@ -85,8 +85,8 @@ export default function App() {
                 element={<AssignmentDetailPage />}
               />
               <Route
-                path="verify/:eventId/:itemId"
-                element={<VerifyItemPage />}
+                path="verify/:eventId"
+                element={<EventVerificationPage />}
               />
               <Route path="audit" element={<AuditTrailPage />} />
               <Route

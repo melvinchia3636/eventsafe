@@ -726,6 +726,114 @@ export class OrgChecklist {
     });
   }
 
+  static verifyItems({
+    state,
+    eventId,
+  }: {
+    state: SeedState;
+    eventId: string;
+  }): WorkflowOutcome {
+    const stamp = DemoClock.nowStamp();
+    const event = state.orgEvents.find((row) => row.id === eventId);
+    const checklist = state.orgChecklists.find(
+      (row) => row.eventId === eventId,
+    );
+    if (!event || !checklist) {
+      return new WorkflowOutcome({
+        state,
+        message: "No checklist items are awaiting verification",
+        variant: "info",
+      });
+    }
+
+    const pending = new OrgChecklist(checklist)
+      .items()
+      .filter((item) => item.state === "CONFIRMED");
+    if (pending.length === 0) {
+      return new WorkflowOutcome({
+        state,
+        message: "No checklist items are awaiting verification",
+        variant: "info",
+      });
+    }
+
+    let updated = new OrgChecklist(checklist);
+    for (const item of pending) {
+      updated = updated.updateItem(item.id, {
+        state: "VERIFIED",
+        verifiedBy: `A. Rahman • ${stamp}`,
+        rejectedBy: undefined,
+        reason: undefined,
+      });
+    }
+
+    const cleared = updated.isCleared();
+    const awaiting = updated.isAwaitingCompliance();
+    const nextEvent = cleared
+      ? new OrgEvent(event).clearForRelease()
+      : awaiting
+        ? new OrgEvent(event).transitionTo("AWAITING_COMPLIANCE")
+        : event;
+    const entries: AuditEntry[] = pending.map(
+      (item, index) =>
+        new AuditEntry({
+          id: `audit-${Date.now()}-verified-${index}`,
+          at: stamp,
+          actor: "A. Rahman",
+          action: "Checklist item verified",
+          detail: item.text,
+          kind: "VERIFY",
+        }),
+    );
+    if (cleared) {
+      entries.push(
+        new AuditEntry({
+          id: `audit-${Date.now()}-approved`,
+          at: stamp,
+          actor: "A. Rahman",
+          action: "Checklist approved",
+          detail: "All checklist items verified by compliance.",
+          kind: "APPROVE",
+        }),
+        new AuditEntry({
+          id: `audit-${Date.now()}-certificate`,
+          at: stamp,
+          actor: "EventSafe",
+          action: "Release certificate issued",
+          detail: nextEvent.certificateId,
+          kind: "CERTIFICATE",
+        }),
+      );
+    }
+
+    return new WorkflowOutcome({
+      state: {
+        ...state,
+        orgChecklists: state.orgChecklists.map((row) =>
+          row.eventId === eventId ? updated : row,
+        ),
+        orgEvents: state.orgEvents.map((row) =>
+          row.id === eventId ? nextEvent : row,
+        ),
+        eventAuditLogs: {
+          ...state.eventAuditLogs,
+          [eventId]: [...(state.eventAuditLogs[eventId] ?? []), ...entries],
+        },
+        notifications: SeedState.withNotification(
+          state,
+          "EVENT_ORGANIZER",
+          cleared
+            ? `${event.name} is cleared for release`
+            : `Compliance verified ${pending.length} checklist item${pending.length === 1 ? "" : "s"}`,
+        ),
+      },
+      message: cleared
+        ? `${event.name} is cleared for release`
+        : `${pending.length} checklist item${pending.length === 1 ? "" : "s"} verified`,
+      variant: "success",
+    });
+  }
+
   static rejectItem({
     state,
     eventId,

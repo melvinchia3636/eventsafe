@@ -16,7 +16,6 @@ import {
 } from "../../components/ui";
 import { VerifyRow } from "../../lib/react/verifyRows";
 import type { ChecklistAssignment, ChecklistReview } from "../../lib/data";
-import { ChecklistItemPresenter } from "../../lib/react/checklistItemPresenter";
 import { useStore } from "../../lib/react/store";
 import { usePagination } from "../../lib/react/usePagination";
 import { useSortableRows } from "../../lib/react/useSortableRows";
@@ -50,7 +49,6 @@ export function ReviewQueuesPage() {
   const [assignmentJur, setAssignmentJur] = useState("all");
   const [itemQuery, setItemQuery] = useState("");
   const [itemJur, setItemJur] = useState("all");
-  const [itemEvent, setItemEvent] = useState("all");
 
   const pendingReviews = useMemo(
     () =>
@@ -107,18 +105,46 @@ export function ReviewQueuesPage() {
     );
   }, [pendingAssignments, assignmentQuery, assignmentJur, apps]);
 
-  const filteredRows = useMemo(() => {
+  const filteredEventGroups = useMemo(() => {
     const query = itemQuery.trim().toLowerCase();
-    return confirmedRows.filter(
-      (row) =>
-        (itemJur === "all" || row.event.jur === itemJur) &&
-        (itemEvent === "all" || row.event.id === itemEvent) &&
-        (!query ||
-          `${row.item.text} ${row.event.name} ${row.event.id} ${row.event.submittedBy} ${row.event.jur} ${row.item.confirmedBy ?? ""}`
-            .toLowerCase()
-            .includes(query)),
-    );
-  }, [confirmedRows, itemQuery, itemJur, itemEvent]);
+    const groups = new Map<
+      string,
+      {
+        event: VerifyRow["event"];
+        checklist: VerifyRow["checklist"];
+        rows: VerifyRow[];
+        pending: number;
+        custom: number;
+      }
+    >();
+    for (const row of confirmedRows) {
+      if (itemJur !== "all" && row.event.jur !== itemJur) continue;
+      const current = groups.get(row.event.id) ?? {
+        event: row.event,
+        checklist: row.checklist,
+        rows: [],
+        pending: 0,
+        custom: 0,
+      };
+      current.rows.push(row);
+      current.pending += 1;
+      if (row.kind === "Custom risk item") current.custom += 1;
+      groups.set(row.event.id, current);
+    }
+    return [...groups.values()]
+      .filter((group) => {
+        if (!query) return true;
+        const eventText =
+          `${group.event.name} ${group.event.id} ${group.event.company.name} ${group.event.submittedBy} ${group.event.jur}`.toLowerCase();
+        return (
+          eventText.includes(query) ||
+          group.rows.some((row) =>
+            row.item.text.toLowerCase().includes(query),
+          )
+        );
+      })
+      .sort((a, b) => Date.parse(a.event.date) - Date.parse(b.event.date));
+  }, [confirmedRows, itemQuery, itemJur]);
 
   const versionsSorted = useSortableRows(
     filteredReviews,
@@ -144,19 +170,7 @@ export function ReviewQueuesPage() {
     },
     { key: "waiting", direction: "desc" },
   );
-  const itemsSorted = useSortableRows(
-    filteredRows,
-    {
-      item: (row) => row.item.text,
-      event: (row) => row.event.name,
-      organizer: (row) => ChecklistItemPresenter.confirmedActor(row.item),
-      confirmed: (row) =>
-        ChecklistItemPresenter.confirmedTime(row.item),
-      eventDate: (row) => Date.parse(row.event.date),
-      weight: (row) => row.item.weight ?? 0,
-    },
-    { key: "eventDate", direction: "asc" },
-  );
+
 
   const versionsPaged = usePagination(
     versionsSorted.rows,
@@ -168,10 +182,10 @@ export function ReviewQueuesPage() {
     10,
     `${assignmentQuery}|${assignmentJur}|${assignmentsSorted.sort.key}|${assignmentsSorted.sort.direction}`,
   );
-  const itemsPaged = usePagination(
-    itemsSorted.rows,
+  const eventGroupsPaged = usePagination(
+    filteredEventGroups,
     10,
-    `${itemQuery}|${itemJur}|${itemEvent}|${itemsSorted.sort.key}|${itemsSorted.sort.direction}`,
+    `${itemQuery}|${itemJur}`,
   );
 
   return (
@@ -590,137 +604,76 @@ export function ReviewQueuesPage() {
                 ),
               )}
             </SelectField>
-            <SelectField
-              label="Event"
-              value={itemEvent}
-              onChange={(event) => setItemEvent(event.target.value)}
-              fieldClassName="w-[220px]"
-              className="h-10"
-            >
-              <option value="all">All events</option>
-              {[
-                ...new Map(
-                  confirmedRows.map((row) => [row.event.id, row.event]),
-                ).values(),
-              ].map((event) => (
-                <option key={event.id} value={event.id}>
-                  {event.name}
-                </option>
-              ))}
-            </SelectField>
           </div>
 
           <div className="mt-3 overflow-x-auto border border-ink">
-            <table className="w-full min-w-[1080px] border-collapse text-sm">
+            <table className="w-full min-w-[980px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-ink bg-wash text-left">
-                  <SortableTh
-                    label="Item"
-                    sortKey="item"
-                    sort={itemsSorted.sort}
-                    onSort={itemsSorted.toggle}
-                  />
-                  <SortableTh
-                    label="Event"
-                    sortKey="event"
-                    sort={itemsSorted.sort}
-                    onSort={itemsSorted.toggle}
-                  />
-                  <SortableTh
-                    label="Organizer"
-                    sortKey="organizer"
-                    sort={itemsSorted.sort}
-                    onSort={itemsSorted.toggle}
-                  />
-                  <SortableTh
-                    label="Organizer confirmed"
-                    sortKey="CONFIRMED"
-                    sort={itemsSorted.sort}
-                    onSort={itemsSorted.toggle}
-                  />
-                  <SortableTh
-                    label="Event date"
-                    sortKey="eventDate"
-                    sort={itemsSorted.sort}
-                    onSort={itemsSorted.toggle}
-                  />
-                  <th className="px-3 py-2.5 text-[12px] font-semibold">
-                    Status
-                  </th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Event</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Company</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Jurisdiction</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Organizer</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Event date</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Awaiting verification</th>
+                  <th className="px-3 py-2.5 text-[12px] font-semibold">Custom risk items</th>
                   <th className="px-3 py-2.5" />
                 </tr>
               </thead>
               <tbody>
-                {itemsPaged.pageItems.length === 0 ? (
+                {eventGroupsPaged.pageItems.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-3 py-10 text-center text-muted">
+                    <td colSpan={8} className="px-3 py-10 text-center text-muted">
                       Nothing is waiting for verification.
                     </td>
                   </tr>
                 ) : (
-                  itemsPaged.pageItems.map(({ event, item, kind }) => {
-                    const actor = ChecklistItemPresenter.confirmedActor(item);
-                    const at = item.confirmedBy?.split(" • ")[1] ?? "—";
-                    return (
-                      <tr
-                        key={`${event.id}-${item.id}`}
-                        className="border-b border-ink/10 last:border-b-0"
-                      >
-                        <td className="max-w-[300px] px-3 py-3">
-                          <div className="font-medium">{item.text}</div>
-                          <div className="text-[11px] text-muted">
-                            {kind}
-                            {item.weight ? ` • weight ${item.weight}` : ""}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3">{event.name}</td>
-                        <td className="px-3 py-3">
-                          <div>{actor}</div>
-                          <div className="text-[11px] text-muted">
-                            {event.company.name}
-                          </div>
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-3 text-[13px]">
-                          <span className="inline-flex items-center gap-1">
-                            <Icon
-                              icon="tabler:check"
-                              className="h-3 w-3 text-success"
-                            />
-                            {at}
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-3">
-                          {dayjs(event.date).isValid() ? dayjs(event.date).format("ddd D MMM YYYY") : event.date}
-                        </td>
-                        <td className="whitespace-nowrap px-3 py-3 text-[12px]">
-                          Awaiting verification
-                        </td>
-                        <td className="px-3 py-3 text-right">
-                          <Button
-                            className="h-9 px-3 text-[12px]"
-                            onClick={() =>
-                              navigate(`/verify/${event.id}/${item.id}`)
-                            }
-                          >
-                            Verify{" "}
-                            <Icon icon="tabler:arrow-right" className="h-3.5 w-3.5" />
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })
+                  eventGroupsPaged.pageItems.map((group) => (
+                    <tr
+                      key={group.event.id}
+                      className="border-b border-ink/10 last:border-b-0"
+                    >
+                      <td className="px-3 py-3">
+                        <div className="font-medium">{group.event.name}</div>
+                        <div className="text-[11px] text-muted">{group.event.id}</div>
+                      </td>
+                      <td className="px-3 py-3">{group.event.company.name}</td>
+                      <td className="px-3 py-3">{group.event.jur}</td>
+                      <td className="px-3 py-3">{group.event.submittedBy}</td>
+                      <td className="whitespace-nowrap px-3 py-3">
+                        {dayjs(group.event.date).isValid()
+                          ? dayjs(group.event.date).format("ddd D MMM YYYY")
+                          : group.event.date}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px] font-medium">
+                        {group.pending} item{group.pending === 1 ? "" : "s"}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3 text-[12px]">
+                        {group.custom}
+                      </td>
+                      <td className="px-3 py-3 text-right">
+                        <Button
+                          className="h-9 px-3 text-[12px]"
+                          onClick={() => navigate(`/verify/${group.event.id}`)}
+                        >
+                          Review items{" "}
+                          <Icon icon="tabler:arrow-right" className="h-3.5 w-3.5" />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
           </div>
           <Pagination
-            page={itemsPaged.page}
-            totalPages={itemsPaged.totalPages}
-            start={itemsPaged.start}
-            end={itemsPaged.end}
-            total={itemsPaged.total}
-            onChange={itemsPaged.setPage}
-            label="items"
+            page={eventGroupsPaged.page}
+            totalPages={eventGroupsPaged.totalPages}
+            start={eventGroupsPaged.start}
+            end={eventGroupsPaged.end}
+            total={eventGroupsPaged.total}
+            onChange={eventGroupsPaged.setPage}
+            label="events"
           />
         </section>
       )}

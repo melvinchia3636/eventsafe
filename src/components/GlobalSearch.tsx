@@ -96,7 +96,7 @@ export function GlobalSearch() {
             label: row.item.text,
             meta: `${row.event.name} • awaiting verification`,
             icon: "tabler:checks",
-            to: `/verify/${row.event.id}/${row.item.id}`,
+            to: `/verify/${row.event.id}`,
           });
         }
       }

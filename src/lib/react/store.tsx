@@ -64,6 +64,7 @@ export interface WorkflowState extends SeedState {
   approveAssignment: (id: string) => void;
   rejectAssignment: (id: string, reason: string) => void;
   verifyOrgItem: (eventId: string, itemId: string) => void;
+  verifyOrgItems: (eventId: string) => void;
   rejectOrgItem: (eventId: string, itemId: string, reason: string) => void;
   resolveAuditAlert: (id: string) => void;
   submitOrgApplication: (input: ApplicationInput) => void;
@@ -229,6 +230,10 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => {
 
     verifyOrgItem: (eventId, itemId) => {
       apply((state) => OrgChecklist.verifyItem({ state, eventId, itemId }));
+    },
+
+    verifyOrgItems: (eventId) => {
+      apply((state) => OrgChecklist.verifyItems({ state, eventId }));
     },
 
     rejectOrgItem: (eventId, itemId, reason) => {
