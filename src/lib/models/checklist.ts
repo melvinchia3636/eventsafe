@@ -441,11 +441,11 @@ export class ChecklistVersion {
 }
 
 export class OrgChecklistItem extends ChecklistItem {
-  response?: string;
+  declare response?: string;
   state!: string;
-  confirmedBy?: string;
-  verifiedBy?: string;
-  rejectedBy?: string;
+  declare confirmedBy?: string;
+  declare verifiedBy?: string;
+  declare rejectedBy?: string;
 
   constructor(init: any) {
     super(init);
