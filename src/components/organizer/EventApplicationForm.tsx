@@ -19,8 +19,8 @@ const JURISDICTIONS = [
 ];
 
 const INITIAL_DOCS = [
-  { name: "route-map-10km.pdf", size: "1.8 MB" },
-  { name: "public-liability-insurance.pdf", size: "0.6 MB" },
+  { fileName: "route-map-10km.pdf", sizeBytes: 1887436 },
+  { fileName: "public-liability-insurance.pdf", sizeBytes: 629145 },
 ];
 
 function formatSize(bytes: number) {
@@ -50,7 +50,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
   const [attendance, setAttendance] = useState("");
   const [jurisdiction, setJurisdiction] = useState("");
   const [notes, setNotes] = useState("");
-  const [planFile, setPlanFile] = useState<{ name: string; size: string } | null>(null);
+  const [planFile, setPlanFile] = useState<{ fileName: string; sizeBytes: number } | null>(null);
   const [docs, setDocs] = useState(INITIAL_DOCS);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const docInput = useRef<HTMLInputElement>(null);
@@ -58,7 +58,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
   const addPlan = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      setPlanFile({ name: file.name, size: formatSize(file.size) });
+      setPlanFile({ fileName: file.name, sizeBytes: file.size });
       setErrors((current) => ({ ...current, plan: "" }));
     }
   };
@@ -68,7 +68,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
     if (!files.length) return;
     setDocs((current) => [
       ...current,
-      ...files.map((file) => ({ name: file.name, size: formatSize(file.size) })),
+      ...files.map((file) => ({ fileName: file.name, sizeBytes: file.size })),
     ]);
     event.target.value = "";
   };
@@ -107,11 +107,20 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
         USERS.EVENT_ORGANIZER.company ?? new Company({ name: "Pace Events Sdn Bhd" }),
       documents: [
         ...(planFile
-          ? [{ name: planFile.name, meta: `Event plan • required • ${planFile.size}` }]
+          ? [
+              {
+                fileName: planFile.fileName,
+                documentType: "Event plan",
+                required: true,
+                sizeBytes: planFile.sizeBytes,
+              },
+            ]
           : []),
         ...docs.map((doc) => ({
-          name: doc.name,
-          meta: `Supporting document • ${doc.size}`,
+          fileName: doc.fileName,
+          documentType: "Supporting document",
+          required: false,
+          sizeBytes: doc.sizeBytes,
         })),
       ],
     });
@@ -211,7 +220,7 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
               event.preventDefault();
               const file = event.dataTransfer.files?.[0];
               if (file) {
-                setPlanFile({ name: file.name, size: formatSize(file.size) });
+                setPlanFile({ fileName: file.name, sizeBytes: file.size });
                 setErrors((current) => ({ ...current, plan: "" }));
               }
             }}
@@ -233,9 +242,9 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
             <div className="flex items-center justify-between gap-3 border border-ink/20 px-3 py-2 text-[12px]">
               <span className="flex min-w-0 items-center gap-1.5">
                 <Icon icon="tabler:check" className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{planFile.name}</span>
+                <span className="truncate">{planFile.fileName}</span>
               </span>
-              <span className="shrink-0 text-muted">{planFile.size}</span>
+              <span className="shrink-0 text-muted">{formatSize(planFile.sizeBytes)}</span>
             </div>
           )}
           {errors.plan && (
@@ -250,12 +259,12 @@ export function EventApplicationForm({ onSubmitted }: { onSubmitted: () => void 
           <div className="border border-ink">
             {docs.map((doc) => (
               <div
-                key={`${doc.name}-${doc.size}`}
+                key={`${doc.fileName}-${doc.sizeBytes}`}
                 className="flex items-center gap-3 border-b border-ink/10 px-3 py-2 text-[12px] last:border-b-0"
               >
                 <Icon icon="tabler:check" className="h-3.5 w-3.5 shrink-0" />
                 <span className="min-w-0 flex-1 truncate">
-                  {doc.name} • {doc.size}
+                  {doc.fileName} • {formatSize(doc.sizeBytes)}
                 </span>
                 <button
                   type="button"

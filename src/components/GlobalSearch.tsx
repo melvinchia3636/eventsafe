@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { VerifyRow } from "../lib/data";
+import { VerifyRow } from "../lib/react/verifyRows";
 import { useStore } from "../lib/react/store";
 
 const REVIEW_STATUS_LABEL: Record<string, string> = {

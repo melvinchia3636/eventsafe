@@ -16,6 +16,8 @@ import {
   Tabs,
 } from "../../components/ui";
 import { useStore } from "../../lib/react/store";
+import { DocumentPresenter } from "../../lib/react/documentPresenter";
+import { ChecklistProgress } from "../../lib/react/checklistProgress";
 
 export function EventDetailPage({
   tab = "overview",
@@ -43,12 +45,12 @@ export function EventDetailPage({
   }
 
   const documents = event.documents ?? [];
-  const eventPlans = documents.filter((doc) => doc.meta.startsWith("Event plan"));
+  const eventPlans = documents.filter((doc) => doc.documentType === "Event plan");
   const supportingDocs = documents.filter(
-    (doc) => !doc.meta.startsWith("Event plan"),
+    (doc) => doc.documentType !== "Event plan",
   );
   const checklist = orgChecklists.find((row) => row.eventId === event.id) ?? null;
-  const progress = checklist ? checklist.progress() : null;
+  const progress = checklist ? new ChecklistProgress(checklist) : null;
   const base = `/events/${event.id}`;
 
   const tabs = [
@@ -173,18 +175,18 @@ export function EventDetailPage({
                 </div>
                 {eventPlans.map((doc) => (
                   <div
-                    key={doc.name}
+                    key={doc.fileName}
                     className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0"
                   >
                     <Icon icon="tabler:file-text" className="h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{doc.name}</div>
-                      <div className="text-[11px] text-muted">{doc.meta}</div>
+                      <div className="truncate text-sm font-medium">{doc.fileName}</div>
+                      <div className="text-[11px] text-muted">{DocumentPresenter.meta(doc)}</div>
                     </div>
                     <Button
                       className="h-8 px-3 text-[12px]"
                       onClick={() =>
-                        notify(`${doc.name} opened (preview placeholder)`, "info")
+                        notify(`${doc.fileName} opened (preview placeholder)`, "info")
                       }
                     >
                       <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View
@@ -207,18 +209,18 @@ export function EventDetailPage({
               ) : (
                 supportingDocs.map((doc) => (
                   <div
-                    key={doc.name}
+                    key={doc.fileName}
                     className="flex items-center gap-3 border-b border-ink/10 px-4 py-3 last:border-b-0"
                   >
                     <Icon icon="tabler:file-text" className="h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{doc.name}</div>
-                      <div className="text-[11px] text-muted">{doc.meta}</div>
+                      <div className="truncate text-sm font-medium">{doc.fileName}</div>
+                      <div className="text-[11px] text-muted">{DocumentPresenter.meta(doc)}</div>
                     </div>
                     <Button
                       className="h-8 px-3 text-[12px]"
                       onClick={() =>
-                        notify(`${doc.name} opened (preview placeholder)`, "info")
+                        notify(`${doc.fileName} opened (preview placeholder)`, "info")
                       }
                     >
                       <Icon icon="tabler:eye" className="h-3.5 w-3.5" /> View

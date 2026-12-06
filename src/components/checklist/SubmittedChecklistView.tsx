@@ -1,4 +1,5 @@
 import type { OrgChecklist, OrgChecklistItem } from "../../lib/data";
+import { ChecklistProgress } from "../../lib/react/checklistProgress";
 import { ChecklistProgressBar, Chip, Icon } from "../ui";
 
 function ItemStatus({ item }: { item: OrgChecklistItem }) {
@@ -45,7 +46,7 @@ function ItemStatus({ item }: { item: OrgChecklistItem }) {
 }
 
 export function SubmittedChecklistView({ checklist }: { checklist: OrgChecklist }) {
-  const progress = checklist.progress();
+  const progress = new ChecklistProgress(checklist);
 
   return (
     <section className="border-2 border-ink">

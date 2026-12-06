@@ -1,11 +1,11 @@
 import { cn } from "./cn";
-import type { ChecklistProgressModel } from "../../lib/models/checklist";
+import type { ChecklistProgress } from "../../lib/react/checklistProgress";
 
 export function ChecklistProgressBar({
   progress,
   className,
 }: {
-  progress: ChecklistProgressModel;
+  progress: ChecklistProgress;
   className?: string;
 }) {
   const segments = [

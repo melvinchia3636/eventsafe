@@ -10,6 +10,7 @@ type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   right?: ReactNode;
   hint?: ReactNode;
   error?: string;
+  required?: boolean;
   fieldClassName?: string;
 };
 
@@ -18,6 +19,7 @@ export function SelectField({
   right,
   hint,
   error,
+  required,
   fieldClassName,
   id,
   className,
@@ -32,6 +34,7 @@ export function SelectField({
       right={right}
       hint={hint}
       error={error}
+      required={required}
       htmlFor={selectId}
       className={fieldClassName}
     >
