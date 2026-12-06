@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { useStore } from "../lib/store";
-import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { useStore } from "../lib/react/store";
+import { useDocumentTitle } from "../lib/react/useDocumentTitle";
 import { USERS } from "../lib/data";
 import { Alert, Button, CodeInput, Icon, Logo, TextInput } from "../components/ui";
 import { Toast } from "../components/ui/Toast";
 
-const DEMO_ACCOUNTS = [USERS.cs, USERS.org, USERS.co];
+const DEMO_ACCOUNTS = [USERS.CONTENT_SPECIALIST, USERS.EVENT_ORGANIZER, USERS.COMPLIANCE_OFFICER];
 
 export function LoginPage() {
   const { role, login, notify } = useStore();

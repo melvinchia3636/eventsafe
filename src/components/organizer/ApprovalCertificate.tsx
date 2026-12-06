@@ -1,6 +1,5 @@
 import type { OrgChecklist, OrgEvent } from "../../lib/data";
-import { orgProgress } from "../../lib/org";
-import { useStore } from "../../lib/store";
+import { useStore } from "../../lib/react/store";
 import { Button, EventIdBadge, Icon, Logo } from "../ui";
 
 export function ApprovalCertificate({
@@ -11,7 +10,7 @@ export function ApprovalCertificate({
   checklist: OrgChecklist;
 }) {
   const { notify } = useStore();
-  const progress = orgProgress(checklist);
+  const progress = checklist.progress();
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -32,7 +31,7 @@ export function ApprovalCertificate({
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
-              EventSafe · verified record
+              EventSafe • verified record
             </div>
             <h2 className="mt-2 text-[26px] font-semibold leading-tight">
               Certificate of Release
@@ -44,7 +43,7 @@ export function ApprovalCertificate({
         </div>
 
         <div className="relative mt-6 border-t border-ink pt-5">
-          <EventIdBadge id={event.reference} />
+          <EventIdBadge id={event.id} />
           <div className="mt-2 text-[22px] font-semibold leading-tight">
             {event.name}
           </div>
@@ -63,7 +62,7 @@ export function ApprovalCertificate({
               Checklist
             </dt>
             <dd className="mt-0.5">
-              {checklist.checklistName} · {checklist.version}
+              {checklist.checklistName} • {checklist.version}
             </dd>
           </div>
           <div>

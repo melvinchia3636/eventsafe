@@ -10,10 +10,10 @@ import {
   Tabs,
   TextInput,
 } from "../../components/ui";
-import { usePagination } from "../../lib/usePagination";
-import { useSortableRows } from "../../lib/useSortableRows";
+import { usePagination } from "../../lib/react/usePagination";
+import { useSortableRows } from "../../lib/react/useSortableRows";
 import type { AuditEntry } from "../../lib/data";
-import { useStore } from "../../lib/store";
+import { useStore } from "../../lib/react/store";
 
 type TrailKind = "event" | "checklist";
 
@@ -44,7 +44,7 @@ export function AuditTrailPage() {
         key: `event:${event.id}`,
         kind: "event" as const,
         label: event.name,
-        meta: `${event.reference} · ${event.date}`,
+        meta: `${event.id} • ${event.date}`,
         entries: eventAuditLogs[event.id] ?? [],
         href: `/audit/event/${event.id}`,
       }))
@@ -124,7 +124,7 @@ export function AuditTrailPage() {
           >
             {alert.detail}
             <div className="mt-1 text-[11px] opacity-80">
-              {alert.entity} · raised {alert.at}
+              {alert.entity} • raised {alert.at}
             </div>
           </Alert>
         ))

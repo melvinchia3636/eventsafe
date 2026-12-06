@@ -8,9 +8,9 @@ import {
   EventIdBadge,
   Icon,
 } from "../../components/ui";
-import { auditChainHead } from "../../lib/audit";
-import { downloadFile, toCsv } from "../../lib/download";
-import { useStore } from "../../lib/store";
+import { AuditChain } from "../../lib/models/audit";
+import { CsvExporter } from "../../lib/services/download";
+import { useStore } from "../../lib/react/store";
 
 export function AuditTrailDetailPage({
   kind,
@@ -41,7 +41,7 @@ export function AuditTrailDetailPage({
   const label = event?.name ?? checklistName;
   const exists =
     kind === "event" ? Boolean(event) : checklistName in checklistAuditLogs;
-  const slug = (event?.reference ?? checklistName)
+  const slug = (event?.id ?? checklistName)
     .replace(/[^a-z0-9]+/gi, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase();
@@ -58,7 +58,7 @@ export function AuditTrailDetailPage({
         entry.kind,
       ]),
     ];
-    downloadFile(`eventsafe-${slug}-audit.csv`, toCsv(rows));
+    CsvExporter.downloadFile(`eventsafe-${slug}-audit.csv`, CsvExporter.toCsv(rows));
     notify("Audit trail exported", "success");
   };
 
@@ -67,14 +67,14 @@ export function AuditTrailDetailPage({
       "EventSafe audit integrity report",
       `Trail: ${label}`,
       `Type: ${kind === "event" ? "Event" : "Checklist"}`,
-      ...(event ? [`Event ID: ${event.reference}`] : []),
+      ...(event ? [`Event ID: ${event.id}`] : []),
       `Entries: ${entries.length}`,
-      `Chain head: ${auditChainHead(entries)}`,
+      `Chain head: ${AuditChain.headFor(entries)}`,
       `Generated: ${new Date().toISOString()}`,
       `Exported by: ${user?.name ?? "Unknown user"}`,
       "Status: intact",
     ];
-    downloadFile(
+    CsvExporter.downloadFile(
       `eventsafe-${slug}-integrity.txt`,
       lines.join("\n"),
       "text/plain",
@@ -100,7 +100,7 @@ export function AuditTrailDetailPage({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 {event ? (
-                  <EventIdBadge id={event.reference} />
+                  <EventIdBadge id={event.id} />
                 ) : (
                   <Chip>
                     <Icon icon="tabler:list-check" className="h-3 w-3" />
@@ -118,7 +118,7 @@ export function AuditTrailDetailPage({
                 </Chip>
               </div>
               <p className="mt-1 text-sm text-muted">
-                {event ? `${event.date} · ${event.jur}` : "Checklist content trail"}
+                {event ? `${event.date} • ${event.jur}` : "Checklist content trail"}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

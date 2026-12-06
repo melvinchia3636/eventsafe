@@ -24,7 +24,7 @@ export function ItemEditorModal({
       open
       onClose={onClose}
       title="Item properties"
-      subtitle={`${item.type} · ${item.text || "Untitled item"}`}
+      subtitle={`${item.type} • ${item.text || "Untitled item"}`}
       footer={
         <div className="flex w-full items-center justify-between gap-2">
           <Button variant="danger" className="h-10" onClick={onRemove} disabled={locked}>
@@ -73,7 +73,7 @@ export function ItemEditorModal({
         <hr className="border-ink/20" />
         <TextInput
           label="Weight score (0–10)"
-          right={<span className="text-[10px] text-muted">0 · minor — 10 · critical</span>}
+          right={<span className="text-[10px] text-muted">0 • minor — 10 • critical</span>}
           type="number"
           min={0}
           max={10}

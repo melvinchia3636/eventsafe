@@ -1,18 +1,18 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { isNavItemActive, roleNav } from "../lib/roles";
-import { useStore } from "../lib/store";
+import { ROLE_CONFIGS, RoleConfig } from "../lib/data";
+import { useStore } from "../lib/react/store";
 import { Icon, cn } from "./ui";
 
 export function Sidebar() {
-  const { role, complianceReviews, checklistAssignments, orgChecklists } =
+  const { role, checklistReviews, checklistAssignments, orgChecklists } =
     useStore();
   const { pathname } = useLocation();
   if (!role) return null;
 
   const queueCount =
-    complianceReviews.filter((review) => review.status === "pending").length +
+    checklistReviews.filter((review) => review.status === "PENDING").length +
     checklistAssignments.filter(
-      (assignment) => assignment.status === "pending",
+      (assignment) => assignment.status === "PENDING",
     ).length +
     orgChecklists.reduce(
       (total, checklist) =>
@@ -20,15 +20,15 @@ export function Sidebar() {
         [
           ...checklist.sections.flatMap((section) => section.items),
           ...checklist.customRiskItems,
-        ].filter((item) => item.state === "confirmed").length,
+        ].filter((item) => item.state === "CONFIRMED").length,
       0,
     );
 
   return (
     <aside className="hidden w-[240px] shrink-0 border-r border-ink bg-white py-3 md:block">
       <nav className="flex flex-col gap-1 px-3">
-        {roleNav(role).map((item) => {
-          const active = isNavItemActive(item, pathname);
+        {RoleConfig.nav(ROLE_CONFIGS, role).map((item) => {
+          const active = RoleConfig.isNavItemActive(item, pathname);
           return (
             <NavLink
               key={item.to}

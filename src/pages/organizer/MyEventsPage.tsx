@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { EventApplicationForm } from "../../components/organizer/EventApplicationForm";
-import { usePagination } from "../../lib/usePagination";
-import { useSortableRows } from "../../lib/useSortableRows";
+import { EventStatusChip } from "../../components/organizer/EventStatusChip";
+import { usePagination } from "../../lib/react/usePagination";
+import { useSortableRows } from "../../lib/react/useSortableRows";
 import {
   Alert,
   Button,
@@ -18,27 +19,26 @@ import {
   Tabs,
   TextInput,
 } from "../../components/ui";
-import type { OrgEventStatus } from "../../lib/data";
-import { ORG_STATUS_META, orgProgress } from "../../lib/org";
-import { useStore } from "../../lib/store";
+import { EventOrganizer, type OrgEventStatus } from "../../lib/data";
+import { useStore } from "../../lib/react/store";
 
 const LANES: { key: OrgEventStatus; title: string; blurb: string }[] = [
-  { key: "submitted", title: "Submitted", blurb: "Waiting for checklist assignment" },
-  { key: "confirm-items", title: "To confirm", blurb: "Organizer confirmation in progress" },
+  { key: "SUBMITTED", title: "Submitted", blurb: "Waiting for checklist assignment" },
+  { key: "CONFIRM_ITEMS", title: "To confirm", blurb: "Organizer confirmation in progress" },
   {
-    key: "awaiting-compliance",
+    key: "AWAITING_COMPLIANCE",
     title: "Awaiting compliance",
     blurb: "With the Compliance Officer",
   },
-  { key: "cleared", title: "Cleared for release", blurb: "Approved and released" },
+  { key: "CLEARED", title: "Cleared for release", blurb: "Approved and released" },
 ];
 
 const TABS: { key: "all" | OrgEventStatus; label: string }[] = [
   { key: "all", label: "All" },
-  { key: "submitted", label: "Submitted" },
-  { key: "confirm-items", label: "To confirm" },
-  { key: "awaiting-compliance", label: "Awaiting compliance" },
-  { key: "cleared", label: "Cleared" },
+  { key: "SUBMITTED", label: "Submitted" },
+  { key: "CONFIRM_ITEMS", label: "To confirm" },
+  { key: "AWAITING_COMPLIANCE", label: "Awaiting compliance" },
+  { key: "CLEARED", label: "Cleared" },
 ];
 
 export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
@@ -53,7 +53,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
     orgChecklists.find((checklist) => checklist.eventId === eventId);
   const remainingFor = (eventId: string) => {
     const checklist = checklistFor(eventId);
-    return checklist ? orgProgress(checklist).notConfirmed : 0;
+    return checklist ? checklist.progress().notConfirmed : 0;
   };
 
   const counts = useMemo(() => {
@@ -69,7 +69,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
     if (jur !== "all" && event.jur !== jur) return false;
     if (
       query &&
-      !`${event.name} ${event.reference} ${event.submittedBy} ${event.jur}`
+      !`${event.name} ${event.id} ${event.submittedBy} ${event.jur}`
         .toLowerCase()
         .includes(query.toLowerCase())
     ) {
@@ -84,7 +84,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
     rows,
     {
       name: (event) => event.name,
-      reference: (event) => event.reference,
+      id: (event) => event.id,
       date: (event) => Date.parse(event.date),
       jur: (event) => event.jur,
       submittedBy: (event) => event.submittedBy,
@@ -99,13 +99,13 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
   );
 
   const nextStep = (status: OrgEventStatus, eventId: string) => {
-    if (status === "submitted") return "Track application";
-    if (status === "confirm-items") {
+    if (status === "SUBMITTED") return "Track application";
+    if (status === "CONFIRM_ITEMS") {
       const remaining = remainingFor(eventId);
       return `Confirm ${remaining} remaining item${remaining === 1 ? "" : "s"}`;
     }
-    if (status === "awaiting-compliance") {
-      return "Nothing to do · compliance is verifying";
+    if (status === "AWAITING_COMPLIANCE") {
+      return "Nothing to do • compliance is verifying";
     }
     return "View approval record";
   };
@@ -116,7 +116,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
         <div>
           <h1 className="text-[34px] font-semibold leading-tight">My Events</h1>
           <p className="mt-1 text-sm text-muted">
-            Events for {user?.company ?? "Pace Events Sdn Bhd"} · shared with 2 other
+            Events for {user instanceof EventOrganizer ? user.company?.name : "Pace Events Sdn Bhd"} • shared with 2 other
             organizers in your company.
           </p>
         </div>
@@ -227,7 +227,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                   ) : (
                     cards.map((event) => {
                       const checklist = checklistFor(event.id);
-                      const progress = checklist ? orgProgress(checklist) : null;
+                      const progress = checklist ? checklist.progress() : null;
                       return (
                         <Link
                           key={event.id}
@@ -238,7 +238,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                             {event.type && (
                               <Chip className="uppercase tracking-wide">{event.type}</Chip>
                             )}
-                            <EventIdBadge id={event.reference} className="text-[10px]" />
+                            <EventIdBadge id={event.id} className="text-[10px]" />
                           </div>
                           <div className="mt-2 text-[15px] font-medium underline decoration-ink/30 underline-offset-2">
                             {event.name}
@@ -288,7 +288,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
               <thead>
                 <tr className="border-b border-ink bg-wash text-left">
                   <SortableTh label="Event" sortKey="name" sort={sorted.sort} onSort={sorted.toggle} />
-                  <SortableTh label="Event ID" sortKey="reference" sort={sorted.sort} onSort={sorted.toggle} />
+                  <SortableTh label="Event ID" sortKey="id" sort={sorted.sort} onSort={sorted.toggle} />
                   <th className="px-3 py-2.5 text-[12px] font-semibold">Description</th>
                   <SortableTh label="Date" sortKey="date" sort={sorted.sort} onSort={sorted.toggle} />
                   <SortableTh label="Jurisdiction" sortKey="jur" sort={sorted.sort} onSort={sorted.toggle} />
@@ -307,7 +307,6 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                   </tr>
                 ) : (
                   paged.pageItems.map((event) => {
-                    const meta = ORG_STATUS_META[event.status];
                     return (
                       <tr
                         key={event.id}
@@ -322,7 +321,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                           </Link>
                         </td>
                         <td className="px-3 py-3">
-                          <EventIdBadge id={event.reference} />
+                          <EventIdBadge id={event.id} />
                         </td>
                         <td className="max-w-[220px] px-3 py-3 text-[12px] text-muted">
                           <div className="line-clamp-2">{event.description ?? "—"}</div>
@@ -331,14 +330,11 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                         <td className="px-3 py-3">{event.jur}</td>
                         <td className="px-3 py-3">{event.submittedBy}</td>
                         <td className="px-3 py-3">
-                          <Chip tone={meta.solid ? "solid" : "default"} dashed={meta.dashed}>
-                            <Icon icon={meta.icon} className="h-3 w-3" />
-                            {meta.label}
-                          </Chip>
+                          <EventStatusChip status={event.status} />
                         </td>
                         <td
                           className={`px-3 py-3 text-[12px] ${
-                            event.status === "awaiting-compliance" ? "text-muted" : ""
+                            event.status === "AWAITING_COMPLIANCE" ? "text-muted" : ""
                           }`}
                         >
                           {nextStep(event.status, event.id)}
@@ -360,7 +356,7 @@ export function MyEventsPage({ submitOpen = false }: { submitOpen?: boolean }) {
                                 Checklist
                               </Button>
                             )}
-                            {event.status === "cleared" && (
+                            {event.status === "CLEARED" && (
                               <Button
                                 className="h-8 px-3 text-[12px]"
                                 onClick={() => navigate(`/events/${event.id}/approval`)}

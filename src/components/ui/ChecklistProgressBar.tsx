@@ -1,22 +1,22 @@
 import { cn } from "./cn";
-import type { ChecklistProgress } from "../../lib/org";
+import type { ChecklistProgressModel } from "../../lib/models/checklist";
 
 export function ChecklistProgressBar({
   progress,
   className,
 }: {
-  progress: ChecklistProgress;
+  progress: ChecklistProgressModel;
   className?: string;
 }) {
   const segments = [
-    { key: "verified", value: progress.verified, className: "bg-ink" },
+    { key: "VERIFIED", value: progress.verified, className: "bg-ink" },
     {
-      key: "confirmed",
+      key: "CONFIRMED",
       value: progress.confirmed - progress.verified,
       className: "bg-ink/50",
     },
-    { key: "rejected", value: progress.rejected, className: "bg-danger" },
-    { key: "not-confirmed", value: progress.notConfirmed, className: "bg-ink/10" },
+    { key: "REJECTED", value: progress.rejected, className: "bg-danger" },
+    { key: "NOT_CONFIRMED", value: progress.notConfirmed, className: "bg-ink/10" },
   ];
 
   return (

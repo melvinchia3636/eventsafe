@@ -11,8 +11,7 @@ import {
   Modal,
   TextareaField,
 } from "../../components/ui";
-import { organizerCompany } from "../../lib/compliance";
-import { useStore } from "../../lib/store";
+import { useStore } from "../../lib/react/store";
 
 export function VerifyItemPage() {
   const { eventId, itemId } = useParams();
@@ -53,9 +52,9 @@ export function VerifyItemPage() {
     );
   }
 
-  const pending = item.state === "confirmed";
-  const verified = item.state === "verified";
-  const rejected = item.state === "rejected";
+  const pending = item.state === "CONFIRMED";
+  const verified = item.state === "VERIFIED";
+  const rejected = item.state === "REJECTED";
 
   return (
     <div>
@@ -66,7 +65,7 @@ export function VerifyItemPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <EventIdBadge id={event.reference} />
+            <EventIdBadge id={event.id} />
             <Chip tone="muted">
               {custom ? "Custom risk item" : "Checklist item"}
             </Chip>
@@ -75,7 +74,7 @@ export function VerifyItemPage() {
             {item.text}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {event.name} · {event.date} · {event.jur}
+            {event.name} • {event.date} • {event.jur}
           </p>
         </div>
         <Chip
@@ -94,7 +93,7 @@ export function VerifyItemPage() {
           {verified
             ? "Verified"
             : rejected
-              ? "Rejected"
+              ? "REJECTED"
               : "Awaiting verification"}
         </Chip>
       </div>
@@ -162,11 +161,11 @@ export function VerifyItemPage() {
             <dl className="mt-3 grid grid-cols-[130px_1fr] gap-y-2 text-[12px]">
               <dt className="text-muted">Event</dt>
               <dd>
-                {event.name} <span className="text-muted">({event.reference})</span>
+                {event.name} <span className="text-muted">({event.id})</span>
               </dd>
               <dt className="text-muted">Organizer</dt>
               <dd>
-                {event.submittedBy} · {organizerCompany(event)}
+                {event.submittedBy} • {event.company.name}
               </dd>
               <dt className="text-muted">Event date</dt>
               <dd>{event.date}</dd>
@@ -174,7 +173,7 @@ export function VerifyItemPage() {
               <dd>{event.jur}</dd>
               <dt className="text-muted">Checklist</dt>
               <dd>
-                {checklist.checklistName} · {checklist.version}
+                {checklist.checklistName} • {checklist.version}
               </dd>
             </dl>
           </section>

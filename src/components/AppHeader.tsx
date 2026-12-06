@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useStore } from "../lib/store";
+import { useStore } from "../lib/react/store";
 import { GlobalSearch } from "./GlobalSearch";
 import { Icon, Logo, Chip, cn } from "./ui";
 
@@ -28,7 +28,7 @@ export function AppHeader() {
       <div ref={rootRef} className="ml-auto flex items-center gap-4">
         <span className="hidden items-center gap-1.5 text-[12px] text-muted sm:flex">
           <Icon icon="tabler:world" className="h-3.5 w-3.5" />
-          MYT · UTC+8
+          MYT • UTC+8
         </span>
 
         <div className="relative">
@@ -92,7 +92,7 @@ export function AppHeader() {
                 {user.name}
               </span>
               <span className="mt-0.5">
-                <Chip>{user.role}</Chip>
+                <Chip>{user.roleName}</Chip>
               </span>
             </span>
             <Icon icon="tabler:chevron-down" className="h-3.5 w-3.5 text-muted" />

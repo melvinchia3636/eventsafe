@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { SortState } from "../../lib/useSortableRows";
+import type { SortState } from "../../lib/react/useSortableRows";
 import { Icon } from "./Icon";
 import { cn } from "./cn";
 
