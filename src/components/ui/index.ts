@@ -9,6 +9,7 @@ export { Button } from "./Button";
 export { Field } from "./Field";
 export { TextInput } from "./TextInput";
 export { SelectField } from "./SelectField";
+export { ToggleSwitch } from "./ToggleSwitch";
 export { TextareaField } from "./TextareaField";
 export { Chip } from "./Chip";
 export { ChecklistProgressBar } from "./ChecklistProgressBar";

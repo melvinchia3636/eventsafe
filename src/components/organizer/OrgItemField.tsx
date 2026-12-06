@@ -1,5 +1,5 @@
 import type { OrgChecklistItem } from "../../lib/data";
-import { Icon, SelectField, TextInput } from "../ui";
+import { cn, Icon, SelectField, TextInput, ToggleSwitch } from "../ui";
 
 export function OrgItemField({
   item,
@@ -12,15 +12,36 @@ export function OrgItemField({
 }) {
   if (item.type === "YES/NO") {
     return (
-      <SelectField
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-10"
-      >
-        <option value="">Choose…</option>
-        <option value="Yes">Yes</option>
-        <option value="No">No</option>
-      </SelectField>
+      <div className="flex h-10 items-center gap-3">
+        <button
+          type="button"
+          onClick={() => onChange("No")}
+          className={cn(
+            "cursor-pointer text-[12px] transition-colors",
+            value === "No" ? "font-medium text-ink" : "text-muted hover:text-ink",
+          )}
+        >
+          No
+        </button>
+        <ToggleSwitch
+          checked={value === "Yes"}
+          onChange={(checked) => onChange(checked ? "Yes" : "No")}
+          label={item.text}
+        />
+        <button
+          type="button"
+          onClick={() => onChange("Yes")}
+          className={cn(
+            "cursor-pointer text-[12px] transition-colors",
+            value === "Yes" ? "font-medium text-ink" : "text-muted hover:text-ink",
+          )}
+        >
+          Yes
+        </button>
+        {!value && (
+          <span className="text-[11px] text-muted">Select an answer</span>
+        )}
+      </div>
     );
   }
 
