@@ -34,7 +34,7 @@ Sprint 5 — Compliance Officer workflow.
 - Required checklist items in version review use a red asterisk instead of a “Required” label.
 - Checklist version reviews show only template items; custom risk items are reviewed with the event-specific checklist assignment.
 - Removed the redundant “Proposed checklist” header from the version review; section and item counts now sit in the subtitle.
-- Removed the redundant “Section ·” prefix from builder section headers, keeping only the item count.
+- Removed the redundant “Section •” prefix from builder section headers, keeping only the item count.
 - Added a danger-ghost button variant with a red foreground and transparent background; the builder section delete icon uses it.
 - Builder drag targets now accept only their matching payload, so sections can no longer be dropped into item rows.
 - Builder items are draggable only from their grip handle; clicking the rest of the row opens the item editor.

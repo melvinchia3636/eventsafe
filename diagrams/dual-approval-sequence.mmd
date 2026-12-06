@@ -1,21 +1,46 @@
 sequenceDiagram
   autonumber
   actor O as Event Organizer
-  participant S as EventSafe System
   actor C as Compliance Officer
+  participant S as EventSafe System
+  participant CK as Org Checklist
   participant A as Audit Log
 
-  O->>S: View custom risk conditions
-  S->>O: Request item-by-item confirmation
-  O->>S: Confirm risk conditions
-  S->>A: Write confirmation record
-  S->>C: Notify pending items
-  C->>S: Record compliance signature
-  S->>A: Write verification record
+  O->>S: Open the checklist assigned to the event
+  S->>O: Show normal and custom risk items
 
-  alt All signatures present
-    S->>S: Mark as released
-    S->>A: Record release event
-  else Missing signature
-    S-->>O: Block release and indicate missing signature
+  par Organizer confirms items
+    loop For each checklist item
+      O->>S: Confirm the item with a response
+      S->>CK: Store CONFIRMED item and response
+      S->>A: Write confirmation event
+    end
+  and Compliance verifies confirmed items
+    loop For each item already confirmed
+      C->>S: Review the confirmed item
+
+      alt Item rejected
+        C->>S: Reject the item with a reason
+        S->>CK: Store REJECTED item and reason
+        S->>S: Move the event back to CONFIRM_ITEMS
+        S->>A: Write rejection event
+        S-->>O: Notify rejection and request revision
+        O->>S: Revise and confirm the item again
+        S->>CK: Store CONFIRMED revised item
+        S->>A: Write revised confirmation event
+      else Item verified
+        S->>CK: Store VERIFIED item
+        S->>A: Write verification event
+      end
+    end
+  end
+
+  alt Every item now verified
+    S->>S: Mark the event CLEARED
+    S->>S: Issue the release certificate
+    S->>A: Write approval and certificate events
+    S-->>O: Notify the event is cleared for release
+  else Items still awaiting confirmation or verification
+    S->>S: Keep the event in its current confirmation or compliance state
+    S-->>O: Notify progress
   end
